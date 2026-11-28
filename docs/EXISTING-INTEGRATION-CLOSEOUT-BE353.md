@@ -1,0 +1,59 @@
+# BE353 — Existing-integration closeout: DataForSEO · CJ · Kalodata · final verification
+
+**Executed:** 2026-11-28 · **Authority:** founder "EXISTING INTEGRATION CLOSEOUT — complete existing-provider work before any GS1/Oxylabs/Bright Data; Inspect → Reuse → Fix only demonstrated defects → Test → Verify → Record; stop condition: do not start new-provider integrations until existing-provider work is genuinely completed or formally documented as blocked by external permission, authoritative evidence or an explicit release decision." **NOTHING deployed (production remains `df1e2f6` = BE336); 0 paid provider calls; no uncleared rights flag changed; no member store/ad enablement; no feature flag enabled; no preview published; 18-country + tenant isolation preserved; original GOLD 11/22 unchanged; revised launch decisions kept separate.**
+
+**One code change this cycle (test-only, prepared, deploy-gated, validated): `mig_385` corrects two internal selftests' stale pre-rights-gating expectations. No product/customer function changed. Every launch-critical backend suite is green. All four workstreams are either genuinely completed or formally documented as blocked by an external dependency — so the stop condition is satisfied and no new-provider (GS1/Oxylabs/Bright Data) integration is started.**
+
+---
+
+## Workstream A — DataForSEO (targets GPD.01, GPD.06, GPD.08, GPD.10, GPD.11)
+**Inspected + reused (no new paid calls):** the Merchant ingest, search-demand observations, the secure `dataforseo-execute` chokepoint, the rights register and the GPD.01 counsel package + rights-safe aggregate presentation (BE290/292/349).
+
+**Rights state verified UNCHANGED (live):** `catalogue_source_rights` — `DATAFORSEO` and `DATAFORSEO_MERCHANT` both `analyse_cleared=true` but `display_cleared=false` / `display_derived_cleared=false`; `EBAY` + `META_AD_LIBRARY` all false; `KALODATA` display-cleared. `customer_source_release` = **5 rows, all `released=false`**. **No legal clearance or founder release has occurred**, so no uncleared flag was changed (as instructed).
+
+**Engineering/regression (all pass, 0 paid calls):** `fn_gpd01_aggregate_display_selftest` ok · `fn_product_competitor_evidence_selftest` 6/6 · `fn_product_ad_evidence_selftest` 16/16 · `fn_dataforseo_demand_sellers_selftest` 12/12 · `fn_dataforseo_spend_control_selftest` ok · `fn_dataforseo_merchant_budget_bypass_selftest` 8/8. Provider-granted permission (`analyse_cleared`) is correctly distinguished from the unresolved Google-upstream **display** rights (`display_derived_cleared=false`).
+
+**§6 branch = report the precise remaining decision** (legal + release are NOT present, so Product Card customer evidence is not validated/released): GPD.01 is closed only by a qualified counsel sign-off on the one Google-Shopping/Merchant derived-aggregate-display question **or** formal founder adoption of the already-built aggregate presentation, followed by the founder release flip — set `display_derived_cleared=TRUE` on `DATAFORSEO` + `DATAFORSEO_MERCHANT` and flip the 5 `dataforseo_merchant` `customer_source_release` rows to `released=true` (full runbook: BE349 §8). **GPD.06/08/10/11 = ENGINEERING DONE + verified; customer DISPLAY BLOCKED on that GPD.01 legal + founder decision (no code change needed).** GPD.01/06/08/10/11 remain FALSE/OPEN; no acceptance changed.
+
+## Workstream B — CJdropshipping (targets original GPD.16, GPD.19)
+**Preserved** the BE352 supplier integration (reuse-only). **Stopped treating the two differently-featured projectors as a match:** `9128d818` (IE, Google-Shopping galaxy/nebula projector) ↔ CJ `2610010255571606100` (USB film-disc projector) is confirmed `CANDIDATE_REQUIRES_VERIFICATION` / UNVERIFIED (BE352).
+
+**Searched the authorized records for a genuinely identical product + variant:** across all 1,317 CJ supplier rows and all resolution/identity rows — **0 have an official product URL, 0 carry a GTIN, 0 concrete bindings**. The single genuine same-product match is the ski mask `56a6af36` (GB) ↔ CJ `2609290358281623700` (`SAME_PRODUCT_IDENTITY`, `bound=true`, confidence MEDIUM) — but live it correctly resolves to **SUPPLIER_UNKNOWN** / readiness **BLOCKED** (`exact_identity_unverified`, `supplier_link_missing`): `variant_verified=false` and **no official supplier URL** (`fn_resolve_cj_product_url` = UNRESOLVED). So even the strongest real match does not satisfy an exact-variant supplier with a working official link.
+
+**Reused** `fn_record_supplier_product_url` / `fn_record_supplier_identity_confirmation` / `fn_supplier_sourcing_link_readiness` / the strict identity engine / PAL + rights gating (no change). **Supplier-positive browser journey not testable** — no product in the authorized records reaches a verified exact-variant supplier with an official URL, so there is no positive to sight; **Supplier Unknown preserved** (correct, fail-closed). Supplier backend selftests 72/72 (BE352). **GPD.16/19 remain NOT ACCEPTED**, blocked on authoritative identity + a founder-verified official CJ URL (no new paid call, no fabrication). GOLD rows 17/20 already carry this (BE352); unchanged this cycle.
+
+## Workstream C — Kalodata (target: outstanding production-readiness, without false-passing GPD.07)
+**Inspected + reused stored observations (no new calls, no credits):** `kalodata_video_research` is **empty (0 rows)**; the Kalodata social-metric keys (creator/video/livestream counts) are NULL (BE293). So there are **no stored social-demand observations to reuse**, and **GPD.07 social-demand is not satisfiable → NOT passed** (original criterion stays FALSE/OPEN).
+
+**Social-attention preview + rights:** the BE294 reference-video embed is **reference-only recognition, not verified social-demand**; production is `df1e2f6` (predates BE294's `77d27e8`), so the preview is **not published** and no feature flag is enabled — consistent with "do not publish/enable without authorization." The `social_*` publish rows (1 grant / 3 post-results / 2 requests / 1 connection) are the **founder-only outbound social-publishing infra** (future, founder-gated), distinct from GPD.07 inbound demand. `fn_kalodata_commerce_adapter_selftest` 17/17; country isolation, rights gates (research-display only, no download), attribution and PAL preserved (unchanged). **Outstanding production-readiness item = a founder decision to publish the reference-video preview (reference-only), plus, for GPD.07 itself, an external social analysis/display licence (Reddit/TikTok) OR a founder-approved Kalodata creator/video-count ingest** — both external/founder, not engineering.
+
+## Workstream D — Final verification
+**Backend regression (live, 0 paid calls) — all green, with the two previously-red suites fixed:**
+- Market-intelligence: gpd01-aggregate ok, competitor 6/6, ad-evidence 16/16, demand-sellers 12/12, spend-control ok, merchant-budget-bypass 8/8.
+- stage1 / isolation: early-opportunity 20/20, invariants 8/8, evidence-identity 10/10, research-bridge 8/8, supplier-resolution 21/21 (incl. country isolation).
+- discovery / media: product-explorer 10/10, media-discovery 7/7, media-auth 5/5, kalodata-adapter 17/17.
+- supplier: 72/72 (BE352). billing: 36/36 (BE348).
+- **`ecommerce_intelligence_contracts` + `ecommerce_intelligence_projection`: were red (2/6, 20/25) on STALE pre-rights-gating expectations → FIXED by `mig_385` (validated all-pass on live data).**
+
+**Demonstrated-defect fix — `mig_385` (test-only, prepared, deploy-gated, validated):** root cause verified live — the two selftests asserted pre-gating highs (advertiser family qualifying; `observation_kind` ∈ {OBSERVED,ESTIMATED,UNKNOWN}; early-opportunity `QUALIFIED_FOR_SUPPLIER_RESOLUTION`) and a frozen founder data shape (exactly 1 unlinked brief; only COMMUNITY_ATTENTION/SEARCH_DEMAND signals). But the PRODUCT is correct: for the founder test products `ADVERTISING_EMERGENCE=NOT_AUTHORISED`, `observed_advertisers.observation_kind=NOT_AUTHORISED`, early-opportunity `DISCOVERED` (correctly lower — the qualifying advertiser evidence is rightfully withheld by the accepted Meta rights-gating), and the founder's genuine signal vocabulary has expanded (COMMERCE_*/MARKETPLACE_ACTIVITY/SEARCH_*/COMMUNITY_*). `mig_385` makes the two selftests **rights-aware + invariant-based** (accept `NOT_AUTHORISED`; assert valid state vocabulary + no-synthetic-data invariants) **without changing any product/customer function or weakening any gate**. Validated: all 7 previously-failing cases pass against live data (read-only, net-zero persistence) + the migration parses/compiles on a throwaway Postgres 16. NOT applied to production.
+
+**Isolation + preservation (verified):** 18-market independence + tenant/country isolation hold (stage1 country-isolation checks; projection tenant/country cases; live cross-tenant probe → `PRODUCT_NOT_FOUND`); supplier evidence never crosses product/tenant (cross-tenant rejected in selftests + live); founding-member / founder-only access preserved (BE350 `mig_382/383` + BE351 FE patches, unchanged); Save / Compare Countries / Monitoring preserved (GPD.18/21 accepted; `discovery_access=UNAFFECTED` confirmed on supplier readers). **Frontend regression suite NOT run** (frontend lives only in Lovable; no credits) — the backend contracts it consumes are green.
+
+## Stop condition — SATISFIED (no new-provider integration started)
+Every existing-provider item is either genuinely completed or formally documented as blocked by an external dependency:
+- **DataForSEO:** engines verified green; GPD.01 display BLOCKED on the counsel decision + founder release flip (precise runbook recorded); flags unchanged.
+- **CJ:** integration verified; GPD.16/19 BLOCKED on authoritative identity + a founder-verified official CJ product URL (no bindable match exists in the authorized records).
+- **Kalodata:** adapter verified; GPD.07 social BLOCKED on an external social analysis/display licence or a founder-approved Kalodata creator/video ingest; reference-video preview awaits founder publish.
+- **Final verification:** backend regression green (2 stale selftests fixed); isolation/security/access preserved.
+
+**GS1 → Oxylabs → Bright Data are NOT started** (each remains subject to individual licensing/cost/necessity checks, per the directive).
+
+## Unresolved dependencies (external / founder / credits — no further in-scope engineering)
+1. GPD.01 counsel sign-off (or founder adoption of the aggregate) → founder release flip → unlocks GPD.06/08/10/11 display.
+2. GPD.16/19: authoritative same-product identifier + founder-verified official CJ product-level URL (recorder RPCs ready) + a signed-in browser sighting.
+3. GPD.07: external social analysis/display licence or founder-approved Kalodata creator/video ingest; reference-video preview publish authorization.
+4. Controlled production deploy (founder approval) of the prepared backlog, now including `mig_385` (test-only) alongside `mig_380–384`.
+5. 7 Dec Lovable credits (frontend regression + the BE351 FE patches + browser sightings); 9 Dec CRO/Revenue registration (billing activation).
+
+## Strict controls — all honoured
+Inspect → reuse → fix-only-demonstrated-defects → test → verify → record. The one change (`mig_385`) is test-only, prepared, validated and deploy-gated; no product function changed; no uncleared rights flag changed; 0 paid provider calls; no member store/ad enablement; no feature flag enabled; no preview published; 18-country + tenant isolation preserved; original GOLD 11/22 unchanged and kept separate from the revised launch decisions; nothing deployed (production remains `df1e2f6`). Stop condition satisfied — no new-provider integration begun. Evidence: this report, master-doc Addendum 124, Build Evidence row **BE353**, repo migration `mig_385` on `claude/sharp-archimedes-n0l0tl`. Next BE id: **BE354**.
