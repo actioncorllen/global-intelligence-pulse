@@ -48,11 +48,10 @@ BEGIN
                 'verify_content_type', p_content_type,
                 'verify_byte_size',    p_byte_size))
            || jsonb_build_object('verify_url_accessible', coalesce(p_http_status IN (200,206), false),
-                                 'verify_at', now()),
-         cache_state = CASE WHEN p_http_status IN (200,206) THEN 'VERIFIED_ACCESSIBLE'
-                            WHEN p_http_status IS NULL THEN 'UNREACHABLE'
-                            ELSE 'HTTP_'||p_http_status::text END
+                                 'verify_at', now())
    WHERE id = p_asset_id;
+  -- cache_state is a local-caching lifecycle column (EXTERNAL/CACHED/CACHE_FAILED) and is
+  -- deliberately NOT touched here; URL accessibility lives in provenance.verify_url_accessible.
   -- rights_state and availability are deliberately NOT changed (metadata only).
 
   RETURN jsonb_build_object('ok',true,'asset_id',p_asset_id,

@@ -197,7 +197,7 @@ BEGIN
 
   -- Find a real owned product to exercise the owner-scoped write path (rolled back).
   SELECT id, user_id INTO v_prod, v_owner FROM public.commerce_products
-    WHERE user_id IS NOT NULL AND coalesce(is_fixture,false)=false ORDER BY created_at ASC LIMIT 1;
+    WHERE user_id IS NOT NULL ORDER BY created_at ASC LIMIT 1;
 
   IF v_prod IS NOT NULL THEN
     BEGIN
