@@ -3016,3 +3016,23 @@ Backend regression GREEN: `product_media_auth`, `product_image`, `discovery_medi
 **§5 Security (backend contract verified):** rights-gated (RIGHTS_BLOCKED when flag false), tenant-isolated (cross-tenant NOT_OWNED), country/region-isolated (cross-market UNAVAILABLE_NO_EVIDENCE/REGION_MISMATCH), Kalodata attribution, honest UNAVAILABLE states + NULL!=zero, NO media download / NO video URL exposed (counts only), kalodata_video_research EMPTY (no unlicensed video storage/playback), PAL intact. FE is Lovable (no credits) so the on-screen display is not re-sightable this session; the backend contract it consumes is verified.
 
 **§6 Acceptance + regression:** regression green (gpd07 8/8, kalodata adapter 17/17, product_detail 8/8, video 10/10, product_images 11/11, caller_lifecycle 12/12). GPD.07 STILL OPEN / NOT ACCEPTED (ACCEPTED=FALSE): social ATTENTION is explicitly NOT demand (distinction preserved), the SEARCH leg remains GPD.06/GPD.01-blocked, coverage DE/US only. The social-attention evidence leg is now genuinely populated + displayed (real advance), but original GPD.07 criteria (search + social DEMAND) are not fully met. No checkbox flipped; GOLD 11/22 unchanged; GPD.07 row 8 evidence updated. Next BE id: BE359. Full report: docs/KALODATA-SOCIAL-ATTENTION-CLOSEOUT-BE358.md. Build Evidence row BE358.
+
+## Addendum 130 — Kalodata five-market evidence completion, GPD.07 (BE359, 2026-11-30)
+
+**Founder BE359 — complete the remaining Kalodata social-attention evidence gaps using the existing integration, no duplicated engineering, no unauthorized paid calls. FREE diagnostics only (NO chargeable call); no rebuild; CJ supplier matching NOT reopened; no new providers; no DataForSEO rights-flag change.**
+
+**1. mig_387 confirmed** in prod migration history (version 20261130100000); fn_gpd07_social_attention_display returns product_identity_confidence=EXACT_NATIVE_KALODATA_ID.
+
+**2-3. GB/IE/IT identifiers + Product Detail market support:** GB/IE/IT pilot products have ZERO Kalodata product IDs — GB (89) + IE (19) are all dataforseo_merchant/fastmoss/reddit/dataforseo (Google-Shopping / FastMoss / Reddit), NOT Kalodata/TikTok-Shop; IT has 0 products. Kalodata-native products exist ONLY in DE (23) + US (10). Kalodata market support (discovery_provider_market_config, confirmed live via fn_kalodata_detail_request): DE/GB/IT/US supported+enabled; IE supported=FALSE -> UNSUPPORTED_MARKET (Kalodata/TikTok-Shop does not cover Ireland). So the GB/IE/IT gap is STRUCTURAL (identity/coverage), not a spending question: IE hard-blocked (Ireland uncovered); GB/IT have no Kalodata-native products so Product Detail cannot be called on the existing pilots.
+
+**4. Reuse:** all existing valid observations reused (the 3 DE/US products with counts); nothing new requested.
+
+**5. Balance + spending authorization (free):** discovery_credit_allowance EMPTY = NO approved spending allowance; ledger = only reconciled 2026-11-13 PHASE-D bounded-test grants (restored to zero); price row inactive. External Kalodata balance via the free kalodata-credit-balance edge is not reachable from this container (proxy blocks supabase.co/functions, HTTP 000) -> founder/edge check, reported as the path, not fabricated.
+
+**6. Exact minimum additional Product Detail calls:** for the EXISTING GB/IE/IT pilots = 0 possible (GB/IT no Kalodata id; IE unsupported; IT no products). Any GB/IT social-attention requires UPSTREAM chargeable Kalodata DISCOVERY first (surfaces DIFFERENT TikTok-Shop products), then 1 Product Detail call (0.1cr) per product; IE impossible. No simple N-call completion of the current pilots exists.
+
+**7. No chargeable call made** (none authorized).
+
+**8-9. Frontend:** no interactive browser tool available in this cloud session; Lovable app proxy-blocked (pulse-implementation.lovable.app HTTP 000); no founder login -> authenticated social-attention display NOT sightable here (consistent with BE352/355). Backend contract fully verified: attribution Kalodata, country/region + tenant isolation, rights gate, social-attention!=demand label, NULL!=zero, no media download / no video URL, kalodata_video_research empty, PAL intact.
+
+**10. GOLD + acceptance:** GPD.07 STILL OPEN / NOT ACCEPTED (ACCEPTED=FALSE). Genuine five-market coverage = DE (2 products) + US (1), fresh; GB/IE/IT not coverable (GB/IT no Kalodata-native products + need approved discovery spend; IE unsupported by Kalodata). Original criteria still require genuine DEMAND (attention!=demand) + the SEARCH leg (GPD.06/GPD.01). No checkbox flipped; GOLD 11/22 unchanged; GPD.07 row 8 evidence updated. Next BE id: BE360. Full report: docs/KALODATA-FIVE-MARKET-EVIDENCE-BE359.md. Build Evidence row BE359.
