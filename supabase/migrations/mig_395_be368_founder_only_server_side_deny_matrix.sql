@@ -1,0 +1,57 @@
+-- STRATELOQ — BE368. Launch unit 3.09: server-side DENY of founder-only store/creative/advertising/spend routes
+-- for non-founder subscribers (mandatory for the Product Discovery-only paid launch). Resumes the mandatory launch
+-- sequence after the BE366/BE367 AliExpress foundation (accepted; on external-dependency hold).
+--
+-- Applied to production via authenticated execute_sql; recorded in supabase_migrations.schema_migrations
+-- (versions 20261201160000 / 160500 / 161000). This file is the version-controlled source. Additive, surgical;
+-- reuses the canonical fn_is_founder() gate (BE346); CJ/Discovery unaffected; no provider spend; no deploy of
+-- edges/FE. GOLD 11/22 unchanged.
+--
+-- DEFECT (closed): the store-creation, campaign, storefront and creative-GENERATION entry points were already
+-- founder-gated (BE346/BE350), but a set of founder-only MUTATING routes trusted a caller-supplied p_actor/p_tenant
+-- instead of auth.uid()/founder and were EXECUTE-granted to `authenticated` (one to `anon`). A non-founder subscriber
+-- (or anon) could therefore invoke founder-only creative/advertising/spend capabilities directly via PostgREST RPC.
+-- A Product Discovery-only paid launch must deny subscribers all of these server-side.
+--
+-- fn_is_founder() (BE346) is TRUE for an active founder_principal AND for service_role/internal contexts
+-- (auth.uid() IS NULL AND role <> 'anon'), and FALSE for subscribers and anon. So the in-body guard
+--   IF NOT public.fn_is_founder() THEN <forbidden> END IF;
+-- denies subscribers/anon while preserving BOTH the founder's direct calls and the founder's service_role edge path.
+--
+-- === 20261201160000 — guard added to founder-only CREATE/entry mutators (+ REVOKE anon) ===
+-- Each of these now returns/raises forbidden_founder_only for a non-founder, as the FIRST statement after BEGIN
+-- (full bodies reproduced verbatim from the live definitions with only the one-line guard inserted; applied live):
+--   * fn_register_concept_asset(uuid,uuid,text,text,jsonb,jsonb)   RETURN {ok:false,error:'forbidden_founder_only'}
+--       + REVOKE EXECUTE ... FROM anon;   (was anon- AND authenticated-executable — highest severity)
+--   * fn_register_generated_commercial_asset(uuid,uuid,text,jsonb,jsonb,jsonb)  RETURN forbidden
+--   * fn_create_spend_authority(uuid,jsonb)        RETURN {status:'forbidden_founder_only'}
+--   * fn_approve_spend_authority(uuid,uuid)        RETURN {status:'forbidden_founder_only'}
+--   * fn_pause_all_advertising(uuid,uuid,text)     RETURN {status:'forbidden_founder_only'}
+--   * fn_ad_studio_build_brief(uuid,jsonb,boolean) RAISE EXCEPTION 'forbidden_founder_only' USING errcode='42501' (uuid-returning)
+--
+-- === 20261201160500 — fn_founder_only_access_matrix_selftest() ===
+-- Server-side negative-role matrix: under a simulated non-founder subscriber (request.jwt.claims sub=<subscriber>,
+-- role=authenticated) every gated route returns/raises forbidden_founder_only; under a simulated founder
+-- (sub=<active founder_principal>) the gate passes into normal logic (downstream validation fails with no write);
+-- and Product Discovery (fn_product_supplier_state on the subscriber's own product) stays OPEN. No rows written.
+--
+-- === 20261201161000 — guard added to the direct-entry ad-studio angle mutators (defense-in-depth) ===
+--   * fn_ad_studio_add_offer(uuid,text,jsonb,text,text,text)   RAISE forbidden (uuid-returning)
+--   * fn_ad_studio_approve_angle(uuid,uuid)                    RETURN {status:'forbidden_founder_only'}
+--   * fn_ad_studio_edit_angle(uuid,uuid,jsonb)                 RETURN {status:'forbidden_founder_only'}
+--   * fn_ad_studio_generate_angles(uuid)                       RETURN {status:'forbidden_founder_only'}
+-- Nested calls from the already-founder-gated creative parents (fn_creative_production_request /
+-- fn_creative_studio_generate) preserve the founder/service_role session context, so they still pass.
+-- The matrix selftest was extended to all 10 gated routes.
+--
+-- INTENTIONALLY NOT GATED (verified callers = Product Discovery pipeline, NOT founder-only; gating would break
+-- Discovery for subscribers): fn_ingest_meta_ads (caller fn_research_ingest_source — GPD.09 competitor advertiser
+-- evidence) and fn_persist_reference_image (callers fn_dataforseo_merchant_ingest_candidates /
+-- fn_kalodata_ingest_candidates / fn_persist_kalodata_product_detail — discovery reference-image persistence).
+--
+-- VERIFICATION (all green; no rows written; no spend): fn_founder_only_access_matrix_selftest all_pass (10/10 routes
+-- deny subscriber; founder passes gate; Discovery OPEN). Regression unaffected: fn_creative_studio_founder_only_selftest
+-- 8/8, fn_ad_creative_identity_selftest 8/8, fn_ad_production_engine_selftest 10/10, fn_ad_render_selftest 10/10,
+-- fn_ad_static_creative_selftest 10/10, fn_ad_studio_lineage_selftest 16/16, fn_creative_production_selftest 6/6.
+-- GOLD 11/22 unchanged; launch unit 3.09 server-side-deny half BUILT + TESTED (FE subscriber-UI-hidden prepared in
+-- BE351, not deployed; live signed-in negative-role browser sighting remains).
