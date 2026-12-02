@@ -97,6 +97,22 @@ Sub-questions: (i) does Google hold an Art. 7 right in the Shopping compilation 
 
 ---
 
+## 6-eBay — eBay API License Agreement questions (added BE383, 2026-12-02; separate from the Google-upstream question above)
+
+**Context:** eBay Developer Support (incident 261202-000014, 2026-12-02) **declined to adjudicate** the specific business model — "cannot approve individual business models, implementation scenarios or retention practices; developers are responsible for compliance with applicable eBay policies." This is **neither permission nor prohibition**; it converts the eBay path to a **self-assessment requiring a qualified legal opinion**. The current fail-closed posture is preserved (EBAY/EBAY_MARKETPLACE `analyse_cleared=false`, `display_cleared=false`; ~1,992 `EBAY_BROWSE` price observations retained, **0 seller identities / 0 URLs / 0 images**, fully display-excluded). The eBay agreement clause text could **not** be verified in-session (`developer.ebay.com` network-blocked); the questions below reference the founder-identified sections **§3.1 (licence scope/permitted use), §4.2 (restrictions), §8.1(d), §8.5, §9** and require verbatim confirmation. Full assessment: `docs/EBAY-COMMERCIAL-RIGHTS-RESOLUTION-BE383.md`.
+
+> **eBay question 1 — retention/caching.** Does the eBay API License Agreement / Browse API data-management policy permit retaining **timestamped price observations** obtained via the Browse API for **internal derived analytics** (and ongoing monitoring), and if so for how long and with what refresh/deletion cadence? Does any "no persistent database of eBay data" or caching-window restriction (§8.1(d)/§8.5) apply to such a derived-analytics store (currently ~81 days, ongoing, PII-free, display-excluded)?
+>
+> **eBay question 2 — derived-aggregate multi-subscriber display.** Does displaying **derived aggregate** statistics (distinct seller counts, observed price ranges, competition/saturation bands — **no verbatim listings, seller names, URLs or images**) to **multiple** authenticated paying SaaS subscribers constitute prohibited redistribution of eBay data, or a prohibited competing use, under §§3.1/4.2/8.1(d)/8.5/9? Is eBay data licensed only for the application's own use, such that multi-tenant derived display is outside scope?
+>
+> **eBay question 3 — attribution.** If any such display were permitted, what attribution/branding does eBay require, and is it compatible with the aggregate (verbatim-withheld) presentation?
+>
+> **eBay question 4 — verbatim clause verification.** Confirm the exact current wording of §§3.1/4.2/8.1(d)/8.5/9 and the Browse API data-management section (determinative for questions 1–2; unverifiable this session).
+
+**Retention disposition (prompt action, founder/counsel):** pending the opinion, decide retention of the 1,992 observations — retain / apply a TTL+refresh-delete cadence / purge. No data altered by BE383 (display-excluded, PII-free; unilateral deletion avoided to preserve audit evidence). eBay remains excluded regardless; this question does **not** gate the DataForSEO/Google-upstream route in Part 6.
+
+---
+
 ## 7. The exact founder decision required
 
 After counsel answers Part 6, **one** founder decision authorises release. It has three atomic, individually reversible steps — **none performed here**:
