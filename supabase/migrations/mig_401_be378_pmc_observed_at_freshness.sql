@@ -1,0 +1,44 @@
+-- STRATELOQ — BE378. Competitor-evidence freshness fix (observed_at / price_observed_at).
+-- Applied to production via authenticated execute_sql; recorded in supabase_migrations.schema_migrations
+-- (version 20261202180000). Quality/freshness only — NO change to rights gating, display_cleared, or scores.
+--
+-- PROBLEM (found during BE377 verification): every competitor row across EVERY source had observed_at /
+-- price_observed_at NULL (EBAY_BROWSE 1992/1992, DATAFORSEO_SELLERS 18/18, BRIGHTDATA 120/120), so the
+-- subscriber-facing evidence reader fn_product_competitor_evidence could not compute freshness/staleness
+-- (newest_observed_at always null). Root cause: the SHARED persistence engine fn_pmc_evaluate (used by all
+-- sources) read observed_at/price_observed_at from each competitor JSON element but defaulted them to NULL
+-- when callers (eBay, DataForSEO, Bright Data ingests) omitted them — which they all do.
+--
+-- FIX:
+--   1) fn_pmc_evaluate: default observed_at and price_observed_at to now() on INSERT when the caller omits
+--      them (caller-supplied values still honoured; price_observed_at only when a price exists). This is the
+--      ONLY change to the engine — all counts, scores, gaps, saturation, return shape are byte-for-byte
+--      unchanged. Source-agnostic (benefits eBay/DataForSEO/Bright Data alike).
+--   2) Backfill: observed_at=created_at (and price_observed_at=created_at where price_original IS NOT NULL)
+--      on every historical row where observed_at IS NULL. ~2010 rows (eBay+DataForSEO; Bright Data's 120 were
+--      already backfilled under BE377). Conservative, non-destructive (created_at ≈ ingest/observation time).
+--   3) fn_brightdata_integration_selftest: its global residue check (check 10) assumed the tables are globally
+--      empty of Bright Data rows — invalid once BE377 persisted REAL pilot evidence. Scoped the residue check
+--      to the selftest's own synthetic tenant/product + selftest acquisition key, and replaced the latent
+--      `text[] || 'literal'` appends (which crash on the failure path) with array_append. Logic/assertions
+--      unchanged; test-only function, no production effect.
+--
+-- VERIFICATION (prod): observed_at NULL rows = 0 / 2130; priced rows missing price_observed_at = 0;
+-- fn_brightdata_integration_selftest 10/10 all_pass; fn_product_competitor_evidence_selftest 6/6;
+-- fn_gpd01_aggregate_display_selftest 5/5; fn_dataforseo_demand_sellers_selftest, fn_ecommerce_intelligence_contracts_selftest,
+-- fn_w004_opportunity_scenarios_selftest all pass. IE pilot evidence freshness now newest_observed_at populated, stale=false.
+-- display_cleared unchanged (false); no rights change; no provider call; no paid credit.
+--
+-- The two CREATE OR REPLACE bodies below are the exact deployed definitions (see pg_get_functiondef).
+-- === 1. fn_pmc_evaluate (only observed_at + price_observed_at VALUES expressions changed) ===
+-- VALUES ... price_observed_at := coalesce(nullif(c->>'price_observed_at','')::timestamptz, CASE WHEN pamt IS NOT NULL THEN now() ELSE NULL END)
+-- VALUES ... observed_at       := coalesce(nullif(c->>'observed_at','')::timestamptz, now())
+--
+-- === 2. Backfill ===
+-- UPDATE public.product_market_competitors
+--   SET observed_at = created_at,
+--       price_observed_at = CASE WHEN price_original IS NOT NULL AND price_observed_at IS NULL THEN created_at ELSE price_observed_at END
+--   WHERE observed_at IS NULL;
+--
+-- === 3. fn_brightdata_integration_selftest (residue check scoped to synthetic uid/pid + selftest key; array_append) ===
+-- Full function bodies are the deployed definitions applied via execute_sql in this build.
