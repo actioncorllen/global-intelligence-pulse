@@ -1,0 +1,59 @@
+-- STRATELOQ — BE374. Bright Data activation engineering: Google Shopping (Discover-by-keyword) async acquisition,
+-- reconciled to the EXACT dashboard-generated contract. Applied to production via authenticated execute_sql;
+-- recorded in supabase_migrations.schema_migrations (version 20261202100000). Version-controlled source.
+-- Builds on BE372/mig_397 + BE373/mig_398. FAIL-CLOSED: no live Bright Data call is possible until the founder
+-- sets the API key secret + authorises a budget + confirms Google Shopping source-use + readiness is flipped.
+-- GOLD 11/22 unchanged; no GPD gate marked DONE.
+--
+-- EXACT dashboard contract (dataset gd_ltppk50q18kdw67omz): POST /datasets/v3/trigger?dataset_id=...&custom_output_fields=
+-- url,product_id,title,rating,reviews_count,delivery_price,item_price,total_price,currency,product_specifications,country,
+-- buying_options,brand &notify=false&include_errors=true&type=discover_new&discover_by=keyword&limit_per_input=50 ;
+-- body {"input":[{"keyword","country"}],"limit_per_input":50}; Authorization: Bearer <key>. The DATASETS endpoint uses
+-- NO zone (zone is only for the SERP /request endpoint) — §4 resolved. Async ~64 min/input: trigger -> snapshot_id ->
+-- GET /datasets/v3/progress/<id> -> GET /datasets/v3/snapshot/<id>?format=json. 1 credit/record; limit_per_input=50 => <=50 credits/input.
+--
+-- === 1. brightdata_acquisition (async snapshot tracking + no-duplicate-dispatch + <=50 record cap) ===
+-- idempotency_key PK (one claim per product+market+run); status CLAIMED/TRIGGERED/POLLING/READY/INGESTED/FAILED;
+-- record_limit CHECK <=50; RLS enabled (only SECURITY DEFINER fns touch it). Mirrors dataforseo_merchant_dispatch.
+--
+-- === 2. fn_brightdata_acquisition_begin / fn_brightdata_acquisition_update ===
+-- begin(tenant,product,market,keyword,idempotency_key,record_limit<=50): idempotent (resumes existing -> never
+-- duplicate-dispatch); then emergency-stop (fn_discovery_is_stopped) -> readiness (live_calls_permitted, fail-closed)
+-- -> atomic market-scoped approved budget (fn_provider_budget_try_consume 'BRIGHTDATA_ECOMMERCE'); only then claims a
+-- row. Readiness is checked BEFORE consuming budget. update(): advances status + persists snapshot_id/records/credits.
+--
+-- === 3. fn_brightdata_ecommerce_ingest v2 (Google Shopping custom_output_fields shape) ===
+-- Signature now (p_user_id,p_market,p_product_id,p_response,p_match_tokens text[],p_dry_run). Reconciled to the real
+-- record shape (title/brand/product_id/item_price/total_price/delivery_price/currency/reviews_count/rating/buying_options/
+-- country). EXACT-PRODUCT matching: a record counts only if ALL p_match_tokens appear in its title (different designs/
+-- sizes/materials excluded -> CLOSE_COMPARABLE, not counted as the product's sellers; no tokens => nothing exact =>
+-- UNKNOWN, fail-safe). Sellers/offers derived from buying_options (dedup on lower(seller)); if absent, ONE top-level
+-- offer -> NO double-counting between top-level price and buying_options. Local-currency price range; observed delivery
+-- cost; reviews_count/rating kept as CONTEXT only (never sales, never standalone saturation). product-count != seller-
+-- count; offers != sellers; observed FLOOR on incomplete/limit; UNKNOWN-not-zero on no match. Seller names/URLs are
+-- internal matching/dedup inputs, NOT customer-facing. p_dry_run normalizes without persisting; non-dry-run persists via
+-- fn_pmc_evaluate + fn_evaluate_product_market (unchanged BE363/364/365 engine, source='BRIGHTDATA_ECOMMERCE') only when
+-- readiness.live_calls_permitted (false today -> fail-closed).
+--
+-- === 4. fn_brightdata_integration_selftest v2 (synthetic; provider_calls=0) ===
+-- VERIFICATION (prod): all_pass 10/10 — exact matching (A+C exact, B 'shoe rack' excluded), buying_options dedup
+-- (ShopA/shopa + ShopB across 2 records => 2 distinct sellers, 4 offers), product-count(3)!=seller-count(2),
+-- UNKNOWN-not-zero on no match, no-tokens fail-safe, GB=GBP/DE=EUR currency, non-dry-run persist fail-closed,
+-- acquisition_begin fail-closed (brightdata_not_ready, no row leaked), budget metered fail-closed, zero residue.
+--
+-- The shared fn_provider_budget_try_consume and fn_product_competitor_evidence were NOT changed by BE374, so their
+-- BE372 regressions (10/10, 6/6) and the DataForSEO merchant bypass (8/8) still hold and were not re-run (§1).
+--
+-- RIGHTS (§8): Bright Data's derived-intelligence permission (ticket #764233) does NOT grant Google Shopping upstream
+-- rights (extract #2). Google Shopping is a Google search surface. Customer display stays BLOCKED (display_cleared=false).
+-- Live acquisition is NOT enabled until the founder confirms the Google Shopping source-use is permitted for the
+-- intended internal derived use, AND the API key secret is set, AND a budget is authorised, AND readiness is flipped.
+-- Bright Data must not be used to circumvent Google upstream restrictions.
+--
+-- UNDEPLOYED/EXTERNAL: edge supabase/functions/brightdata-mi/index.ts reconciled to the exact contract + async two-phase
+-- (ecommerce.discover -> ecommerce.poll), deploy-ready, NOT deployed. Live pilot blocked on: PULSE_BRIGHTDATA_API_KEY
+-- (Supabase edge secret; never pasted in chat) + PULSE_BRIGHTDATA_ECOMMERCE_DATASET_ID (default gd_ltppk50q18kdw67omz);
+-- founder-authorised provider_call_budget (fn_provider_budget_open 'BRIGHTDATA_ECOMMERCE' per market); Google source-use
+-- confirmation; flip fn_brightdata_integration_readiness live_calls_permitted; deploy edge. Then the GB/DE/IE pilot on
+-- product efca8b59 runs (<=150 records, <=150 free credits, zero cash) and is verified via fn_product_competitor_evidence.
+-- Full bodies are the deployed definitions.

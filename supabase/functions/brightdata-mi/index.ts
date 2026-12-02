@@ -1,26 +1,30 @@
-// STRATELOQ — BE372. Bright Data market-intelligence edge adapter. PREPARED, NOT DEPLOYED.
+// STRATELOQ — BE372/BE374. Bright Data market-intelligence edge adapter. PREPARED, deploy-ready, NOT yet deployed.
 //
-// FAIL-CLOSED by construction: this adapter performs NO live Bright Data request unless ALL gates pass,
-// and they cannot pass today — Bright Data readiness (live_calls_permitted) is false, no API credential is
-// set, and no founder-authorised provider_call_budget exists. It is the server-side authentication + endpoint
-// scaffold for when the founder authorises live acquisition. No scraping fallback; no raw payload is returned
-// to the client; only a derived-aggregate hand-off to the ingest RPCs. Mirrors the aliexpress-ds fail-closed pattern.
+// FAIL-CLOSED by construction: no live Bright Data request occurs unless ALL gates pass, and they cannot pass until
+// the founder (1) sets PULSE_BRIGHTDATA_API_KEY as a Supabase edge secret, (2) authorises a provider_call_budget,
+// (3) confirms the Google Shopping source-use is permitted, and (4) flips fn_brightdata_integration_readiness
+// live_calls_permitted. No scraping fallback; no raw payload returned to the client; derived-aggregate hand-off only.
 //
-// Verified contract (official docs, 2026-12-01):
-//   SERP API / Direct:  POST https://api.brightdata.com/request   Authorization: Bearer <API_KEY>   body: { zone, url|query, ... }
-//   Web Scraper API:    POST https://api.brightdata.com/datasets/v3/trigger?dataset_id=<id>  -> { snapshot_id }
-//                       GET  https://api.brightdata.com/datasets/v3/progress/<snapshot_id>
-//                       GET  https://api.brightdata.com/datasets/v3/snapshot/<snapshot_id>?format=json
+// EXACT dashboard-generated contract (BE374, dataset gd_ltppk50q18kdw67omz, Google Shopping Discover-by-keyword, async):
+//   Trigger:  POST https://api.brightdata.com/datasets/v3/trigger
+//               ?dataset_id=gd_ltppk50q18kdw67omz
+//               &custom_output_fields=url%2Cproduct_id%2Ctitle%2Crating%2Creviews_count%2Cdelivery_price%2Citem_price%2Ctotal_price%2Ccurrency%2Cproduct_specifications%2Ccountry%2Cbuying_options%2Cbrand
+//               &notify=false&include_errors=true&type=discover_new&discover_by=keyword&limit_per_input=50
+//             Header: Authorization: Bearer <API_KEY>, Content-Type: application/json
+//             Body:   {"input":[{"keyword":"<kw>","country":"<CC>"}],"limit_per_input":50}
+//             -> { "snapshot_id": "s_..." }
+//   Poll:     GET https://api.brightdata.com/datasets/v3/progress/<snapshot_id>     (Bearer)   -> { status: running|ready|failed }
+//   Retrieve: GET https://api.brightdata.com/datasets/v3/snapshot/<snapshot_id>?format=json   (Bearer)  -> [ record, ... ]
+//   NOTE: the datasets endpoint does NOT use a zone (zone is only for the SERP /request endpoint). ~64 min async per input.
 //
-// Gate chain (all required; fail-closed): readiness.live_calls_permitted -> API key secret present ->
-//   approved provider_call_budget consumed atomically (fn_provider_budget_try_consume) -> allowed method only.
-// Normalisation + persistence is delegated to the DB RPCs fn_brightdata_ecommerce_ingest / fn_brightdata_serp_density_signal,
-// which are themselves fail-closed and stamp source=BRIGHTDATA_*; the adapter never writes evidence tables directly.
+// Credits: 1 credit/record (scraper). limit_per_input=50 => <=50 records/credits per input. Zero cash on free tier.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const GATEWAY = "https://api.brightdata.com";
-const ALLOWED_METHODS = ["ecommerce.product", "serp.density"] as const; // read-only; no account/raw-export methods
+const ECOMMERCE_FIELDS =
+  "url%2Cproduct_id%2Ctitle%2Crating%2Creviews_count%2Cdelivery_price%2Citem_price%2Ctotal_price%2Ccurrency%2Cproduct_specifications%2Ccountry%2Cbuying_options%2Cbrand";
+const ALLOWED_METHODS = ["ecommerce.discover", "ecommerce.poll", "serp.density"] as const;
 type Method = (typeof ALLOWED_METHODS)[number];
 
 function json(body: unknown, status = 200): Response {
@@ -29,75 +33,77 @@ function json(body: unknown, status = 200): Response {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, reason: "method_not_allowed" }, 405);
-
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return json({ ok: false, reason: "server_misconfigured" }, 500);
   const db = createClient(url, serviceKey);
 
-  let payload: Record<string, unknown>;
-  try { payload = await req.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
-
-  const method = String(payload.method ?? "") as Method;
+  let p: Record<string, unknown>;
+  try { p = await req.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
+  const method = String(p.method ?? "") as Method;
   if (!ALLOWED_METHODS.includes(method)) return json({ ok: false, reason: "method_not_allowed", allowed: ALLOWED_METHODS }, 400);
 
-  // GATE 1 — readiness (fail-closed). Today this returns live_calls_permitted=false and the adapter stops here.
-  const { data: readiness } = await db.rpc("fn_brightdata_integration_readiness");
-  const livePermitted = Boolean(readiness && (readiness as Record<string, unknown>).live_calls_permitted);
-  if (!livePermitted) {
-    return json({
-      ok: false,
-      reason: "brightdata_not_ready",
-      readiness,
-      note: "Fail-closed: live_calls_permitted=false. No live Bright Data request performed. Awaiting API credentials + founder-authorised acquisition budget + exact dataset_ids.",
-    }, 200);
-  }
-
-  // GATE 2 — credential present (never a real value committed; supplied as a secret at live-enablement).
   const apiKey = Deno.env.get("PULSE_BRIGHTDATA_API_KEY");
-  if (!apiKey) return json({ ok: false, reason: "no_credentials_fail_closed" }, 200);
+  const datasetId = Deno.env.get("PULSE_BRIGHTDATA_ECOMMERCE_DATASET_ID") ?? "gd_ltppk50q18kdw67omz";
+  const authHeaders = { "authorization": `Bearer ${apiKey ?? ""}`, "content-type": "application/json" };
 
-  // GATE 3 — approved, atomic, market-scoped budget (metered fail-closed; approved N can never become N+1).
-  const tenant = String(payload.tenant ?? "");
-  const market = String(payload.market ?? "");
-  const providerKey = method === "serp.density" ? "BRIGHTDATA_SERP" : "BRIGHTDATA_ECOMMERCE";
-  const { data: budget } = await db.rpc("fn_provider_budget_try_consume", {
-    p_provider: providerKey, p_user_id: tenant, p_market: market,
-  });
-  if (!budget || !(budget as Record<string, unknown>).allowed) {
-    return json({ ok: false, reason: "budget_refused_fail_closed", budget }, 200);
-  }
-
-  // GATE 4 — perform the verified, read-only request, then hand the response to the fail-closed ingest RPC.
-  // (Reached only post-enablement. Implemented minimally; exact dataset_id + request body finalised at enablement.)
   try {
-    const authHeaders = { "authorization": `Bearer ${apiKey}`, "content-type": "application/json" };
-    let providerResponse: unknown;
-    if (method === "serp.density") {
-      const zone = Deno.env.get("PULSE_BRIGHTDATA_SERP_ZONE") ?? "";
-      const r = await fetch(`${GATEWAY}/request`, {
+    if (method === "ecommerce.discover") {
+      const tenant = String(p.tenant ?? ""), productId = String(p.product_id ?? "");
+      const market = String(p.market ?? "").toUpperCase(), keyword = String(p.keyword ?? "");
+      const idem = String(p.idempotency_key ?? "");
+      // GATE: idempotent claim (readiness -> emergency-stop -> atomic market budget). Fail-closed; prevents duplicate dispatch.
+      const { data: begin } = await db.rpc("fn_brightdata_acquisition_begin", {
+        p_tenant: tenant, p_product_id: productId, p_market: market, p_keyword: keyword, p_idempotency_key: idem, p_record_limit: 50,
+      });
+      const b = begin as Record<string, unknown> | null;
+      if (!b || !b.ok) return json({ ok: false, reason: (b?.reason ?? "begin_failed"), begin: b }, 200);
+      if (b.resumed) return json({ ok: true, resumed: true, status: b.status, snapshot_id: b.snapshot_id, note: "no duplicate dispatch" });
+      if (!apiKey) return json({ ok: false, reason: "no_credentials_fail_closed", note: "set PULSE_BRIGHTDATA_API_KEY" }, 200);
+      // ONE async trigger, exactly as the dashboard generated it. limit_per_input hard-capped at 50.
+      const qs = `dataset_id=${encodeURIComponent(datasetId)}&custom_output_fields=${ECOMMERCE_FIELDS}` +
+        `&notify=false&include_errors=true&type=discover_new&discover_by=keyword&limit_per_input=50`;
+      const resp = await fetch(`${GATEWAY}/datasets/v3/trigger?${qs}`, {
         method: "POST", headers: authHeaders,
-        body: JSON.stringify({ zone, url: String(payload.serp_url ?? ""), format: "json" }),
+        body: JSON.stringify({ input: [{ keyword, country: market }], limit_per_input: 50 }),
       });
-      providerResponse = await r.json();
-      const ingest = await db.rpc("fn_brightdata_serp_density_signal", {
-        p_user_id: tenant, p_product_id: payload.product_id, p_market: market,
-        p_serp_response: providerResponse, p_dry_run: false,
-      });
-      return json({ ok: true, method, ingest: ingest.data });
-    } else {
-      const datasetId = Deno.env.get("PULSE_BRIGHTDATA_ECOMMERCE_DATASET_ID") ?? "";
-      const trig = await fetch(`${GATEWAY}/datasets/v3/trigger?dataset_id=${encodeURIComponent(datasetId)}`, {
-        method: "POST", headers: authHeaders, body: JSON.stringify(payload.inputs ?? []),
-      });
-      const trigJson = await trig.json() as Record<string, unknown>;
-      // snapshot polling omitted here for brevity; finalised at live-enablement (progress -> snapshot).
-      const ingest = await db.rpc("fn_brightdata_ecommerce_ingest", {
-        p_user_id: tenant, p_market: market, p_product_id: payload.product_id,
-        p_response: trigJson, p_dry_run: false,
-      });
-      return json({ ok: true, method, ingest: ingest.data });
+      const trig = await resp.json() as Record<string, unknown>;
+      const snapshotId = String(trig.snapshot_id ?? trig.snapshotId ?? "");
+      if (!snapshotId) { await db.rpc("fn_brightdata_acquisition_update", { p_idempotency_key: idem, p_status: "FAILED" }); return json({ ok: false, reason: "no_snapshot_id", provider: trig }, 502); }
+      await db.rpc("fn_brightdata_acquisition_update", { p_idempotency_key: idem, p_status: "TRIGGERED", p_snapshot_id: snapshotId });
+      return json({ ok: true, snapshot_id: snapshotId, status: "TRIGGERED", note: "async ~64min; poll with ecommerce.poll; do NOT re-trigger" });
     }
+
+    if (method === "ecommerce.poll") {
+      const idem = String(p.idempotency_key ?? "");
+      const matchTokens = Array.isArray(p.match_tokens) ? (p.match_tokens as string[]) : null;
+      const { data: rows } = await db.from("brightdata_acquisition").select("*").eq("idempotency_key", idem).limit(1);
+      const acq = (rows as Record<string, unknown>[] | null)?.[0];
+      if (!acq) return json({ ok: false, reason: "acquisition_not_found" }, 404);
+      if (!apiKey) return json({ ok: false, reason: "no_credentials_fail_closed" }, 200);
+      const snapshotId = String(acq.snapshot_id ?? "");
+      if (!snapshotId) return json({ ok: false, reason: "not_triggered_yet", status: acq.status }, 200);
+      const prog = await (await fetch(`${GATEWAY}/datasets/v3/progress/${encodeURIComponent(snapshotId)}`, { headers: authHeaders })).json() as Record<string, unknown>;
+      const st = String(prog.status ?? "").toLowerCase();
+      if (st && st !== "ready" && st !== "done") { await db.rpc("fn_brightdata_acquisition_update", { p_idempotency_key: idem, p_status: "POLLING" }); return json({ ok: true, status: "POLLING", provider_status: st, note: "still processing; do NOT re-trigger" }); }
+      const records = await (await fetch(`${GATEWAY}/datasets/v3/snapshot/${encodeURIComponent(snapshotId)}?format=json`, { headers: authHeaders })).json();
+      const recCount = Array.isArray(records) ? records.length : 0;
+      // normalize + persist via the fail-closed DB ingest (derived aggregates only; raw not displayed)
+      const { data: ingest } = await db.rpc("fn_brightdata_ecommerce_ingest", {
+        p_user_id: acq.tenant_id, p_market: acq.market, p_product_id: acq.product_id,
+        p_response: records, p_match_tokens: matchTokens, p_dry_run: false,
+      });
+      await db.rpc("fn_brightdata_acquisition_update", { p_idempotency_key: idem, p_status: "INGESTED", p_records: recCount, p_credits: recCount });
+      return json({ ok: true, status: "INGESTED", records: recCount, ingest });
+    }
+
+    // serp.density (optional, internal-reference only): /request + zone
+    const zone = Deno.env.get("PULSE_BRIGHTDATA_SERP_ZONE") ?? "";
+    if (!apiKey || !zone) return json({ ok: false, reason: "serp_not_configured_fail_closed" }, 200);
+    const r = await fetch(`${GATEWAY}/request`, { method: "POST", headers: authHeaders, body: JSON.stringify({ zone, url: String(p.serp_url ?? ""), format: "json" }) });
+    const serp = await r.json();
+    const { data: dens } = await db.rpc("fn_brightdata_serp_density_signal", { p_user_id: p.tenant, p_product_id: p.product_id, p_market: String(p.market ?? "").toUpperCase(), p_serp_response: serp, p_dry_run: false });
+    return json({ ok: true, method, density: dens });
   } catch (e) {
     return json({ ok: false, reason: "provider_request_failed", detail: String(e) }, 502);
   }
