@@ -43,8 +43,9 @@ Deno.serve(async (req) => {
   const method = String(p.method ?? "") as Method;
   if (!ALLOWED_METHODS.includes(method)) return json({ ok: false, reason: "method_not_allowed", allowed: ALLOWED_METHODS }, 400);
 
-  const apiKey = Deno.env.get("PULSE_BRIGHTDATA_API_KEY");
-  const datasetId = Deno.env.get("PULSE_BRIGHTDATA_ECOMMERCE_DATASET_ID") ?? "gd_ltppk50q18kdw67omz";
+  // Secret saved under the Strateloq-branded name (BE377); PULSE_* kept as fallback (forward-only rebrand).
+  const apiKey = Deno.env.get("Strateloq_BRIGHTDATA_API_KEY") ?? Deno.env.get("PULSE_BRIGHTDATA_API_KEY");
+  const datasetId = Deno.env.get("Strateloq_BRIGHTDATA_ECOMMERCE_DATASET_ID") ?? Deno.env.get("PULSE_BRIGHTDATA_ECOMMERCE_DATASET_ID") ?? "gd_ltppk50q18kdw67omz";
   const authHeaders = { "authorization": `Bearer ${apiKey ?? ""}`, "content-type": "application/json" };
 
   try {
@@ -52,20 +53,23 @@ Deno.serve(async (req) => {
       const tenant = String(p.tenant ?? ""), productId = String(p.product_id ?? "");
       const market = String(p.market ?? "").toUpperCase(), keyword = String(p.keyword ?? "");
       const idem = String(p.idempotency_key ?? "");
+      // Honour a caller-supplied per-acquisition record cap (BE377 test = 5); begin() clamps to [1,50].
+      const recLimit = Math.max(1, Math.min(Number(p.record_limit ?? 50) || 50, 50));
       // GATE: idempotent claim (readiness -> emergency-stop -> atomic market budget). Fail-closed; prevents duplicate dispatch.
       const { data: begin } = await db.rpc("fn_brightdata_acquisition_begin", {
-        p_tenant: tenant, p_product_id: productId, p_market: market, p_keyword: keyword, p_idempotency_key: idem, p_record_limit: 50,
+        p_tenant: tenant, p_product_id: productId, p_market: market, p_keyword: keyword, p_idempotency_key: idem, p_record_limit: recLimit,
       });
       const b = begin as Record<string, unknown> | null;
       if (!b || !b.ok) return json({ ok: false, reason: (b?.reason ?? "begin_failed"), begin: b }, 200);
       if (b.resumed) return json({ ok: true, resumed: true, status: b.status, snapshot_id: b.snapshot_id, note: "no duplicate dispatch" });
       if (!apiKey) return json({ ok: false, reason: "no_credentials_fail_closed", note: "set PULSE_BRIGHTDATA_API_KEY" }, 200);
-      // ONE async trigger, exactly as the dashboard generated it. limit_per_input hard-capped at 50.
+      // ONE async trigger. limit_per_input honours the acquisition's APPROVED record_limit (<=50), set by fn_brightdata_acquisition_begin.
+      const lim = Math.max(1, Math.min(Number(b.record_limit ?? recLimit) || recLimit, 50));
       const qs = `dataset_id=${encodeURIComponent(datasetId)}&custom_output_fields=${ECOMMERCE_FIELDS}` +
-        `&notify=false&include_errors=true&type=discover_new&discover_by=keyword&limit_per_input=50`;
+        `&notify=false&include_errors=true&type=discover_new&discover_by=keyword&limit_per_input=${lim}`;
       const resp = await fetch(`${GATEWAY}/datasets/v3/trigger?${qs}`, {
         method: "POST", headers: authHeaders,
-        body: JSON.stringify({ input: [{ keyword, country: market }], limit_per_input: 50 }),
+        body: JSON.stringify({ input: [{ keyword, country: market }], limit_per_input: lim }),
       });
       const trig = await resp.json() as Record<string, unknown>;
       const snapshotId = String(trig.snapshot_id ?? trig.snapshotId ?? "");
@@ -98,7 +102,7 @@ Deno.serve(async (req) => {
     }
 
     // serp.density (optional, internal-reference only): /request + zone
-    const zone = Deno.env.get("PULSE_BRIGHTDATA_SERP_ZONE") ?? "";
+    const zone = Deno.env.get("Strateloq_BRIGHTDATA_SERP_ZONE") ?? Deno.env.get("PULSE_BRIGHTDATA_SERP_ZONE") ?? "";
     if (!apiKey || !zone) return json({ ok: false, reason: "serp_not_configured_fail_closed" }, 200);
     const r = await fetch(`${GATEWAY}/request`, { method: "POST", headers: authHeaders, body: JSON.stringify({ zone, url: String(p.serp_url ?? ""), format: "json" }) });
     const serp = await r.json();
