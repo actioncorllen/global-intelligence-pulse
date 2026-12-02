@@ -1,0 +1,61 @@
+# BE376 — Bright Data Alternative Ecommerce Source Resolution (assessment only)
+
+**Executed:** 2026-12-02 · **Continues** BE375 (`cc6cc2c`). **Scope:** assessment only — no deployment, no migration, no credits, no cash, no live acquisition. The existing Google Shopping integration is preserved in its fail-closed state (`live_calls_permitted=false`, edge not deployed). **GOLD 11/22 unchanged; no GPD gate marked DONE.** 18 Dec 2026 target preserved.
+
+---
+
+## Headline (honest)
+The outstanding evidence gap for GPD.08/10/11 is **not** "which provider" — it is **upstream source-use rights for the specific site**, and that gap is **structural**: it does not change when Bright Data is pointed from Google Shopping to Amazon, Walmart or any other marketplace via the self-serve scraper. Switching providers for the *same* Google data (Bright Data → DataForSEO Merchant) does not resolve it either. The gap is resolved only by a **rights instrument** — a Bright Data **Order Form** documenting the permitted derived-display scope for a specific dataset, or a **first-party marketplace API with its own written display approval** (the eBay model). The recommended Bright Data alternatives are **Amazon (primary)** and **Walmart (optional second, for GTIN identity)**; **eBay should stay on its existing authorized Browse API, not Bright Data.**
+
+## §1 — Reconciliation: DataForSEO Merchant does NOT have Google upstream clearance (BE375 correction)
+Read-only inspection of `catalogue_source_rights` (authoritative, in-prod):
+
+| Source | analyse | display | display_derived | Recorded upstream status |
+|---|---|---|---|---|
+| **DATAFORSEO_MERCHANT** | true | **false** | **false** | *"Google Shopping … display/redistribution rights NOT confirmed — reference-only"; "Google Shopping upstream conditions remain the unresolved legal leg (expressly the customer's risk under §7.2)."* |
+| DATAFORSEO (SERP/demand) | true | false | false | §7.1 non-compete-with-search-engines + §7.2 shifts upstream search-engine-ToS risk to the customer |
+| **BRIGHTDATA** (provider) | true | false | **true** | #764233: derived-aggregate SaaS use "generally permissible"; "Bright Data does not grant rights in third-party websites …" |
+| EBAY / EBAY_MARKETPLACE | false | false | false | Browse API = authorized public-data access + account-deletion exemption; **derived display to subscribers requires WRITTEN eBay approval** |
+| KALODATA | true | **true** | true | only source cleared for customer display (raw resale prohibited) |
+
+**Correction of BE375.** BE375 recommended "use the already-cleared DataForSEO Merchant path (analyse_cleared=true) with its own upstream clearance." That was an overstatement and is **retracted**: `analyse_cleared=true` means only that DataForSEO's *SaaS terms* permit internal analysis; the **Google Shopping upstream leg is explicitly unresolved** and is contractually the customer's risk (§7.2), and DataForSEO Merchant is `display_derived_cleared=false` — *more* gated for display than Bright Data, not less. **DataForSEO Merchant and DataForSEO Sellers are Google Shopping surfaces and carry the identical unresolved Google upstream question as Bright Data Google Shopping.** Changing providers for Google data does not clear Google.
+
+**What is actually persisted today** (`product_market_competitors`): EBAY_BROWSE = 1,992 rows / 10 countries / 36 products (authorized eBay API; display gated); DATAFORSEO_SELLERS = 18 rows / 5 countries (Google-upstream; display gated). **Zero** DataForSEO-Merchant and **zero** Bright Data rows. The only competitor evidence collected under *authorized upstream access* is eBay's.
+
+## §2 — Bright Data ecommerce catalogue (inspected; source brightdata.com, 2026-12-02)
+- **eCommerce Scraper API (self-serve, live):** named scrapers include **Amazon, Walmart, eBay, Target, Home Depot, Wayfair, Best Buy, Etsy, AliExpress, Lazada, Ozon.ru, Naver, Ikea, Zara, Myntra, Sephora, mercadolivre.com.br, TikTok Shop, Google Shopping**, plus "Amazon sellers info" / "Walmart sellers info". **Free tier: 5,000 records/month, no card; then $1.5/1K.** Collects by keyword / category URL / UPC / SKU / product URL; postcode-scoped (e.g. Amazon zipcode, Target zipcode).
+- **Pre-collected licensed datasets:** Amazon products 760.7M (+ global ~1B), Walmart products 626.9M, eBay 173.3M, Amazon sellers info 3.2M, Walmart sellers info 223.2K, Lazada 238.1M, Shein 46.2M, Target 16.2M, Etsy 21.2M, etc. **$250 / 100K records ($0.0025/record), min order $250; free downloadable sample (size unstated).** Collected "exclusively from publicly available online sources in compliance with applicable laws (GDPR, CCPA)"; ISO 27001 / SOC 2.
+- **Fields** — Amazon: Title, Seller name, Brand, Initial price, Currency, Reviews count, Availability. Walmart: URL, Final price, **Sku, GTIN**, Currency, Specifications, Top reviews. eBay: URL, Product id, Title, Seller name, Seller rating, Seller reviews, Root category. Target: Product id, Title, Rating, Reviews count, Initial price, Discount.
+
+## §3 — Provider permission vs upstream source permission (the pivotal distinction)
+**Bright Data MSA** (brightdata.com/license, "Master Service Agreement", upd. 2026-10-12): §10.3 datasets are sold for fees with **no explicit use-rights / derived-work grant**, deferred to per-dataset "additional terms and conditions" (§10.3.IV, not published); §3.9.I bars distributing/reproducing/publishing/selling Data "to offer a similar or competitive product"; §3.5 + §8 place **third-party-IP compliance and indemnity on the Client**; the only commercial-use clause (§10.1.I) covers the Proxy/Scraping *System*, not datasets.
+
+Therefore the two delivery modes have the **same rights structure as Google Shopping**:
+- **Self-serve scraper (free 5K/mo):** Strateloq directs collection at a marketplace → that site's ToS governs collection → Bright Data #764233 disclaims third-party-site rights and the MSA puts upstream IP risk on Strateloq. **Not a clearance** — identical structure to Google Shopping, only the target site's ToS changes.
+- **Licensed dataset (paid):** Bright Data represents the data as lawfully collected public data and licenses it, **but the MSA grants no explicit derived-display right** (deferred to an Order Form) and still indemnifies Bright Data for third-party-IP claims. **Not a documented clearance** on its own.
+
+**Consequence:** Bright Data (provider) already permits derived-aggregate SaaS display *in principle* (`BRIGHTDATA display_derived_cleared=true`, per #764233). The missing piece is **upstream source clearance for the specific site**, which only an **Order Form** (naming the dataset + the derived-display scope) resolves — exactly what #764233 extract (1) said. The eBay model is the first-party analogue: authorized API access + written marketplace display approval.
+
+## §4 — Shortlist, competitor exclusion, GPD fit, free-tier/cost, reuse
+**Competitor exclusion (req 5):** Amazon, Walmart, eBay, Target are retail marketplaces, not Strateloq competitors (Strateloq is a product-research/market-intelligence SaaS for merchants). None of the shortlist is a competitor. Excluded on *duplication* (not competitor) grounds: **eBay** (already covered by the authorized Browse API — reuse-first), **AliExpress** (already being integrated as a supplier source, BE366/367; supplier-side, not destination-market competition), **TikTok Shop / social-commerce** (overlaps Kalodata's domain).
+
+**Selected ≤2 complementary Bright Data sources:**
+| Source | GPD.08 sellers | GPD.10 local price | GPD.11 saturation | Identity fields | Intl coverage | Free tier | Rights posture |
+|---|---|---|---|---|---|---|---|
+| **Amazon (primary)** | Seller name + Amazon sellers info → observed seller floor (dedup) | Initial price + Currency per locale (postcode/domain) | listing/offer density + reviews (context-only) → FLOOR | Title, Brand, ASIN | **Broadest** — overlaps most of the 18 markets | 5K/mo free (scraper) | upstream unresolved unless Order-Form-documented |
+| **Walmart (optional 2nd)** | Walmart sellers info + Seller | Final price + Currency | listing density | **GTIN + SKU** (strongest identity anchor) | **US-weighted** (weak intl) | 5K/mo free (scraper) | same |
+
+All three gates (GPD.08/10/11) are **technically supported** by Amazon/Walmart fields, reusing the already-built exact-product token matching + seller dedup + product-count≠seller-count + reviews≠sales + UNKNOWN-not-zero logic. **Note on the second pick:** Walmart's international footprint is thin (mainly US), so for *international* competition breadth the already-authorized **eBay Browse API (10 countries, 1,992 rows)** is the better existing route; Walmart's value is its **GTIN** identity anchor + an independent second price reference, not international coverage. Honest recommendation: **Amazon via Bright Data as the single primary addition; pair it with the existing authorized eBay API rather than a redundant second Bright Data scraper; add Walmart only if GTIN-anchored identity is wanted.**
+
+**Reuse (req 9):** the existing `brightdata-mi` edge + `fn_brightdata_acquisition_*` + `fn_brightdata_ecommerce_ingest` architecture (claim→trigger→poll→ingest via unchanged `fn_pmc_evaluate`/`fn_evaluate_product_market`, atomic budget, idempotency, emergency-stop, readiness fail-closed, exact-match/dedup/UNKNOWN-not-zero) is **fully reusable**. Only the `dataset_id` + `custom_output_fields` + the field-name parsing (currently reconciled to the Google Shopping shape) need a per-marketplace mapping for Amazon/Walmart — a **small future engineering change, NOT performed in BE376** (no engineering, no migration this build).
+
+**Free-tier / cost (req 7):** scraper free tier = 5,000 records/month ($0 for a ≤150-record pilot); licensed datasets = $250/100K (not free) with a free sample. Neither free path carries a documented derived-display clearance; both still need the Order Form for customer publication.
+
+## §5 — Consolidated follow-up under existing ticket #764233 (DRAFT — not sent)
+One source-specific question, no duplicate enquiry, prepared for the founder to send (Gmail connector is pending re-auth; Claude does not send):
+
+> *Subject: Re: #764233 — Strateloq Technologies: permitted derived-use scope for Amazon & Walmart datasets*
+> *Following your confirmation that our derived-aggregate SaaS use case is generally permissible: we wish to use Bright Data's **Amazon** and **Walmart** ecommerce data (NOT Google Shopping) to produce internally-derived, aggregated market-intelligence — observed seller counts, competitor price ranges in local currency, and saturation signals per country — displayed to our authenticated SaaS subscribers. We do not display, resell or redistribute raw or near-raw records. Please confirm in an Order Form or written scope statement: (1) that our licensed use of these specific datasets for this derived, non-raw, internal-display purpose is permitted; and (2) that Bright Data's representation of lawful collection from publicly-available sources covers this use such that we do not require separate upstream Amazon/Walmart permission. Please also confirm the permitted use of the free dataset samples for an internal evaluation.*
+
+## §6 — Tracking, GOLD, restrictions
+No GPD gate closed: **GPD.08 / GPD.10 / GPD.11 remain OPEN**; GPD.01 (upstream rights) remains the governing OPEN question. **No migration, no edge deploy, no credits, no cash, no live acquisition.** Google Shopping integration preserved fail-closed. No Lovable credits (BE371 pinned 7 Dec); no provider replaced; DataForSEO not reopened on any unverified Google-clearance assumption. **Exact activation requirements** (for whichever source is chosen): (1) a Bright Data **Order Form / written derived-display scope** under #764233 for the specific dataset (the rights instrument that actually closes the gap) — OR, for eBay, **written eBay display approval** on the existing authorized API; (2) per-marketplace field mapping in the reused ingest path; (3) founder-authorised budget; (4) readiness flip; (5) edge deploy. **Records:** this report + master-doc Addendum 148 + launch-tracker 1.10/1.12/1.13 + Build Evidence row BE376. Next BE id: BE377.
