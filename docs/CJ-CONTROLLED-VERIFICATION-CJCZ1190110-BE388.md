@@ -64,3 +64,30 @@ Founder acknowledged the BE388 execution and directed closing the four outstandi
 - **Minimum action:** founder submits the prepared external listing via the CJ **merchant-portal sourcing REVIEW** (not an API call); on CJ's exact-variant confirmation, record via `fn_record_supplier_identity_confirmation` → strict resolver → EXACT, which would then let GPD.16/19 be re-assessed on genuine evidence.
 
 Records: this closeout + master Addendum 163 + Build Evidence BE388-OUT + GOLD GPD.16/19 annotated. BE389 not started (awaiting founder approval).
+
+---
+
+## BE388 — Final verification (2026-12-06)
+
+Founder directed a final verification pass (no BE389, no broader Lovable build). Completed work preserved; dash cam OUT_OF_STOCK + UNKNOWN unchanged.
+
+**(2) Sourcing-input discrepancy corrected/confirmed.** The ski-mask opportunity `56a6af36` has **`product_url = NULL`** (identity_basis platform_id, source fastmoss) — it has **no verified external product URL**. Its only CJ URL (`https://cjdropshipping.com/product/2609290358281623700.html`) is the **supplier catalogue link** (display-gated), **not** an external sourcing input. The executor gate **rejects** that CJ catalogue URL as a sourcing input (`invalid_sourcing_input_cj_catalogue_url`, allowed=false) — so it is structurally impossible to invent an external URL or submit the CJ catalogue URL as an external sourcing request. The ski-mask path remains the founder's CJ **merchant-portal sourcing REVIEW** (external-listing submission), never an API `sourcing/create`.
+
+**(3) CJ correspondence reconciled; awaiting authoritative variant info.** Recorded state: CJ offered (2026-11-29) to review a submitted external listing for the ski-mask (merchant-portal REVIEW; `PREP-SKIMASK-GB-56a6af36-CJ2609290358281623700`, PREPARED_NOT_SUBMITTED); the API `product/sourcing/query` does not accept the dashboard-format sourcing ID; Nitro Cold Brew `CSPU958989970` remains PENDING_EXTERNAL. **No new authoritative exact-variant information has arrived** (Gmail is de-authorized this session, so new CJ email cannot be read here). The system awaits CJ's authoritative variant confirmation — external dependency.
+
+**(4) Signed-in browser verification — attempted; genuinely blocked (reported separately).** The app's public landing renders correctly (Strateloq marketing page). The **signed-in** workspace (supplier evidence, supplier status, gated supplier links, UNKNOWN/OUT_OF_STOCK states) is behind Supabase auth. From this session: the published app host is **blocked at the egress proxy (403)**, the preview returns **401**, there are **no in-session login credentials**, and Gmail is de-authorized (no magic-link). A login was **not** fabricated and **no** session was injected (that would weaken security). What was verified instead, authoritatively, matching exactly what the signed-in UI renders:
+  - The driving RPCs: `fn_product_supplier_state(founder, ski-mask, GB)` → `SUPPLIER_UNKNOWN`, `view_supplier_allowed=false`, `supplier_url=null` (NO_VALID_CJ_MATCH, exact_verified=false, discovery_access=UNAFFECTED); cross-tenant (`get_products_supplier_state` path) → `PRODUCT_NOT_FOUND`.
+  - The FE gate: `supplier-state-contract.ts` never constructs a supplier URL and exposes one only when the server returns `view_supplier_allowed=true`; `viewSupplierUrl()` returns a link only for `VERIFIED_SUPPLIER + allowed + https`; `SupplierStatusBadge` renders "View Supplier" only through that gate. Tested (`supplier-status-badge.test.tsx`).
+  → The **live signed-in sighting** (the original GPD.19 criterion) is the remaining external dependency; the authenticated browser test steps already exist (prior GPD.19 authenticated test script).
+
+**(5) Frontend defects — none demonstrated; 0 Lovable credits.** The supplier surface is present, wired and tested; the "View Supplier" link is correctly gated; UNKNOWN renders via the badge; OUT_OF_STOCK is a stock/economics state (founder economics side), not a customer supplier-badge state (by design). No BE388-specific FE defect demonstrated → no credits spent, no retest needed.
+
+**(6) Access control verified (subscribers cannot access unauthorized supplier links or founder-only).** No supplier link is exposed to anyone (zero verified suppliers; the gate holds); cross-tenant supplier state returns `PRODUCT_NOT_FOUND` (tenant isolation); `fn_is_founder_uid` denies non-founders (false) and permits the founder (true) — founder-only functionality stays gated by that predicate (BE346/BE368, preserved).
+
+**(7) Tracker reconciled** (Build Evidence BE388-FINAL + GPD.16/19 annotated) — no duplication of prior evidence.
+
+**(8) Remaining external dependencies — separate from completed engineering:**
+  - **D1 — Signed-in browser sighting (GPD.19).** *Dependency:* an authenticated session in the deployed app, reachable from a test runner. *Evidence:* published host 403 at the proxy; preview 401; no in-session credentials. *Responsible party:* founder. *Minimum action:* provide a subscriber + founder test login (and allow the app host) so the existing authenticated browser test can run signed-in across desktop/mobile — **or** the founder runs that test script themselves and relays the sighting.
+  - **D2 — Ski-mask exact-variant verification (GPD.16).** *Dependency:* CJ's authoritative exact-variant determination. *Evidence:* `commerce_cross_supplier_identity` bound=true / variant_verified=false; `PREP-SKIMASK-GB-56a6af36-CJ2609290358281623700` PREPARED. *Responsible party:* founder (CJ account holder). *Minimum action:* submit the prepared external listing via the CJ merchant-portal sourcing REVIEW; on CJ confirmation → `fn_record_supplier_identity_confirmation` → strict resolver → EXACT.
+
+**Acceptance: GPD.16 / GPD.19 remain NOT ACCEPTED** (no genuine new evidence satisfies the original criteria). **GPD.17 unchanged. GOLD 11/22 unchanged.** No code/migration change this pass. BE389 not started.
