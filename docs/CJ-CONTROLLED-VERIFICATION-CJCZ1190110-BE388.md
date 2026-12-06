@@ -42,3 +42,25 @@ With the verified specs, re-checked all authorized country-isolated market evide
 3. The **cj-execute edge** still needs the founder-set `Strateloq_CJ_*` secret to run the same calls through the edge instead of the n8n reuse path (both are now proven controllable).
 
 **Records:** mig_405 (gate fix, selftest 7/7) + this report + master Addendum 162 + Build Evidence BE388-EXEC + GOLD GPD.16/19 annotated. Next BE id (if needed): BE389.
+
+---
+
+## BE388 — Outstanding-requirements closeout (2026-12-06)
+
+Founder acknowledged the BE388 execution and directed closing the four outstanding items. Completed reuse-first; dash cam OUT_OF_STOCK + UNKNOWN preserved; no duplicate work; no image search/orders/upgrades/rights changes; no weakened security.
+
+**§2 Canonical supplier URL ledger — RESOLVED (authorized service-role pathway).** `fn_record_supplier_product_url` requires `request.jwt.claims.role='service_role'`; satisfied via a PostgREST `/rest/v1/rpc` call authenticated with the existing n8n Supabase service-role credential (`jMhzgwaHX9jwZ7rA`) — the same pathway existing ingest workflows use; **no auth bypass, no weakened permission.** Recorded URL `https://cjdropshipping.com/product/1408008062874292224.html` (CJ-confirmed canonical format from BE357, for the live-verified pid). `fn_resolve_cj_product_url` now returns **RESOLVED** (`validated=true`, source `stored_verified_url`), correctly associated with pid 1408008062874292224 / SKU CJCZ1190110. Workflow archived.
+
+**§3 Supplier-first — market-backed candidate identified; no forcing.** Cross-referenced all **324** genuinely market-backed products (non-fixture country evidence in `product_market_evaluations`) against CJ supplier identity bindings: **exactly one** has an identifiable CJ supplier link — the **ski-mask** (`56a6af36 → CJ 2609290358281623700`, `SAME_PRODUCT_IDENTITY`, bound, **variant_verified=false**, GB/WATCH). Ran the strict supplier-candidate lookup over the cached catalogue for the strongest generic market-backed concepts (over-door organizer, cool-mist humidifier, red-light mask, kids nightlight projector): humidifier/mask/projector → **0 candidates**; over-door organizer → 4 **weak token-overlap** candidates (shoe rack, bathroom cabinet, cable box, pencil pouch — all `CANDIDATE_REQUIRES_VERIFICATION`, `authoritative_identity=false`, **unbound**; different products, correctly not bound). **Conclusion:** the dash cam has no market counterpart (supplier verification preserved, UNKNOWN); the single genuinely market-backed + supplier-linked candidate is the **ski-mask** — more suitable than the dash cam — and its only gap is exact-variant verification via the founder's CJ merchant-portal sourcing REVIEW. No match forced; no evidence manufactured; CJ listing counts not used as demand/sellers; country isolation preserved.
+
+**§4 Frontend — verified visible/wired/functional; no credits.** `SupplierStatusBadge` (`src/components/business-discovery/supplier-status-badge.tsx`) is mounted in `product-explorer.tsx` (3 points), `market-explorer/product-country-explorer.tsx`, and `saved-products-monitor.tsx`; it consumes `supplier-state-contract.ts` (`get_product(s)_supplier_state`, `view_supplier_allowed`, gated `viewSupplierUrl`) with test coverage. This is exactly the surface that renders the supplier state + gated official link BE388 populated. **No genuinely-outstanding BE388-specific FE gap → 0 Lovable credits spent;** the Market/Supplier Discovery selector remains part of the broader queued 7-Dec Lovable assignment (not started, per directive).
+
+**§5 Acceptance (original criteria).** **GPD.16/19 remain NOT ACCEPTED.** BE388-OUT raised readiness (canonical URL ledger resolved; executor/budget/stock chain proven live; market↔supplier cross-reference complete) but satisfied no original criterion: the dash cam has no market counterpart + is OUT_OF_STOCK + no authoritative cross-identity; the ski-mask is bound at product level but **variant-unverified** and no verified-supplier customer journey/browser sighting exists. **GPD.17 unchanged. GOLD 11/22 unchanged.**
+
+**Exact remaining external dependency (single, precise):**
+- **Dependency:** exact-variant verification of the ski-mask (`56a6af36` ↔ CJ `2609290358281623700`).
+- **Evidence:** `commerce_cross_supplier_identity` row bound=true, `variant_verified=false`; prepared `cj_sourcing_requests` row `PREP-SKIMASK-GB-56a6af36-CJ2609290358281623700` (PREPARED_NOT_SUBMITTED).
+- **Responsible party:** founder (CJ account holder).
+- **Minimum action:** founder submits the prepared external listing via the CJ **merchant-portal sourcing REVIEW** (not an API call); on CJ's exact-variant confirmation, record via `fn_record_supplier_identity_confirmation` → strict resolver → EXACT, which would then let GPD.16/19 be re-assessed on genuine evidence.
+
+Records: this closeout + master Addendum 163 + Build Evidence BE388-OUT + GOLD GPD.16/19 annotated. BE389 not started (awaiting founder approval).
