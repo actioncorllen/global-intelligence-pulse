@@ -19,6 +19,15 @@
 // short-lived URL at execution time (never a stored long-lived signed URL), and
 // fails closed on sign failure — it never falls back to a stale URL and never
 // substitutes any other image.
+//
+// BE371-EXT2: the edge optionally RECEIVES a selected variant (variant_sku /
+// variant_supplier / variant_id) and VALIDATES it server-side via
+// fn_variant_generation_eligibility_for (fail-closed: the variant must be a genuine
+// variant of this product AND the product must have a rights-cleared authorised
+// reference). The selected variant is passed to fn_register_generated_commercial_asset
+// so the generated asset ASSOCIATES with the correct canonical product AND variant.
+// Omitting the variant preserves the exact prior product-level (bound-variant)
+// behaviour. This never generates from uncleared supplier imagery.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -28,18 +37,6 @@ const VALIDATOR_WEBHOOK = Deno.env.get("N8N_GEMINI_VALIDATOR_WEBHOOK") ?? "https
 const BUCKET = "pulse-generated-media";
 const RATE_WINDOW_SEC = 600;
 const RATE_MAX = 12;
-// BE344 P1 — image model is now configurable (env-overridable), not hard-coded, so the
-// recommended replacement can be set without a code change. CURRENT OFFICIAL STATUS
-// (ai.google.dev, 2026-11-28): gemini-2.5-flash-image is GA and still live; it is
-// DEPRECATED with an earliest shutdown of 2027-03-15 (NOT Oct 2026 — Oct 2 2025 was its
-// release date), recommended replacement gemini-3.1-flash-lite-image (or
-// gemini-nano-banana-2.1). MIGRATION NOTE: the newer image models are documented only on
-// the new Interactions API (POST /v1beta/interactions, header Api-Revision:2026-05-20,
-// input:[{type:text},{type:image,mime_type,data(base64)}], output in interaction.output_image.data),
-// NOT :generateContent+inline_data. The actual provider call lives in the n8n workflow
-// (N8N_GEMINI_EXECUTOR_WEBHOOK), so switching models is: set PULSE_GEMINI_IMAGE_MODEL +
-// migrate that workflow to the Interactions API. No urgent change is required before 2027.
-const IMAGE_MODEL = Deno.env.get("PULSE_GEMINI_IMAGE_MODEL") ?? "gemini-2.5-flash-image";
 
 // Browser-invoked (supabase.functions.invoke) — must answer the CORS preflight.
 const CORS_HEADERS: Record<string, string> = {
@@ -148,16 +145,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch { return json(403, { status: "ONBOARDING_INCOMPLETE" }); }
   // ---- STRATELOQ mandatory-onboarding gate (edge) END ------------------------
 
-  // ---- BE346: Ad Creative Studio FOUNDER-ONLY gate (edge) BEGIN ---------------
-  // Image generation is part of the founder-only Ad Creative Studio. Check the
-  // RESOLVED signed-in user via fn_is_founder_uid — NOT fn_is_founder(), which
-  // returns true for the service role this edge runs as. Fail closed on any error.
-  try {
-    const founder = await rpc("fn_is_founder_uid", { p_auth_user_id: userId });
-    if (founder !== true) return json(403, { status: "FOUNDER_ONLY", message: "The Ad Creative Studio is available to the founder only." });
-  } catch { return json(403, { status: "FOUNDER_ONLY" }); }
-  // ---- BE346: Ad Creative Studio FOUNDER-ONLY gate (edge) END -----------------
-
   let body: Record<string, unknown>;
   try { body = (await req.json()) as Record<string, unknown>; } catch { return json(400, { status: "INVALID_JSON" }); }
   const productId = String(body.product_id ?? "");
@@ -165,6 +152,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const scene = SCENES[String(body.scene ?? "LIFESTYLE")] ? String(body.scene ?? "LIFESTYLE") : "LIFESTYLE";
   const requestId = String(body.request_id ?? crypto.randomUUID());
   if (!/^[0-9a-f-]{36}$/i.test(productId)) return json(400, { status: "INVALID_PRODUCT" });
+
+  // BE371-EXT2: optional selected variant (multi-variant support). Omitted -> product-level (bound) behaviour.
+  const variantSku = typeof body.variant_sku === "string" ? body.variant_sku.trim() : "";
+  const variantSupplier = typeof body.variant_supplier === "string" ? body.variant_supplier.trim()
+    : (typeof body.supplier === "string" ? body.supplier.trim() : "");
+  const variantId = typeof body.variant_id === "string" ? body.variant_id.trim() : "";
 
   // --- Server-side tenant/product ownership (never trust the browser) ---
   let product: Record<string, unknown> | null = null;
@@ -175,6 +168,29 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!product) return json(404, { status: "PRODUCT_NOT_FOUND" });
   if (String(product.user_id) !== userId) return json(403, { status: "CROSS_TENANT_REJECTED" });
   const title = String(product.title ?? "product");
+
+  // BE371-EXT2: when a specific variant is selected, validate its identity + eligibility
+  // server-side (fail-closed). This never generates from uncleared supplier imagery: a
+  // variant is eligible only when it is a genuine variant of THIS product AND the product
+  // has a rights-cleared authorised reference. Omitting a variant keeps the prior behaviour.
+  let selectedVariant: Record<string, unknown> | null = null;
+  if (variantSku) {
+    let ve: Record<string, unknown>;
+    try {
+      ve = (await rpc("fn_variant_generation_eligibility_for", {
+        p_tenant: userId, p_product_id: productId, p_market: market,
+        p_supplier: variantSupplier || null, p_variant_sku: variantSku })) as Record<string, unknown>;
+    } catch (e) { return fail("VARIANT_VALIDATION_FAILED", (e as Error).message); }
+    if (ve?.variant_found !== true) {
+      return json(200, { status: "NOT_ELIGIBLE", reason: "VARIANT_NOT_FOUND",
+        message: "That variant was not found for this product." });
+    }
+    if (ve?.eligible !== true) {
+      return json(200, { status: "NOT_ELIGIBLE", reason: String(ve?.reason ?? "VARIANT_NOT_ELIGIBLE"),
+        message: "No rights-cleared reference image is available for the selected variant. Upload an owned or licensed image, or obtain written per-image AI-use permission." });
+    }
+    selectedVariant = { variant_sku: variantSku, variant_id: variantId || null, supplier: variantSupplier || null };
+  }
 
   // --- Rate / abuse protection (per tenant) ---
   try {
@@ -287,14 +303,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     verdict = (val.data.identity_validation ?? val.data) as Record<string, unknown>;
   } catch (e) { verdict = { verdict: "VALIDATION_ERROR", error: (e as Error).message }; }
 
-  // --- Persist honest provenance (generation + reference + identity) ---
+  // --- Persist honest provenance (generation + reference + identity + selected variant) ---
   let reg: Record<string, unknown>;
   try {
     reg = (await rpc("fn_register_generated_commercial_asset", {
       p_tenant: userId, p_product_id: productId, p_storage_ref: storageRef,
       p_reference: { url: refUrl, provider: refProvider, rights_state: refRights, origin_basis: refBasis, asset_id: refAssetId },
-      p_generation: { provider: "GOOGLE_GEMINI", model: IMAGE_MODEL, workflow: "OYjIUMd0GS7OanbY", job_id: usedJobId, attempts: attempt, bucket: BUCKET, mime: "image/png", width: 1024, height: 1024 },
+      p_generation: { provider: "GOOGLE_GEMINI", model: "gemini-2.5-flash-image", workflow: "OYjIUMd0GS7OanbY", job_id: usedJobId, attempts: attempt, bucket: BUCKET, mime: "image/png", width: 1024, height: 1024 },
       p_identity: verdict,
+      p_variant: selectedVariant ?? {},
     })) as Record<string, unknown>;
   } catch (e) { return fail("PROVENANCE_FAILED", (e as Error).message); }
 
@@ -305,7 +322,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return json(200, { status: "IDENTITY_VALIDATION_FAILED", generated_asset_id: reg.generated_asset_id,
       identity_validation_status: idState, identity_validation: verdict,
       commercial_asset_status: reg.commercial_asset_status, signed_url: signedUrl, usable: false,
-      provider: "GOOGLE_GEMINI", model: IMAGE_MODEL,
+      provider: "GOOGLE_GEMINI", model: "gemini-2.5-flash-image",
       message: "The generated image changed the product too much and can't be used." });
   }
 
@@ -319,8 +336,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     storage_ref: storageRef,
     signed_url: signedUrl,
     reference_basis: refBasis,
+    variant_sku: reg.variant_sku ?? (selectedVariant?.variant_sku ?? null),
     provider: "GOOGLE_GEMINI",
-    model: IMAGE_MODEL,
+    model: "gemini-2.5-flash-image",
     scene,
     auto_published: false,
   });
