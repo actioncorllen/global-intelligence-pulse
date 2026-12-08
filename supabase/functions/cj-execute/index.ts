@@ -1,29 +1,26 @@
 // STRATELOQ — BE387 + BE389. CJ API-native executor edge (smallest secure server-side CJ execution component).
 //
 // FAIL-CLOSED by construction. Every request passes public.fn_cj_execute_gate BEFORE any CJ HTTP call:
-// method allowlist (image search is NOT allowed) -> sourcing external-URL validation (never a cjdropshipping
-// catalogue URL) -> emergency stop -> cj_live_calls_enabled master switch (default OFF) -> founder-only
-// (subscribers never execute CJ) -> sourcing dedup -> points-budget consume (free only for setting.get) ->
-// audit. The edge additionally refuses to call CJ without the credential secret. With no credentials + switch
-// OFF + no budget, nothing can call CJ. Image search stays disabled. Credentials are server-side env only and
-// are never returned to the client. No order placement, no account upgrade, no media.
+// method allowlist (image search is NOT allowed) -> sourcing external-URL validation -> emergency stop ->
+// cj_live_calls_enabled master switch (default OFF) -> founder-only -> sourcing dedup -> points-budget consume
+// (free only for setting.get) -> audit. Credentials server-side env only; never returned to the client.
 //
-// BE389: the caller is identified EITHER (a) from a founder user JWT (auth.getUser), OR (b) from a single-use
-// server-authorized nonce (x-pulse-nonce) minted ONLY by the SECURITY DEFINER dispatch RPC
-// public.fn_cj_execute_dispatch (founder-only subject; service_role-only EXECUTE) and consumed by
-// public.fn_cj_consume_invoke_nonce. The nonce is bound to the authorized subject + market + METHOD
-// (mig_416), single-use, 5-min TTL. The nonce path derives callerUid from the nonce's recorded subject and
-// then runs the SAME fn_cj_execute_gate (founder-only + switch + single budget consume + dedup + audit).
+// BE389: caller identified EITHER (a) from a founder user JWT (auth.getUser), OR (b) from a single-use
+// server-authorized nonce (x-pulse-nonce) minted ONLY by public.fn_cj_execute_dispatch (founder-only subject;
+// service_role-only EXECUTE). The nonce is bound to subject + market + method + full payload
+// (pid/vid/external_url/source_id), single-use, 5-min TTL (mig_416/mig_417). Then fn_cj_execute_gate runs.
 //
-// Credentials (set by founder when authorised): Strateloq_CJ_ACCESS_TOKEN (static), or
-// Strateloq_CJ_EMAIL + Strateloq_CJ_PASSWORD (edge mints a short-lived token via getAccessToken => renewal
-// without manual access-token replacement). CJ official base: https://developers.cjdropshipping.com/api2.0/v1
+// Credentials: Strateloq_CJ_ACCESS_TOKEN (static), else Strateloq_CJ_API_KEY (preferred, dedicated/revocable)
+// or Strateloq_CJ_PASSWORD (fallback) + Strateloq_CJ_EMAIL -> edge mints a short-lived token via
+// getAccessToken (CJ caches 180-day tokens 24h) => renewal without manual access-token replacement.
+// CJ base: https://developers.cjdropshipping.com/api2.0/v1 ; token header CJ-Access-Token.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CJ = "https://developers.cjdropshipping.com/api2.0/v1";
-const ALLOWED = ["setting.get", "product.query", "stock.query_by_vid", "sourcing.create", "sourcing.query_list"] as const;
+const ALLOWED = ["setting.get", "product.query", "stock.query_by_vid", "sourcing.create", "sourcing.query_list", "product.list"] as const;
 type Method = (typeof ALLOWED)[number];
+const LISTV2_PARAMS = ["productNameEn", "categoryId", "pageNum", "pageSize", "countryCode"] as const;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -33,12 +30,12 @@ async function cjToken(): Promise<{ token?: string; reason?: string }> {
   const pre = Deno.env.get("Strateloq_CJ_ACCESS_TOKEN");
   if (pre) return { token: pre };
   const email = Deno.env.get("Strateloq_CJ_EMAIL");
-  const password = Deno.env.get("Strateloq_CJ_PASSWORD");
-  if (!email || !password) return { reason: "no_credentials_fail_closed" };
+  const apiKey = Deno.env.get("Strateloq_CJ_API_KEY") ?? Deno.env.get("Strateloq_CJ_PASSWORD");
+  if (!email || !apiKey) return { reason: "no_credentials_fail_closed" };
   try {
     const r = await fetch(`${CJ}/authentication/getAccessToken`, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password: apiKey }),
     });
     const j = await r.json() as Record<string, any>;
     const t = j?.data?.accessToken;
@@ -57,17 +54,23 @@ Deno.serve(async (req) => {
   if (!url || !serviceKey) return json({ ok: false, reason: "server_misconfigured" }, 500);
   const db = createClient(url, serviceKey);
 
-  // Parse the body first so the method can be bound to the nonce (mig_416).
+  // Parse the body first so the method + full payload can be bound to the nonce (mig_416/mig_417).
   let p: Record<string, unknown>;
   try { p = await req.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
   const method = String(p.method ?? "") as Method;
+  const pid = p.pid != null ? String(p.pid) : null;
+  const vid = p.vid != null ? String(p.vid) : null;
+  const externalUrl = p.external_url != null ? String(p.external_url) : null;
+  const sourceId = p.source_id != null ? String(p.source_id) : null;
 
-  // BE389 — caller identity: single-use server-authorized nonce path first (method-bound), else the founder JWT path.
+  // BE389 — caller identity: single-use server-authorized nonce (full-payload-bound) first, else founder JWT.
   let callerUid: string | null = null;
   const nonceHdr = req.headers.get("x-pulse-nonce") ?? "";
   if (nonceHdr) {
     try {
-      const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", { p_token: nonceHdr, p_method: method });
+      const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", {
+        p_token: nonceHdr, p_method: method, p_pid: pid, p_vid: vid, p_external_url: externalUrl, p_source_id: sourceId,
+      });
       const n = nres as Record<string, unknown> | null;
       if (n && n.ok === true && n.user_id) callerUid = String(n.user_id);
       else return json({ ok: false, reason: "invalid_or_expired_nonce" }, 401);
@@ -87,8 +90,6 @@ Deno.serve(async (req) => {
   if (!ALLOWED.includes(method)) return json({ ok: false, reason: "method_not_allowed", allowed: ALLOWED }, 400);
 
   const market = String(p.market ?? "").toUpperCase();
-  const sourceId = p.source_id != null ? String(p.source_id) : null;
-  const externalUrl = p.external_url != null ? String(p.external_url) : null;
 
   const { data: gateData, error: gateErr } = await db.rpc("fn_cj_execute_gate", {
     p_method: method, p_caller: callerUid, p_market: market, p_source_id: sourceId, p_external_url: externalUrl,
@@ -104,17 +105,22 @@ Deno.serve(async (req) => {
   try {
     if (method === "setting.get") {
       const r = await fetch(`${CJ}/setting/get`, { headers: h });
-      const j = await r.json();
-      return json({ ok: true, method, result: j, note: "account/points/limits per CJ; tier not assumed" });
+      return json({ ok: true, method, result: await r.json(), note: "account/points/limits per CJ; tier not assumed" });
+    }
+    if (method === "product.list") {
+      // CJ product/listV2 keyword catalogue search; params supplied by the stage2 planner (BE385-388) via payload.
+      const qs = new URLSearchParams();
+      for (const k of LISTV2_PARAMS) { if (p[k] != null && String(p[k]) !== "") qs.set(k, String(p[k])); }
+      const r = await fetch(`${CJ}/product/listV2?${qs.toString()}`, { headers: h });
+      return json({ ok: true, method, result: await r.json(),
+        note: "listV2 candidates; ingest via fn_stage2_cj_search_complete -> strict fn_resolve_supplier_identity (similarity != exact)" });
     }
     if (method === "product.query") {
-      const pid = String(p.pid ?? "");
-      const r = await fetch(`${CJ}/product/query?pid=${encodeURIComponent(pid)}`, { headers: h });
+      const r = await fetch(`${CJ}/product/query?pid=${encodeURIComponent(pid ?? "")}`, { headers: h });
       return json({ ok: true, method, result: await r.json() });
     }
     if (method === "stock.query_by_vid") {
-      const vid = String(p.vid ?? "");
-      const r = await fetch(`${CJ}/product/stock/queryByVid?vid=${encodeURIComponent(vid)}`, { headers: h });
+      const r = await fetch(`${CJ}/product/stock/queryByVid?vid=${encodeURIComponent(vid ?? "")}`, { headers: h });
       return json({ ok: true, method, result: await r.json() });
     }
     if (method === "sourcing.query_list") {
