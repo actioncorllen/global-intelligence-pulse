@@ -23,13 +23,14 @@ The IT run persisted **9 new** products (all Explorer-visible) and re-observed *
 
 ## Cumulative reconciliation — UK + US + Italy
 
-| Market | Request | Real Kalodata calls | Persisted-new (Explorer-visible) | Genuine duplicates | Discovery credit |
-|---|---|---|---|---|---|
-| GB | `3a2f59f3` SETTLED | 1 | 8 | 0 | −1 |
-| US | `201ed730` SETTLED | 1 | 10 | 0 | −1 |
-| IT | `09759852` SETTLED | 1 | 9 (counter said 8) | 1 | −1 |
-| **Total** | 3 SETTLED | **3** | **27** | **1** | **−3** |
+| Market | Request | Real Kalodata calls | Retrieved | Persisted-new (Explorer-visible) | Genuine duplicates | Discovery credit |
+|---|---|---|---|---|---|---|
+| GB | `3a2f59f3` SETTLED | 1 | 10 | 8 | 2 | −1 |
+| US | `201ed730` SETTLED | 1 | 10 | 10 | 0 | −1 |
+| IT | `09759852` SETTLED | 1 | 10 | 9 (counter said 8) | 1 | −1 |
+| **Total** | 3 SETTLED | **3** | **30** | **27** | **3** | **−3** |
 
+- **CORRECTION (founder-confirmed):** an earlier draft of this table understated GB duplicates as 0. GB's verified result is **8 new + 2 duplicates** (two pre-existing GB products from the 30-Nov BE360 run, re-observed). Corrected cumulative = **30 retrieved, 27 new, 3 duplicates** (UK 8+2, US 10+0, IT 9+1).
 - **27 genuine new products** across GB/US/IT, all Explorer-visible, all country-isolated.
 - Country partition verified: GB 8 · US 10 · IT 9.
 
