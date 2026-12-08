@@ -134,16 +134,37 @@ Deno.serve(async (req) => {
       return json({ ok: true, method, result: await r.json() });
     }
     if (method === "freight.calculate") {
-      // Destination shipping / landed-cost input. The CALLER supplies the verified CJ /logistic/freightCalculate
-      // request body via p_extra (CJ-correct field names, e.g. products:[{vid,quantity}], start/dest country) — no
-      // hardcoded/guessed schema here. Dispatch-injected control keys + other-method params are stripped.
+      // BE389: SERVER-CONSTRUCTED request only. public.fn_cj_execute_dispatch derives startCountryCode from the
+      // supplier's stored verified shipping lines (shipping_country_codes), sets endCountryCode = the authorized
+      // market, and binds products to the nonce-bound vid + a validated positive-integer quantity. Here we accept
+      // ONLY the official CJ Section-1.1 contract fields and reject everything else, so caller/nested-payload
+      // manipulation and cross-country / product substitution fail closed. Official body + point cost:
+      //   POST /logistic/freightCalculate {startCountryCode,endCountryCode,products:[{quantity,vid}]} = 10 points.
       // Already gated+budgeted+audited by fn_cj_execute_gate (mig_408); results feed fn_resolve_supplier_economics.
-      const fb: Record<string, unknown> = { ...p };
-      for (const k of ["method","market","pid","vid","external_url","source_id","product_concept","specification",
-                       "remark","keyWord","productNameEn","page","pageNum","size","pageSize","categoryId","countryCode","api_source_id"]) delete fb[k];
+      const start = typeof p.startCountryCode === "string" ? p.startCountryCode.trim().toUpperCase() : "";
+      const end = typeof p.endCountryCode === "string" ? p.endCountryCode.trim().toUpperCase() : "";
+      const prodsIn = Array.isArray(p.products) ? p.products : [];
+      if (!/^[A-Z]{2}$/.test(start) || !/^[A-Z]{2}$/.test(end) || prodsIn.length === 0 || prodsIn.length > 1) {
+        return json({ ok: false, reason: "freight_request_not_server_constructed", gate }, 200);
+      }
+      const products: Array<{ vid: string; quantity: number }> = [];
+      for (const it of prodsIn) {
+        const o = (it ?? {}) as Record<string, unknown>;
+        const v = o.vid != null ? String(o.vid) : "";
+        const q = Number(o.quantity);
+        if (!v || !Number.isInteger(q) || q < 1 || q > 1000) {
+          return json({ ok: false, reason: "freight_products_invalid", gate }, 200);
+        }
+        products.push({ vid: v, quantity: q });
+      }
+      // Defense in depth: the product line MUST match the nonce-bound vid (no product substitution).
+      if (vid && !products.every((x) => x.vid === vid)) {
+        return json({ ok: false, reason: "freight_vid_not_bound", gate }, 200);
+      }
+      const fb = { startCountryCode: start, endCountryCode: end, products };
       const r = await fetch(`${CJ}/logistic/freightCalculate`, { method: "POST", headers: h, body: JSON.stringify(fb) });
-      return json({ ok: true, method, result: await r.json(),
-        note: "freight via /logistic/freightCalculate (caller-supplied verified body); feed fn_resolve_supplier_economics for landed cost; CJ-ready vs factory inventory kept distinct; shipping != delivery guarantee" });
+      return json({ ok: true, method, result: await r.json(), request: fb,
+        note: "freight via /logistic/freightCalculate (server-constructed {startCountryCode,endCountryCode,products}); origin derived from stored verified shipping lines (not assumed); feed fn_resolve_supplier_economics for landed cost; CJ-ready vs factory inventory kept distinct; shipping estimate != delivery guarantee; unknown fees stay UNKNOWN (not zero)" });
     }
     const body = { productUrl: externalUrl, remark: String(p.remark ?? "Strateloq sourcing") };
     const r = await fetch(`${CJ}/product/sourcing/create`, { method: "POST", headers: h, body: JSON.stringify(body) });
