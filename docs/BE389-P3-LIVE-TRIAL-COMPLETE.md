@@ -43,8 +43,8 @@ The live `setting.get` + `listV2` `pointsInfo` resolved the metering definitivel
 
 - **CJ account meter:** free-pool points — `pointsInfo.total 50000`, `remaining 50000`, `usedToday` moved `0 → 150 → 200` across the three live `listV2` calls. **Each `listV2` ≈ 50 free-pool points.** `remaining` stayed 50,000 → the pool itself was effectively untouched; `usedToday` is the daily consumption counter the founder's cap refers to.
 - **$0 cash:** these are free-quota points, not wallet money (`remaining` unchanged; non-sandbox; no order placed).
-- **Request count:** 5 live `listV2`-class/`setting.get` requests today (3 chargeable `listV2` + free `setting.get`s) — well within **≤15**.
-- **Free-pool points:** **200 used today** — the original cap was **150**; the founder explicitly authorized **+~50 (→~200)** for the P3-only live search. Reconciled: `150 (3× listV2) + 50 (P3 listV2) = 200`. **No cash, ~0.4% of the 50,000 pool.**
+- **Request count (corrected 8 Dec):** **4 chargeable `product.list` (catalogue) requests** today — US ×3 (nets 286/287 defective-params + 289 corrected) + IT ×1 (net 290) — plus 1 refused (no CJ call) and free `setting.get`s. Well within **≤15**. (An earlier draft said "3 chargeable"; corrected in BE389-POSITIVE-EVIDENCE-AND-RECONCILIATION.md §1.)
+- **Free-pool points:** **200 used today** — the original cap was **150**; the founder explicitly authorized **+~50 (→~200)** for the P3-only live search. Reconciled: `4 × ~50 = 200` (US 286/287/289 + IT 290), of which **100 was the two defective-parameter searches (286/287)**. **No cash; pool remaining 50,000 (untouched); ~0.4% of pool.**
 - **Honest note:** 100 of the first 150 points were spent on two searches wasted by the param bug (nets 286/287) *before* the fix. Had the fix been in place first, all three products would have fit inside the original 150-point cap.
 
 | Gate budget (call-units) | Market | Consumed / Max | Final state |
@@ -92,6 +92,6 @@ The live `setting.get` + `listV2` `pointsInfo` resolved the metering definitivel
 
 - Edge deploy: `cj-execute` function version **8** (v5 keyWord/page/size fix).
 - `net._http_response` ids: **288** (`setting.get`, pointsInfo 50000/50000/150), **289** (US puffy-paint `listV2`, 20 candidates), **290** (IT heated-lunch-box `listV2`, 20 candidates, pointsInfo usedToday 200).
-- `cj_execution_audit`: `product.list` US ×1 today authorized (net 289) + IT ×1 (net 290), each `points_consumed = 1` gate-unit; `setting.get` authorized_free.
+- `cj_execution_audit`: **4** `product.list` authorized today — US ×3 (nets 286/287 defective-params, 289 corrected) + IT ×1 (net 290), each `points_consumed = 1` gate-unit; 1 refused (`no_budget`, no CJ call); `setting.get` authorized_free.
 - Stored-candidate lookups: `fn_supplier_candidate_lookup_stored` × 3 → all `candidate_count 0`, `provider_calls 0`.
 - Controls: `cj_live_calls_enabled = false`; budgets `f5db6387` (US 3/9) + `1d43a4cc` (IT 1/4) inactive.
