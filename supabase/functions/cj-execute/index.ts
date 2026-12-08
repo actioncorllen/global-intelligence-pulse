@@ -10,20 +10,14 @@
 //
 // BE389: the caller is identified EITHER (a) from a founder user JWT (auth.getUser), OR (b) from a single-use
 // server-authorized nonce (x-pulse-nonce) minted ONLY by the SECURITY DEFINER dispatch RPC
-// public.fn_cj_execute_dispatch (founder-only subject) and consumed by public.fn_cj_consume_invoke_nonce.
-// The nonce path derives callerUid from the nonce's recorded subject and then runs the SAME fn_cj_execute_gate
-// (founder-only + switch + single budget consume + dedup + audit) unchanged — it is an authorized server-side
-// invocation path, not a weakening. This lets automation and future scheduled/subscriber dispatch execute CJ
-// server-side without the founder manually calling the API, with no new frontend.
+// public.fn_cj_execute_dispatch (founder-only subject; service_role-only EXECUTE) and consumed by
+// public.fn_cj_consume_invoke_nonce. The nonce is bound to the authorized subject + market + METHOD
+// (mig_416), single-use, 5-min TTL. The nonce path derives callerUid from the nonce's recorded subject and
+// then runs the SAME fn_cj_execute_gate (founder-only + switch + single budget consume + dedup + audit).
 //
-// Credentials (set by founder when authorised): Strateloq_CJ_ACCESS_TOKEN (preferred), or
-// Strateloq_CJ_EMAIL + Strateloq_CJ_PASSWORD (edge mints a short-lived token via getAccessToken).
-// CJ official base (BE385 reply): https://developers.cjdropshipping.com/api2.0/v1
-//   setting.get            GET  /setting/get
-//   product.query          GET  /product/query?pid=<pid>
-//   stock.query_by_vid     GET  /product/stock/queryByVid?vid=<vid>
-//   sourcing.create        POST /product/sourcing/create { productUrl, ... }   (mints API-native sourceId)
-//   sourcing.query_list    GET  /product/sourcing/queryList?sourceId=<apiSourceId>
+// Credentials (set by founder when authorised): Strateloq_CJ_ACCESS_TOKEN (static), or
+// Strateloq_CJ_EMAIL + Strateloq_CJ_PASSWORD (edge mints a short-lived token via getAccessToken => renewal
+// without manual access-token replacement). CJ official base: https://developers.cjdropshipping.com/api2.0/v1
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -63,12 +57,17 @@ Deno.serve(async (req) => {
   if (!url || !serviceKey) return json({ ok: false, reason: "server_misconfigured" }, 500);
   const db = createClient(url, serviceKey);
 
-  // BE389 — caller identity: single-use server-authorized nonce path first, else the founder user JWT path.
+  // Parse the body first so the method can be bound to the nonce (mig_416).
+  let p: Record<string, unknown>;
+  try { p = await req.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
+  const method = String(p.method ?? "") as Method;
+
+  // BE389 — caller identity: single-use server-authorized nonce path first (method-bound), else the founder JWT path.
   let callerUid: string | null = null;
   const nonceHdr = req.headers.get("x-pulse-nonce") ?? "";
   if (nonceHdr) {
     try {
-      const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", { p_token: nonceHdr });
+      const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", { p_token: nonceHdr, p_method: method });
       const n = nres as Record<string, unknown> | null;
       if (n && n.ok === true && n.user_id) callerUid = String(n.user_id);
       else return json({ ok: false, reason: "invalid_or_expired_nonce" }, 401);
@@ -85,9 +84,6 @@ Deno.serve(async (req) => {
   }
   if (!callerUid) return json({ ok: false, reason: "unauthenticated" }, 401);
 
-  let p: Record<string, unknown>;
-  try { p = await req.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
-  const method = String(p.method ?? "") as Method;
   if (!ALLOWED.includes(method)) return json({ ok: false, reason: "method_not_allowed", allowed: ALLOWED }, 400);
 
   const market = String(p.market ?? "").toUpperCase();
