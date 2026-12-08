@@ -1,4 +1,4 @@
-// STRATELOQ — BE387. CJ API-native executor edge (smallest secure server-side CJ execution component).
+// STRATELOQ — BE387 + BE389. CJ API-native executor edge (smallest secure server-side CJ execution component).
 //
 // FAIL-CLOSED by construction. Every request passes public.fn_cj_execute_gate BEFORE any CJ HTTP call:
 // method allowlist (image search is NOT allowed) -> sourcing external-URL validation (never a cjdropshipping
@@ -7,6 +7,14 @@
 // audit. The edge additionally refuses to call CJ without the credential secret. With no credentials + switch
 // OFF + no budget, nothing can call CJ. Image search stays disabled. Credentials are server-side env only and
 // are never returned to the client. No order placement, no account upgrade, no media.
+//
+// BE389: the caller is identified EITHER (a) from a founder user JWT (auth.getUser), OR (b) from a single-use
+// server-authorized nonce (x-pulse-nonce) minted ONLY by the SECURITY DEFINER dispatch RPC
+// public.fn_cj_execute_dispatch (founder-only subject) and consumed by public.fn_cj_consume_invoke_nonce.
+// The nonce path derives callerUid from the nonce's recorded subject and then runs the SAME fn_cj_execute_gate
+// (founder-only + switch + single budget consume + dedup + audit) unchanged — it is an authorized server-side
+// invocation path, not a weakening. This lets automation and future scheduled/subscriber dispatch execute CJ
+// server-side without the founder manually calling the API, with no new frontend.
 //
 // Credentials (set by founder when authorised): Strateloq_CJ_ACCESS_TOKEN (preferred), or
 // Strateloq_CJ_EMAIL + Strateloq_CJ_PASSWORD (edge mints a short-lived token via getAccessToken).
@@ -55,15 +63,25 @@ Deno.serve(async (req) => {
   if (!url || !serviceKey) return json({ ok: false, reason: "server_misconfigured" }, 500);
   const db = createClient(url, serviceKey);
 
-  // resolve caller uid from the caller JWT (verify_jwt=true) — founder gating happens in the DB gate
+  // BE389 — caller identity: single-use server-authorized nonce path first, else the founder user JWT path.
   let callerUid: string | null = null;
-  const authz = req.headers.get("Authorization") ?? "";
-  if (authz) {
+  const nonceHdr = req.headers.get("x-pulse-nonce") ?? "";
+  if (nonceHdr) {
     try {
-      const uc = createClient(url, anonKey, { global: { headers: { Authorization: authz } } });
-      const { data: u } = await uc.auth.getUser();
-      callerUid = u?.user?.id ?? null;
-    } catch { callerUid = null; }
+      const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", { p_token: nonceHdr });
+      const n = nres as Record<string, unknown> | null;
+      if (n && n.ok === true && n.user_id) callerUid = String(n.user_id);
+      else return json({ ok: false, reason: "invalid_or_expired_nonce" }, 401);
+    } catch { return json({ ok: false, reason: "nonce_validation_error" }, 401); }
+  } else {
+    const authz = req.headers.get("Authorization") ?? "";
+    if (authz) {
+      try {
+        const uc = createClient(url, anonKey, { global: { headers: { Authorization: authz } } });
+        const { data: u } = await uc.auth.getUser();
+        callerUid = u?.user?.id ?? null;
+      } catch { callerUid = null; }
+    }
   }
   if (!callerUid) return json({ ok: false, reason: "unauthenticated" }, 401);
 
@@ -76,7 +94,6 @@ Deno.serve(async (req) => {
   const sourceId = p.source_id != null ? String(p.source_id) : null;
   const externalUrl = p.external_url != null ? String(p.external_url) : null;
 
-  // GATE FIRST (fail-closed; emergency-stop/switch/founder/dedup/budget/audit). No CJ call if refused.
   const { data: gateData, error: gateErr } = await db.rpc("fn_cj_execute_gate", {
     p_method: method, p_caller: callerUid, p_market: market, p_source_id: sourceId, p_external_url: externalUrl,
   });
@@ -84,7 +101,6 @@ Deno.serve(async (req) => {
   const gate = gateData as Record<string, unknown> | null;
   if (!gate || gate.allowed !== true) return json({ ok: false, reason: "refused", gate }, 200);
 
-  // credentials required for any live call (never returned to client)
   const tk = await cjToken();
   if (!tk.token) return json({ ok: false, reason: tk.reason ?? "no_credentials_fail_closed", gate }, 200);
   const h = { "CJ-Access-Token": tk.token, "content-type": "application/json" };
@@ -110,13 +126,11 @@ Deno.serve(async (req) => {
       const r = await fetch(`${CJ}/product/sourcing/queryList?sourceId=${encodeURIComponent(sid)}`, { headers: h });
       return json({ ok: true, method, result: await r.json() });
     }
-    // sourcing.create — point-consuming, founder+budget+dedup already enforced by the gate
     const body = { productUrl: externalUrl, remark: String(p.remark ?? "Strateloq sourcing") };
     const r = await fetch(`${CJ}/product/sourcing/create`, { method: "POST", headers: h, body: JSON.stringify(body) });
     const j = await r.json() as Record<string, any>;
     const apiSourceId = j?.data?.sourceId ?? j?.data?.id ?? null;
     if (apiSourceId && sourceId) {
-      // record the API-native sourceId into the existing lifecycle (dedup already checked by the gate)
       await db.from("cj_sourcing_requests").insert({
         provider: "cjdropshipping", source_id: sourceId, product_concept: String(p.product_concept ?? ""),
         target_market: market, specification: String(p.specification ?? ""),
