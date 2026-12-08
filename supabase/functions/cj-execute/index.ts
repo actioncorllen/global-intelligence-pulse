@@ -18,7 +18,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CJ = "https://developers.cjdropshipping.com/api2.0/v1";
-const ALLOWED = ["setting.get", "product.query", "stock.query_by_vid", "sourcing.create", "sourcing.query_list", "product.list"] as const;
+const ALLOWED = ["setting.get", "product.query", "stock.query_by_vid", "sourcing.create", "sourcing.query_list", "product.list", "freight.calculate"] as const;
 type Method = (typeof ALLOWED)[number];
 
 function json(body: unknown, status = 200): Response {
@@ -132,6 +132,18 @@ Deno.serve(async (req) => {
       const sid = String(p.api_source_id ?? sourceId ?? "");
       const r = await fetch(`${CJ}/product/sourcing/queryList?sourceId=${encodeURIComponent(sid)}`, { headers: h });
       return json({ ok: true, method, result: await r.json() });
+    }
+    if (method === "freight.calculate") {
+      // Destination shipping / landed-cost input. The CALLER supplies the verified CJ /logistic/freightCalculate
+      // request body via p_extra (CJ-correct field names, e.g. products:[{vid,quantity}], start/dest country) — no
+      // hardcoded/guessed schema here. Dispatch-injected control keys + other-method params are stripped.
+      // Already gated+budgeted+audited by fn_cj_execute_gate (mig_408); results feed fn_resolve_supplier_economics.
+      const fb: Record<string, unknown> = { ...p };
+      for (const k of ["method","market","pid","vid","external_url","source_id","product_concept","specification",
+                       "remark","keyWord","productNameEn","page","pageNum","size","pageSize","categoryId","countryCode","api_source_id"]) delete fb[k];
+      const r = await fetch(`${CJ}/logistic/freightCalculate`, { method: "POST", headers: h, body: JSON.stringify(fb) });
+      return json({ ok: true, method, result: await r.json(),
+        note: "freight via /logistic/freightCalculate (caller-supplied verified body); feed fn_resolve_supplier_economics for landed cost; CJ-ready vs factory inventory kept distinct; shipping != delivery guarantee" });
     }
     const body = { productUrl: externalUrl, remark: String(p.remark ?? "Strateloq sourcing") };
     const r = await fetch(`${CJ}/product/sourcing/create`, { method: "POST", headers: h, body: JSON.stringify(body) });
