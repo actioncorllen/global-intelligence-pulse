@@ -20,7 +20,6 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const CJ = "https://developers.cjdropshipping.com/api2.0/v1";
 const ALLOWED = ["setting.get", "product.query", "stock.query_by_vid", "sourcing.create", "sourcing.query_list", "product.list"] as const;
 type Method = (typeof ALLOWED)[number];
-const LISTV2_PARAMS = ["productNameEn", "categoryId", "pageNum", "pageSize", "countryCode"] as const;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -108,12 +107,18 @@ Deno.serve(async (req) => {
       return json({ ok: true, method, result: await r.json(), note: "account/points/limits per CJ; tier not assumed" });
     }
     if (method === "product.list") {
-      // CJ product/listV2 keyword catalogue search; params supplied by the stage2 planner (BE385-388) via payload.
+      // CJ product/listV2 (GET): official params are keyWord + page + size (NOT productNameEn/pageNum/pageSize).
+      // Accept the stage2 planner's names and map them to CJ's.
       const qs = new URLSearchParams();
-      for (const k of LISTV2_PARAMS) { if (p[k] != null && String(p[k]) !== "") qs.set(k, String(p[k])); }
+      const kw = (p.keyWord ?? p.productNameEn);
+      if (kw != null && String(kw) !== "") qs.set("keyWord", String(kw));
+      const page = (p.page ?? p.pageNum); if (page != null && String(page) !== "") qs.set("page", String(page));
+      const size = (p.size ?? p.pageSize); if (size != null && String(size) !== "") qs.set("size", String(size));
+      if (p.categoryId != null && String(p.categoryId) !== "") qs.set("categoryId", String(p.categoryId));
+      if (p.countryCode != null && String(p.countryCode) !== "") qs.set("countryCode", String(p.countryCode));
       const r = await fetch(`${CJ}/product/listV2?${qs.toString()}`, { headers: h });
       return json({ ok: true, method, result: await r.json(),
-        note: "listV2 candidates; ingest via fn_stage2_cj_search_complete -> strict fn_resolve_supplier_identity (similarity != exact)" });
+        note: "listV2 (keyWord/page/size) candidates; ingest via fn_stage2_cj_search_complete -> strict fn_resolve_supplier_identity (similarity != exact)" });
     }
     if (method === "product.query") {
       const r = await fetch(`${CJ}/product/query?pid=${encodeURIComponent(pid ?? "")}`, { headers: h });
