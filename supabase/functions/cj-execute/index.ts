@@ -67,8 +67,22 @@ Deno.serve(async (req) => {
   const nonceHdr = req.headers.get("x-pulse-nonce") ?? "";
   if (nonceHdr) {
     try {
+      // AUD lockdown: the nonce binds the FULL server-constructed request, not just pid/vid/url/method.
+      // Pass market, listV2 keyword+pagination, and freight geography+quantity so the consume enforces them
+      // (fail-closed on any market/country/keyword/page/size/quantity substitution). Values mirror exactly
+      // what fn_cj_execute_dispatch stored at mint (same keyWord||productNameEn / page||pageNum / size||pageSize).
+      const bMarket = String(p.market ?? "").toUpperCase();
+      const bKeyword = p.keyWord != null ? String(p.keyWord) : (p.productNameEn != null ? String(p.productNameEn) : "");
+      const bPage = p.page != null ? String(p.page) : (p.pageNum != null ? String(p.pageNum) : "");
+      const bSize = p.size != null ? String(p.size) : (p.pageSize != null ? String(p.pageSize) : "");
+      const bStart = p.startCountryCode != null ? String(p.startCountryCode) : "";
+      const bEnd = p.endCountryCode != null ? String(p.endCountryCode) : "";
+      const bQty = (Array.isArray(p.products) && p.products[0] && (p.products[0] as Record<string, unknown>).quantity != null)
+        ? String((p.products[0] as Record<string, unknown>).quantity) : "";
       const { data: nres } = await db.rpc("fn_cj_consume_invoke_nonce", {
         p_token: nonceHdr, p_method: method, p_pid: pid, p_vid: vid, p_external_url: externalUrl, p_source_id: sourceId,
+        p_market: bMarket, p_keyword: bKeyword, p_page: bPage, p_size: bSize,
+        p_start_country: bStart, p_end_country: bEnd, p_quantity: bQty,
       });
       const n = nres as Record<string, unknown> | null;
       if (n && n.ok === true && n.user_id) callerUid = String(n.user_id);
