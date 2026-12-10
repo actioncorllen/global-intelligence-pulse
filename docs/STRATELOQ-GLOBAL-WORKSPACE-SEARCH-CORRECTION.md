@@ -99,3 +99,40 @@ All result destinations are real `/workspace/...` routes, **zero `/workspace_/` 
 
 ### Verdict
 **ACCEPTED — no correction necessary.** The deployed build correctly covers the verified and outstanding domains, navigates to real production routes with the correct record and country, and preserves commercial rights, entitlement, tenant isolation, founder-only access, desktop/mobile usability, and zero provider spend. The single open item is the **optional** recommendation-detail deep-link (future enhancement, needs a build) — not a defect. **BE389 OPEN; GOLD 11/22; AWD.01 pinned; Package 6 not started.**
+
+---
+
+## §7 Acceptance correction — exclude discovery-unavailable products (mig_427, 2026-12-10)
+
+**Founder production finding:** global search retrieved and navigated, but returned a historical product no longer available in the workspace. Reported failing product `efca8b59-d814-404b-be1b-65e833fab9b8` ("over door shoe organizer"); its destination `/workspace/product-markets/{id}` displayed **"This product is not available in your workspace."**
+
+### Diagnosis (read-only, no spend)
+The search **product** branch returned every owned `commerce_products` row, but the destination reader `fn_product_country_explorer` only serves products **available in the tenant's discovery**. Ruled out the obvious causes by live inspection: the row is the founder's own (`user_id` = founder), is **not** archived/suppressed (no such flag), and carries **7 product-market evaluations and 6 opportunity decisions** — so neither "stale/no-evaluation" nor "no-decision" explains it. The row's distinguisher is `source_store='reddit'` (a Problem-to-Product discovery source, not a product-discovery source). The destination's **authoritative** availability predicate is `public.fn_discovery_product_hidden(tenant, product_id)` — a STABLE, SECURITY DEFINER, read-only helper already used by the Discovery list `fn_product_explorer`. A live correlation across all eight `source_store` groups showed **`fn_discovery_product_hidden = true` ⟺ `fn_product_country_explorer` status `not_found`** (100% clean inverse): hidden for `reddit` / `industry_blog` / `fastmoss` (retired) / raw `dataforseo` / `null`; **not** hidden for `cjdropshipping` / `dataforseo_merchant` / `kalodata`. **Classification: inconsistent visibility filtering** — the search projected products the destination excludes; not stale data (the record legitimately exists) and not a wrong destination (product-markets is the right route for an available product).
+
+### Correction (mig_427 — backend-only, reuse the destination's own rule)
+`CREATE OR REPLACE fn_workspace_search` adding **one predicate to the product branch only**: `AND NOT public.fn_discovery_product_hidden(v_uid, cp.id)` (`v_uid` = the caller, matching the destination explorer, which resolves as `auth.uid()`). This reuses the authoritative discovery-availability rule rather than hardcoding a source list, so it cannot drift from the explorer. Function otherwise identical to mig_426.
+
+**Consistency across domains (each domain matches ITS destination):** the saved/monitored destinations (`/workspace/my-products`, via `get_own_saved_products` / `fn_monitor_saved_products`) do **not** filter hidden, so those branches are deliberately **not** gated — saved-product and monitoring **history is preserved** (instruction #3). Problem clusters/candidates (`/workspace/problems`) are likewise not gated. The reported "over door shoe organizer" now surfaces only as its **`problem_candidate`** result → `/workspace/problems`, its legitimate historical destination. No record was deleted, restored, or altered; no release gate bypassed; no security weakened.
+
+### Verification (non-chargeable; $0; no Lovable rebuild)
+- **`fn_workspace_search_selftest()` = 7/7** (adds C6 "defect query returns no hidden product rows" and C7 "healthy query returns products, none hidden"; C1–C5 unchanged).
+- Reported product: `door shoe organizer` now returns **0 product rows** and **0 rows for `efca8b59`** as a product, while the **`problem_candidate` still returns (1 row → Problems)**.
+- **Availability correspondence:** across 6 queries, **58 product results, 58 open (`explorer=ok`), 0 broken.**
+- **History preserved:** `coffee maker` still returns its `saved_product` and `monitored_product` rows.
+- **Tenant isolation preserved:** a stranger uid returns **0** rows across all probed queries.
+- **Zero external provider consumption:** `fn_discovery_product_hidden` is STABLE/read-only; `fn_workspace_search` remains STABLE with no provider/edge call.
+- **No Lovable credits:** resolved entirely in the backend RPC; the deployed frontend (`dab7687`) renders whatever the RPC returns and needs no change (the product-markets "not available" message remains a correct defensive fallback).
+
+### §4 Replacement acceptance fixtures (currently accessible; the shoe-organizer product is retired from the product domain)
+| Domain | Record | Market | Destination |
+|---|---|---|---|
+| Product Discovery | **Anko Galaxy Projector** (`448c3c60-487e-4e70-9e4b-2fa4c02b3897`) | AU | `/workspace/product-markets/{id}` (opens, explorer ok) |
+| Product Discovery / country | **Alicio Smart Star Projector Wifi + BLE** (`34e6fc92-05bb-4163-b6be-371139785953`) | GB | `/workspace/product-markets/{id}` (opens) |
+| Product Discovery / country | **Govee Star Projector Light LED** (`bcc9d170-77a2-4fd1-9807-1931abf190ff`) | IE | `/workspace/product-markets/{id}` (opens) |
+| Supplier Research | reached via any available product above → product detail → Supplier Research | — | product detail (the product is the searchable entry) |
+| Saved Products | **2000ml Cold Brew Iced Coffee Maker…** (`7dc13291-a882-428d-a5ce-c67cbc8204d8`) | GB | `/workspace/my-products` |
+| Monitoring | same coffee maker (monitored) | GB | `/workspace/my-products` |
+| Problem-to-Product | **over door shoe organizer** (`8e57f0af-8640-485f-8ec3-b27f2599b65b`) | GB | `/workspace/problems` |
+| Country-specific navigation | search **"projector"** → AU/GB/IE results, each badged and opening its own market record | AU/GB/IE | per-record product-markets |
+
+**Verdict: FIXED — backend-only (mig_427), verified, $0, no Lovable rebuild.** BE389 remains OPEN; GOLD 11/22; AWD.01 pinned; Package 6 not started.
