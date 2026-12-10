@@ -4221,3 +4221,26 @@ Saved Products + Monitoring acceptance accepted (6/6). No builds, Lovable credit
 **§3 — newly-unblocked work: none executable now** (nothing newly unblocked can be confirmed while §1 is blocked and the rights matrix is unchanged). **§4 — chargeable authorization: deferred** — specifying a specific candidate/spend before reading the latest correspondence (§1) risks repeating a prior supplier search or targeting the wrong evidence; the general path (one bounded CJ `product.query` on a named strongest cached candidate for URL+variant+economics, ~20–30 CJ points/call) remains available to scope once §1 is possible. **§5 — scheduled sweep:** next run 03:17 UTC 11 Dec; verification check-in queued (trig_0124zvMo8dc7BLMLaW328NtF).
 
 **Action needed from founder:** re-authorize the Gmail connector so the §1 correspondence review can run; then §3/§4 can be completed or scoped.
+
+## Addendum 224 — Provider-correspondence reconciliation (founder-relayed): CJ confirmations applied; chargeable URL ask withdrawn; CJ research-display reconciled (BE389-CORR-RECON, 2026-12-10)
+
+Follows Addendum 223. Founder reviewed the latest provider correspondence via their own Gmail and relayed the findings (Claude's Gmail connector remains disconnected; founder's review is authoritative). No provider calls, points, cash or Lovable spend. GOLD 11/22; BE389 OPEN; GPD.16/19 OPEN; AWD.01 pinned; Package 6 not started.
+
+**§1 CJ official confirmation (dev support, 8 Dec 2026):** "No API endpoint or field currently returns the product-page URL; the official URL format for a product ID will be confirmed." CJ also confirms product.query items with verified cjInventory (stock/queryByVid) are API-orderable whether or not they appear in website search. Actions taken: **withdrew** the previously-proposed chargeable CJ product.query-for-URL authorization (do not spend 20–30 points on a field CJ confirms does not exist); CJ integration preserved; **API sourcing availability distinguished from public website availability**; subscriber ordering NOT enabled; the official-URL requirement is **retained as an EXTERNAL dependency** pending CJ's format confirmation.
+
+**§2 CJ tickets:** T202612061944192191 (closed 10 Dec), T202612051644112421 (closed 10 Dec), T202612031747031061 (closed 8 Dec) were closed for inactivity — **not permission refusals**; substantive responses to be reviewed before any enquiry is repeated (no enquiry repeated here).
+
+**§3 Other correspondence:** DataForSEO confirmed 4 Dec a legal representative will respond (pending). No new substantive permissions for Bright Data, AliExpress, BigBuy, GS1 or Oxylabs. No enquiries repeated.
+
+**§4 CJ commercial-rights reconciliation corrected (mig_435, $0):** CJ has granted **limited authenticated research-display** of authorized catalogue/supplier/variant/price/inventory. CJ is therefore NOT "no display permission": the existing granular flags already encode it — `analyse_cleared=true` + `display_derived_cleared=true` (authenticated derived research-display) — while `display_cleared`, `display_cache_images_cleared`, `commercial_redistribution_cleared`, `redistribute_raw_cleared`, `reuse_creative_cleared` stay **false** (image cache, raw public display, raw/commercial redistribution and creative reuse remain restricted). mig_435 updates only the CJ record's evidence/note (flags unchanged — verified) so the reconciliation is accurate without granting unsupported permissions; image, transactional-freight and all commercial safeguards preserved.
+
+**§5 Remaining work, by distinct acceptance requirement:**
+- Official supplier product URL — **EXTERNAL** (CJ: no API field; format to be confirmed). Chargeable retrieval withdrawn.
+- Exact independent product identity (GPD.16) — **EXTERNAL** (authoritative GTIN/UPC/MPN; GS1/provider — no new permission).
+- Verified supplier variant (GPD.16) — **CHARGEABLE** (CJ product.query via BE246 engine; not authorized).
+- Fresh subscriber supplier research — architecture ready; fresh = **CHARGEABLE** (unauthorized); cached path = $0 (done).
+- Independent country-specific market evidence — ready; fresh = **CHARGEABLE**; DataForSEO display/redistribution still pending legal (4 Dec).
+- Evidence-backed net profitability — engine+freight ready; inputs **CHARGEABLE** → PROFITABILITY_UNKNOWN.
+- Commercial display rights — CJ research-display **GRANTED/reconciled** (this addendum); Kalodata research-display cleared; DataForSEO/Bright Data/others **EXTERNAL** pending confirmation.
+
+**Genuinely-unblocked non-chargeable work completed this round:** the CJ rights reconciliation (mig_435). Nothing else is unblocked without new external responses or authorized spend. **§5 scheduled sweep:** not yet run (now 21:51 UTC 10 Dec; next 03:17 UTC 11 Dec) — verification check-in queued (trig_0124zvMo8dc7BLMLaW328NtF).
