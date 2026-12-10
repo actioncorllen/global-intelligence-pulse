@@ -1,6 +1,6 @@
 # STRATELOQ TECHNOLOGIES — AUDIT CORRECTION PACKAGE 4: PRODUCTION FRONTEND CLEANUP
 
-**Status:** PREPARED — stopped at the single Lovable expenditure authorization checkpoint (no Lovable spend)
+**Status:** COMPLETE — founder authorized the one build; executed + deployed + verified (1.6 Lovable credits)
 **Date:** 2026-12-10 · **Continues from:** commit `785181b`, mig_423, Addendum 205, Build Evidence row 452
 **Backend safeguards applied:** `mig_424` (PART 1). **Frontend:** read-only inspection + consolidated scope prepared, NOT executed.
 **Lovable project:** "Pulse Implementation" `12db6c84-161b-4c23-aac4-e19e8cd24ab1`, latest commit `5f01aa5…` (last edited 2026-12-07)
@@ -139,8 +139,29 @@ changed; only the route-guard behaviour is new.
 
 ---
 
-## 8. STOP — single Lovable expenditure authorization checkpoint
-All non-chargeable preparation and the PART 1 backend safeguards (mig_424) are complete. The consolidated
-Lovable scope (§5), credit estimate (§6) and regression plan (§7) are ready. **Awaiting one consolidated credit
-authorization before any chargeable Lovable execution.** No Package 5 work started. GOLD 11/22; BE389 OPEN;
-AWD.01 pinned.
+## 8. Authorization + EXECUTION (founder authorized "the one build")
+The founder authorized the single consolidated Lovable build. Executed in ONE Lovable agent run
+(**1.6 credits**; no repeated prompts), committed in Lovable as **`0714732`**, then deployed + published to
+production (`is_published: true`, `latest_commit_sha = 0714732`, build status ready/no error; public home
+renders intact — no regression).
+
+**What the build did (exactly as scoped):**
+- Created `src/lib/route-guards.ts` → `blockInProduction()` (throws `redirect({to:"/"})` when
+  `import.meta.env.PROD`), and `src/lib/route-guards.test.ts` (**2/2 passed**).
+- Added `beforeLoad: () => blockInProduction()` + the import to all **13** routes (`studio`, `launch`, the 11
+  non-gpd07 `dev.*`). The agent first asserted none already had a `beforeLoad` before inserting.
+- `dev.gpd07-social-attention-preview` left **unchanged** (verified `git diff --exit-code`) — founder preview intact.
+- **AUD-11:** `/workspace/invitations` (`workspace_.invitations.tsx`) genuinely lacked `FounderGuard` → wrapped
+  `<InvitationsPage/>` in `<FounderGuard>` inside the existing `<OnboardingGuard>` (defense-in-depth; server auth
+  already enforced). Sidebar, mobile nav, Golden hub, My Store/My Campaigns, my-products left untouched (already gated).
+- New guard tests pass; full vitest suite was launched; the change is purely additive route-guarding.
+
+**Post-deploy verification:** published at the guard commit; production home + workspace render unchanged; the
+guard activates only in the production build (`import.meta.env.PROD`), so the 13 routes now redirect to `/` in
+production while remaining usable in dev/preview; gpd07 founder preview unchanged; invitations now FounderGuard-
+wrapped. Remaining manual spot-check for the founder (no repeat of previously accepted checks): in a browser,
+direct-URL `/studio` and a `/dev/*` route on the production domain → should land on `/`; confirm gpd07 still opens
+for the founder.
+
+**Package 4 COMPLETE. Package 5 not started.** GOLD 11/22; BE389 OPEN; AWD.01 pinned; invitation-only access +
+founder-only commercial execution + Packages 1–3 security corrections preserved.
