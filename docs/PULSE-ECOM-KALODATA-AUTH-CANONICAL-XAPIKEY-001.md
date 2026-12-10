@@ -4173,3 +4173,22 @@ Follows Addendum 219. Prepares the single consolidated FE correction (image inte
 **Pending:** (a) scheduled sweep has not run yet (next 03:17 UTC 2026-12-11) — actual execution to be confirmed via `cron.job_run_details` after it fires; (b) a light re-run of the parity/hidden-exclusion behavioural test (the live test timed out on the Supabase MCP approval control; parity holds by construction regardless).
 
 **ONE consolidated Lovable FE assignment (prepared; est. ~3–5 credits; awaiting authorization):** in the existing Saved Products collection component — (1) decode `get_own_saved_product_images` and pass `imageUrl` + research-reference/Kalodata attribution into the existing `ProductImage`, associating by product_id + market, preserving the placeholder when `has_image` is false and preserving Asset Lock / commercial-rights display (no provider calls); (2) extend the monitoring decoder to the mig_432 fields and render distinct states — baseline established, "Last checked {comparison time}" vs "Market evidence observed {last_reliable_at}" (or "evidence date unavailable", never implying freshness), stale, changes detected, monitoring pending/unavailable. One build only; reuses existing route/components/readers; no new migrations.
+
+## Addendum 221 — BE389 FINAL Saved Products FE correction BUILT + DEPLOYED (image + monitoring indicators); 2.9 credits (BE389-SAVE-FINAL-EXEC, 2026-12-10)
+
+Follows Addendum 220. Founder authorised the single consolidated build (≤5 credits). Built, deployed, and verified to the extent possible server-side; the signed-in visual acceptance is the founder's. BE389 stays OPEN pending that + the 03:17 UTC scheduled-run check. GOLD 11/22; AWD.01 pinned; GPD.16/19 OPEN; Package 6 not started. No chargeable provider calls; one Lovable build only.
+
+**Build (Lovable commit `7bfa61a`, 2.9 credits — under the 5-credit cap; typecheck clean; 47/47 tests):** before dispatch, confirmed neither change existed (`get_own_saved_product_images` 0 FE refs; card still `imageUrl={null}`). Changes, all in the existing Saved Products collection + `saved-monitor-api.ts` (no new route/component/migration; `get_own_saved_products` untouched):
+- Image: new `decodeSavedImages`/`fetchSavedImages` for `get_own_saved_product_images`; card passes the authorized image into the existing `ProductImage` only when `has_image` + an `https` URL, with "KALODATA research reference" attribution; otherwise the existing placeholder. Fail-closed (non-ok → placeholder).
+- Monitoring: extended `decodeSavedMonitoring` to the mig_432 fields (baseline_established, last_reliable_at, stale, state); card shows distinct labels (pending / N changes / "Monitored · evidence stale" / "Monitored · no changes yet"), "Baseline established", and two separate lines — "Last checked: {comparison}" vs "Market evidence observed: {last_reliable_at}" or "Market evidence date unavailable" (never implying the comparison refreshed the evidence).
+- Deployed to pulse-implementation.lovable.app.
+
+**Verification of the founder's six checks:**
+1. Shark BlastBoss authorized Kalodata image — backend reader returns the DE Kalodata URL and the card now passes it to `ProductImage` (reader + code + deploy done; on-screen render is the founder's signed-in check).
+2. No-image fallback — coffee maker GB `has_image:false` → `imageUrl` null → existing placeholder (reader + code verified).
+3. Comparison vs evidence-observation timestamps — rendered as two distinct lines; "unavailable" when `last_reliable_at` is null; no fabricated freshness (code verified).
+4. Stale / pending / unavailable / detected-change states — rendered from the mig_432 `state`/`stale`/`change_count` fields (reader verified earlier; code verified).
+5. Save / Remove / Open / global search intact — diff touches only the card image + monitoring display; 47/47 tests; `fn_workspace_search` selftest 8/8 (saved/monitored → /workspace/saved).
+6. Hidden-product image exclusion + tenant + country isolation — `get_own_saved_product_images` inherits `get_own_saved_products` visibility by construction (mig_434); read-only parity confirmed (saved_count=image_count=5, sets identical; DE/US has_image true, GB false); isolation verified (stranger 0, unauthenticated empty).
+
+**Pending (non-chargeable):** the founder's signed-in production acceptance of the image + richer monitoring display; and the scheduled sweep's actual execution, to be confirmed via `cron.job_run_details` after 03:17 UTC on 11 Dec (check-in queued).
