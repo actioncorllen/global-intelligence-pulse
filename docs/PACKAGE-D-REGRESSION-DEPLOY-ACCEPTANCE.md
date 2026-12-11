@@ -1,6 +1,6 @@
 # Package D — Consolidated Regression, Controlled Deployment & Final Workspace Acceptance
 
-**Status:** PRODUCTION DEPLOYED + **13/13 areas ACCEPTED**. The one pre-existing backend defect (CORS allowlist) is **FIXED + VERIFIED**. Only the QA teardown (revoke QA sessions + drop the hash-backup schema + reset one `updated_at` drift) remains — **pending a founder-approved destructive-SQL confirmation** (both password hashes are already restored & verified).
+**Status:** **CLOSED — PRODUCTION DEPLOYED + 13/13 areas ACCEPTED + QA SECURITY TEARDOWN EXECUTED & VERIFIED.** The one pre-existing backend defect (CORS allowlist) is **FIXED + VERIFIED**. The founder-authorized QA teardown is complete: both password hashes restored & verified (not the QA temp), all 8 QA sessions + refresh credentials revoked (0 remain), `qa_private` dropped, 6 legitimate founder sessions preserved, billing/payment/membership/entitlement unchanged, local QA credential artifacts removed.
 **Date:** 2026-12-11
 **Continues from:** Package C FE commits `79fb2ef`+`38a0665`, docs `7d12b12`, mig_444, Build Evidence row 524.
 
@@ -86,8 +86,16 @@ Screenshots (desktop+mobile) captured for all areas in the session scratchpad. *
 **QA cleanup / billing-unchanged:**
 - No data fixtures created — nothing to remove.
 - **Billing/payment/membership/entitlement unchanged** — only `auth.users.encrypted_password`/`updated_at` were temporarily changed and restored; no writes to any billing/commerce/entitlement table.
-- Both password hashes restored & verified (`pw_restored=true`); qa_private verified to hold **only** the `pw_backup` table (sole external dependent is its own `pg_toast` — no production dependency).
-- **PENDING (founder-approved destructive SQL):** reset founder `updated_at` drift to its original; revoke 8 QA-window `auth.sessions`; `drop schema qa_private cascade`. The teardown statement hit the Supabase destructive-SQL confirmation prompt, which timed out unanswered; it will run on founder approval.
+- Both password hashes restored & verified (`live_is_restored_original=true`, `live_is_still_qa_temp=false` for both accounts, bcrypt `$2a$`); qa_private verified to hold **only** the `pw_backup` table (sole external dependent was its own `pg_toast` — no production dependency).
+- **TEARDOWN EXECUTED & VERIFIED (founder-authorized destructive SQL, 2026-12-11):**
+  - Revoked the **8 specifically identified** QA sessions by exact id (guarded by the two QA `user_id`s), and their refresh credentials: post-teardown `qa_sessions_remaining=0`, `qa_refresh_tokens_remaining=0`.
+  - **6 legitimate founder sessions preserved** (Nov 19 / Nov 22 / Nov 24 / Nov 25 / Nov 26 / Dec 11 02:28 — identified by their multi-token history vs the QA sessions' single fresh-login token). Cleantech's only two sessions were both QA-window logins (now 0; its real user re-logs in normally — no legitimate session lost).
+  - **Removed `qa_private` via the narrowest safe operation:** `drop table qa_private.pw_backup` then `drop schema qa_private` (no `CASCADE`; the table's own `pg_toast` dropped with it). `qa_private_schema_exists=false`.
+  - **`updated_at` NOT modified.** The exact pre-QA original was no longer independently verifiable (the only backup row now holds the drifted `2026-12-11 21:39:14`, captured by the final QA cycle), so per the founder's fail-safe condition ("restore metadata only if the exact original value is verified") and "avoid unnecessary direct modification of authentication records," the residual non-security `last-modified` timestamp was left unchanged. The security-critical field (password hash) is correctly restored.
+  - **Access-token accounting:** stateless JWTs cannot be revoked server-side, but can no longer be refreshed (sessions + refresh tokens deleted). The earlier QA tokens (18:59–19:19) already expired; the final two (22:05:41 / 22:06:37 logins) self-expire ~23:05–23:06 UTC. They existed only in discarded ephemeral headless Playwright contexts — never persisted to disk, never exfiltrated.
+  - **Billing/payment/membership/entitlement positively verified unchanged** — `member`, `account_entitlement`, `billing_profile`, `payment_method_registry` for both accounts show `modified_today=false` (most-recent change Nov 16); both `active`, both `COMP` (no provider, no payment call); the live Stripe pilot account was never touched.
+  - **Local QA artifacts removed:** `.cred_founder.json` (email+pw) and the QA password scripts (`pw_debug{,2,3}.cjs`, `pw_qa_run.cjs`, `pw_qa_suite.cjs`) deleted; final scratchpad scan is clean (no credential/token/password-backup artifacts; no file references either account email). No token files were ever created (UI-login QA).
+  - **Lovable spend this teardown: 0 credits ($0); no provider calls.**
 
 ## §11 Records / preservation
 - **GOLD DONE 11/22 preserved** (Package D is workspace-release acceptance, not a GPD-unit change; no GPD unit flipped).
@@ -96,7 +104,7 @@ Screenshots (desktop+mobile) captured for all areas in the session scratchpad. *
 - Production release id `psr2.b2789545…`; rollback ref `psr2.08767a00…` (Lovable publish history).
 
 ### Remaining genuine blockers to full closeout
-1. **Founder-approved teardown** (destructive SQL): revoke QA sessions + drop `qa_private` + reset founder `updated_at` — the only outstanding item.
-2. (Optional) re-add the legacy `globalintelligenceactions.com` origin to `ISSUANCE_ALLOWED_ORIGINS` for belt-and-suspenders.
+- **None.** The founder-authorized QA security teardown was executed and verified (see §11 above); Package D is **CLOSED**.
+- (Optional, non-blocking) re-add the legacy `globalintelligenceactions.com` origin to `ISSUANCE_ALLOWED_ORIGINS` for belt-and-suspenders; not required as that domain 301-redirects to `www.strateloq.com`, which is authorized.
 
-**Package D objective — a fully verified, premium, production-ready workspace — is achieved**, pending only the QA-session/schema teardown confirmation.
+**Package D objective — a fully verified, premium, production-ready workspace — is ACHIEVED and the package is CLOSED.** Production deploy live, 13/13 areas accepted, CORS defect fixed + verified, QA security teardown complete, both legitimate accounts intact, billing/GOLD/trial/pins all preserved.
