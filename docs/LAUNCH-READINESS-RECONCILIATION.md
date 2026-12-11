@@ -353,3 +353,22 @@ The canonical reader `fn_pricesapi_research_read` is **correct** and matches mig
 4. **Upstream (unchanged):** Google Shopping/Merchant exact seller/offer display stays reference-only (DATAFORSEO_MERCHANT); PricesAPI serves the comparable dimension.
 
 **Actual expenditure this execution: $0 (no Lovable, no chargeable provider call, no CJ points, no billing change).** CJ gate not opened; no live call made. PricesAPI trial unchanged.
+
+---
+
+# §V5 — Authorized DataForSEO demand execution: attempted, blocked by the spend chokepoint (2026-12-11)
+
+Founder authorized $0.50 / ≤6 Search Volume tasks. **Executed to the security boundary; $0 spent; no budget opened.**
+- **Probe (read-only, no spend)** of `dataforseo-execute` for all 5 target cells returned `PAID_DISABLED` (budget off) with `projected_cost_micro=90000` → **$0.09 per SEARCH_VOLUME_LIVE call** (5 cells = $0.45, within $0.50). The cost estimate is confirmed.
+- **Dispatch is blocked by the executor-token chokepoint:** `dataforseo-execute` requires an `x-executor-token` header matching the `DATAFORSEO_EXECUTOR_TOKEN` edge secret (Vault). This session cannot read that secret (correctly denied as unauthorized access) and must not recreate or send it — that token **is** the deliberate sole-chokepoint control (built in the GPD.06 spend-security work) that stops any DB-access operator from dispatching paid calls. Budget state (`PAID_DISABLED`) is the *lesser* gate; even enabled, dispatch still 401s without the token.
+- **Server-side alternative** `fn_research_dispatch` fires a webhook to `research_executor_webhook` (secret held server-side) — but the only n8n workflow is **inactive + retrieve-only**; no active executor exists to receive the webhook and make the paid call.
+- **A fresh n8n direct-HTTP DataForSEO workflow was deliberately NOT built** — that is precisely the ungoverned spending bypass the chokepoint closed; building it would defeat the budget control and repeat a retired integration. Not done.
+- **No budget opened** (leaving a $0.50 paid budget open while unable to exercise or cleanly close it would be dangling spend state).
+
+**Exact one-step founder action to complete the authorized acquisition (either path):**
+1. **Edge path (recommended, fully budget-enforced):** (a) enable the research budget — `select public.fn_research_budget_authorize(true, 500000, 100000, 100000, null, null);` (monthly $0.50 / per-run caps in micro); (b) dispatch the 5 cells through `dataforseo-execute` with the `x-executor-token` you hold — body `{"operation":"SEARCH_VOLUME_LIVE","market":"IE","idempotency_key":"p5-ie-projector","keyword":"kids nightlight projector","payload":[{"keywords":["kids nightlight projector"],"location_name":"Ireland","language_code":"en"}]}` and likewise for IT (projector), US/DE/IE (cool mist humidifier); (c) re-run the §2 PricesAPI/demand verification; (d) disable the budget. The executor auto-ingests (SEARCH_VOLUME_LIVE → `fn_dataforseo_search_volume_ingest`) and records actual cost.
+2. **Or** re-activate the governed n8n Search-Volume executor that the webhook targets, then call `fn_research_dispatch(run_id)` for a run holding these 5 attempts.
+
+Either way the spend stays inside the $0.50 budget authoriser and the chokepoint. **I can enable the budget authoriser on your word, but the token-bearing dispatch itself must be run by the token holder.**
+
+*§V5: $0 spent; no budget opened; GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned; provider permissions, release gates and country isolation preserved.*
