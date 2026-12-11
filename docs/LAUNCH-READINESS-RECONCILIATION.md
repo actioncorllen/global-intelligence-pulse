@@ -5,6 +5,8 @@
 **Authoritative source:** LIVE MASTER — GOLD tracker + 📌 PINNED — Product Discovery + Launch Acceptance Decisions + 1-4 Launch Unit Tracker (spreadsheet `1FY0Um8eYAdlTR_SlehTFtjID7vx_QU-lhqE1jO9rHAo`).
 **GOLD state preserved: 11/22 ACCEPTED — no unit flipped.** Date: 2026-12-11. Target: 18 Dec 2026 (research-only customer launch).
 
+> **⚠️ PARTIALLY SUPERSEDED — read §V2 (bottom) first.** Founder corrections (2026-12-11, commit after `8a40b80`) replace several conclusions below: GPD.01 is **not** a universal blocker (per-provider permissions stand alone); **5 representative markets** suffice for initial acceptance (not an 18-market run); **GPD.16 supplier matching is important, not optional**; **GPD.17 evidence-backed profitability remains required** (not out of scope); **GPD.19** distinguishes a working interface from an evidence-backed journey; VAT/SaaS tax is a **legal obligation, not a dev task**; AWD.01 assessed against the intended subscriber experience. The corrected critical path and the consolidated Package 5 execution plan are in **§V2**.
+
 ---
 
 ## 1. Current GOLD acceptance (11/22)
@@ -92,10 +94,10 @@
 - **Remaining technical work:** none (engineering closed). **FE:** supplier badge + Supplier Discovery surface live.
 - **External dependency:** founder-recorded official CJ URL (recorder READY, never fabricated) + independent market validation of a customer-discovered exact-verifiable product + CJ Developer Support clarification of dashboard-ID err 1600300.
 - **PricesAPI contributes?** No.
-- **Launch-critical?** **NO** under revised scope (verified supplier OPTIONAL; Supplier Unknown is an accepted honest state). Original criterion stays OPEN.
+- **Launch-critical? CORRECTED (V2): supplier matching is an IMPORTANT requirement, not optional.** The 24 Nov revised technical acceptance is a *separate* record; it did not remove supplier matching. CJ supplier display is independently cleared. Remaining = exact-variant verification + founder-recorded URL (external). Original criterion stays OPEN. See §V2.
 
-### GPD.17 — Landed cost, shipping, margin  **OUT OF CURRENT LAUNCH SCOPE (founder 23 Nov)**
-- Customers independently assess shipping/landed cost/profitability. Economics engine preserved; returns UNKNOWN; no verified economics claimed. **Not launch-critical.** Original criterion stays OPEN.
+### GPD.17 — Landed cost, shipping, margin  **CORRECTED (V2): EVIDENCE-BACKED PROFITABILITY REMAINS REQUIRED**
+- The earlier "customer responsibility / fixed $25–30 target" framing is superseded: the fixed profit target was **replaced by evidence-backed profitability criteria**, not by removing profitability. Compute/display margin **only** where a real landed cost (CJ supplier price + real freight) and a real retail reference exist; otherwise **PROFITABILITY_UNKNOWN** — never a fabricated estimate. Economics engine (`fn_supplier_economics`) exists. Original criterion stays OPEN. See §V2.
 
 ### GPD.19 — Decision → supplier research → Save/Monitor continuity  **ACCEPTED under REVISED launch scope (24 Nov) — original OPTIONAL**
 - **Revised acceptance:** founder 6/6 signed-in production-browser checks (sign-in; eligible US generic discovery; Supplier Unknown + Product Research; save; retrieve/reopen; monitoring without supplier URL). BE388-ROOTCAUSE: founder sighted the honest unverified-candidate journey live.
@@ -208,3 +210,67 @@
 ---
 
 *GOLD 11/22 preserved (no unit flipped). PricesAPI monitoring trial unchanged. Package 6, AWD.01, PIA.01–PIA.11 pinned. Reconciliation only — no build, no provider calls, no production/billing change.*
+
+---
+
+# §V2 — Corrections + Package 5 execution plan (founder, 2026-12-11)
+
+Free correction pass. Authoritative permission source re-read: `catalogue_source_rights` (prod). **GOLD 11/22 preserved — no unit flipped.**
+
+## V2.1 — GPD.01 is provider-specific, not a universal blocker
+
+Strateloq does **not** resell raw provider data or offer third-party API access; authorized use = **permitted research intelligence displayed inside the authenticated SaaS workspace**. Each provider's granted permission stands on its own. Live `catalogue_source_rights`:
+
+| Provider | analyse | display_derived | Capability for the research launch | Status |
+|---|---|---|---|---|
+| **PRICESAPI** | ✅ | ✅ | Comparable retail prices + distinct sellers + offers to paying subscribers (PA.02 approved) | **CLEARED — proceed** |
+| **KALODATA** | ✅ | ✅ | Social-attention research display (raw resale prohibited) | **CLEARED — proceed** |
+| **CJ** | ✅ | ✅ | Supplier catalogue/variant/price/inventory display (not images) | **CLEARED — proceed** (images disabled) |
+| **BRIGHTDATA** | ✅ | ✅ | Additional market-intel display | **CLEARED — proceed** |
+| **DATAFORSEO** (Search Volume / demand) | ✅ | ❌ | Country search demand/growth | analyse cleared; **derived-display flag not yet set** — a small founder release-gate decision (the 20 Nov provider reply supports derived display to SaaS clients; distinct from Merchant) |
+| **DATAFORSEO_MERCHANT** (Google Shopping sellers/offers) | ✅ | ❌ | Exact Google-Shopping seller counts + offers | **GENUINELY RESTRICTED** — "reference-only, never shown in customer workspace" until the Google Shopping/Merchant upstream assessment. Comparable dimension served by PricesAPI; exact stays UNKNOWN |
+| EBAY / META / TIKTOK / REDDIT / FASTMOSS / ALIEXPRESS(display) | ❌ | ❌ | — | Keep disabled (fail-closed) |
+
+**Consequence:** the Google Shopping/Merchant question blocks **only** `DATAFORSEO_MERCHANT` exact seller/offer *display*. It does **not** block demand (DataForSEO Search Volume, pending its own small derived-display release), pricing/sellers (PricesAPI, cleared), social (Kalodata), supplier (CJ), or complementary intel (BrightData). **No new Google enquiry; no repeated correspondence.** Keep specifically-uncleared capabilities disabled; do not disable the independently-cleared ones.
+
+## V2.2 — Scope corrections
+- **5 representative markets** (GB/IE/DE/US/AU/SG set already tested) are sufficient to demonstrate system functionality for initial acceptance; **no 18-market acquisition run is required for acceptance.** Preserve all 18 configured markets + strict country isolation.
+- **GPD.16 supplier matching = IMPORTANT, not optional.** Revised technical acceptance is a separate record.
+- **GPD.17 evidence-backed profitability = REQUIRED** (replaces the old fixed target; never fabricate estimates; UNKNOWN when inputs insufficient).
+- **GPD.19** — keep original (commercially-useful, evidence-backed journey) and revised (interface works, 6/6) records **separate**; the evidence-backed journey is still outstanding.
+- **Commercial activation** — VAT / international SaaS tax is a **legal obligation tracked separately**, NOT an engineering/dev task. No assumption that prices or activation are founder-approved. Stripe restrictions + founding-member access preserved.
+
+## V2.3 — Package 5 execution plan (one consolidated, dependency-aware assignment)
+
+For each requirement: existing provider + implemented pathway + smallest remaining work + free/chargeable + acceptance test. **UNKNOWN is never treated as completion.**
+
+| # | Requirement | Provider + pathway (reuse) | Smallest remaining work | Spend | Acceptance test |
+|---|---|---|---|---|---|
+| 1 | Country-specific demand | **DataForSEO Search Volume** adapter + ingest (stored: US 3 + GB) | Founder releases DataForSEO derived-display flag (or hold internal); render across 5 markets | **Chargeable** (Search Volume for 5-market set where unstored; single $) | 5 markets show demand or visible UNKNOWN; country-isolated; not treated as sales |
+| 2 | Distinct observed seller competition | **PricesAPI** (comparable distinct sellers, deduped) + DATAFORSEO_MERCHANT (exact = reference-only) | None new; reuse stored; keep exact = UNKNOWN | **Free** (reuse stored; no new PricesAPI calls) | Comparable distinct sellers shown deduped; exact-seller UNKNOWN, never = listing count |
+| 3 | Exact vs comparable pricing | **PricesAPI** comparable-pricing block (live, mig_442/443/444) | **Authenticated real-evidence rendering verification** (deferred from Pkg D) | **Free** (reuse stored humidifier; no new calls) | Signed-in: comparable prices render; exact labelled separately or UNKNOWN; local currency + freshness |
+| 4 | Advertising competition (where available) | GPD.09 observation path (CX.05; internal) | None — optional; stays UNKNOWN/NOT_OBSERVED unless a source authorized | **Free** | Presence-only (not sales); UNKNOWN where unobserved; no Meta display without rights |
+| 5 | Evidence-backed saturation | CX.08 mechanism (derived from seller/offer coverage) | Keep honest UNKNOWN unless genuine exact coverage; never infer saturation from partial PricesAPI | **Free** | Saturation = UNKNOWN with coverage note; not claimed from comparable retail |
+| 6 | Authoritative product identity | DataForSEO discovery identifiers + **BE246 engine** + CJ (GPD.02 accepted) | None (accepted); supplier cross-identity stays CJ-native (no GTIN) | **Free** | Identity resolved or CANDIDATE_REQUIRES_VERIFICATION; resemblance never = EXACT |
+| 7 | Independent supplier matching | **CJ** via Unified Supplier Architecture (mig_404–410), 4-state badge | Founder opens CJ gate + master switch; free-quota verify of acceptance candidate(s) | **CJ free quota ($0 cash)** | Bound EXACT_VARIANT_VERIFIED or honest Supplier Unknown; strict gates |
+| 8 | Supplier variant verification | **CJ** product/query + stock/queryByVid (mig_404–410) | Founder-authorized CJ free-quota calls for candidate | **CJ free quota ($0 cash)** | Designated variant SKU/vid confirmed or UNKNOWN |
+| 9 | Supplier availability + shipping | **CJ** stock + freight edge (mig_421) | CJ free-quota stock/freight for candidate | **CJ free quota ($0 cash)** | Real stock state + real freight, or UNKNOWN |
+| 10 | Evidence-backed net profitability | **`fn_supplier_economics`** (landed = CJ price + real freight) vs real retail (PricesAPI comparable/cleared) | Compute margin only where real landed + real retail exist | **Free** (reuse) + CJ free-quota freight | Margin shown only with real inputs; else PROFITABILITY_UNKNOWN; no fabricated estimate |
+| 11 | Subscriber research acceptance | Signed-in journey (GPD.19) | Founder + test-member signed-in acceptance of the **evidence-backed** journey on a product with real demand+pricing+supplier evidence | **Free** (browser; founder/members) | Interface works AND the journey surfaces genuine evidence (distinguish from bare interface) |
+
+## V2.4 — Free vs chargeable separation
+- **Free technical corrections / reuse (no chargeable calls):** #2, #3 (authenticated rendering verification), #4, #5, #6, #10 (compute), #11 — plus the DataForSEO derived-display flag release (founder gate, $0).
+- **CJ free quota ($0 cash; founder opens the gate + switch, then closes):** #7, #8, #9 (feeds #10).
+- **Genuinely chargeable (founder budget authorization):** #1 DataForSEO Search Volume (+ Merchant only if/when the upstream leg is cleared) across the 5-market acceptance set — order of single dollars, budget-capped via the existing executor. **No additional PricesAPI calls** (reuse the trial/stored data; trial active to 18 Dec).
+
+## V2.5 — Corrected critical path
+1. **Founder provider-display decisions ($0, no new enquiry):** (a) release the DataForSEO *derived-display* flag for Search-Volume demand; (b) keep `DATAFORSEO_MERCHANT` (Google Shopping exact) reference-only/UNKNOWN until the upstream assessment — PricesAPI serves the comparable dimension meanwhile.
+2. **Package 5 (one consolidated assignment):** render stored + 5-market acceptance evidence; CJ free-quota supplier/variant/stock/freight → evidence-backed profitability (or UNKNOWN); authenticated real-evidence rendering verification; founder/5-member signed-in evidence-backed journey acceptance.
+3. **Package 6 commercial activation:** engineering ready; gated on **founder pricing approval + Stripe live price** (founder decisions). VAT/SaaS tax tracked separately as a legal obligation, not dev.
+4. **AWD.01 + PIA.01–PIA.11:** pinned, assessed (below), **not started here**.
+
+## V2.6 — AWD.01 & PIA.01–11 (assessed, not started)
+- **AWD.01** — assessed against the intended subscriber experience (login → latest personalized DB intelligence). Reuse `discovery_dispatch_schedule/suppression`, `fn_discovery_refresh_*`, `provider_call_budget`, shared catalogue (`fn_catalogue_*`), monitoring. It materially shapes the subscriber experience (fresh, personalized workspace on login) and carries a **commercial acquisition-cost** dimension (scheduled DataForSEO/Kalodata under budget) — **assess as part of the launch subscriber experience, not pre-classified as unnecessary.** Reuse-first; BE389 prerequisite DONE.
+- **PIA.01–PIA.11** — all requirements preserved: the **mandatory commercial-quality benchmark (PIA.11)**, original Strateloq-generated imagery, visual consistency, realistic Product-in-Action. Founder-only. Reuse `fn_media_*`, `commercial-concept-generate`, consistency engine, ORIGINAL_CONCEPT, founder-only gate (mig_395/BE346). Expenditure: Lovable builds + Gemini paid generation. Not started in this assignment.
+
+*V2 corrections only; no GOLD unit flipped (11/22). PricesAPI integration/migrations/FE/trial preserved (trial active to 18 Dec; no new chargeable calls). Stripe restrictions + founding-member access preserved. No build, no provider calls, no production/billing change.*
