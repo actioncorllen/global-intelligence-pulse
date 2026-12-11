@@ -96,20 +96,23 @@ Recorded in the roadmap PINNED tab (rows 45–46). PIA.01–10 = the pinned Prod
 
 ---
 
-## §7 — Consolidated Lovable credit estimate (ONE estimate; needed before any build)
+## §7 — Consolidated Lovable credit estimate (CORRECTED after founder reconciliation)
 
-Calibrated to recent actual build usage: consolidated multi-change build (BE371) ≈ **75 credits**; the Nov UI-redesign wave ≈ **178 credits/week**; last 6 weeks total ≈ **478 build credits**. Estimates assume **reuse-first** (foundation components, existing RPC contracts), **one cohesive build per package** (no double-charging overlapping changes), and no backend changes.
+**Correction:** an earlier draft of this section estimated ~220–395 credits. That was wrong by ~20×. It was calibrated from **weekly/aggregate build totals** (e.g. "~75/week", "~178/week", "478 over 6 weeks") which, per the `group_by=project` data, are the **entire account's build spend across 40 days and dozens of unrelated assignments** (BE316–389, audits, PA/PAF/PA-I, Kalodata, CJ, GS, …), not per-package costs. It also priced pages as if the foundation components needed rebuilding (they are reused at $0), risked double-counting PricesAPI+Competitors, and wrongly charged regression testing to Lovable (automated/source/backend tests = $0 Lovable). A single cohesive redesign build is low single digits of credits, consistent with the recorded **B3 ≈ 4–6, B4 ≈ 4–6, cumulative ≈ 40.3**.
 
-| Package | Scope | Est. credits (low–high) |
+Corrected estimates (founder's A/B/C/D packaging; reuse-first; one cohesive build each; **excludes** account-wide usage, unrelated builds, backend work, foundation rebuilds, and regression that consumes no Lovable credits):
+
+| Package | Scope | Est. Lovable credits |
 |---|---|---|
-| **A. B2-R corrections** | Only fixes from founder visual review (pages already built to standard) | **0–30** (contingent) |
-| **B. PricesAPI FE integration** | 1 new contract + 1 hook + comparable blocks in CompetitorEvidenceSection & Compare Countries + labels on Saved/Monitoring/Profitability + tests | **30–45** |
-| **C. B3** | Premium redesign of Problem-to-Product, Competitors, Suppliers (reuse foundation) | **80–130** |
-| **D. B4** | Premium redesign of My Store (distinctive storefronts), Campaigns/Creative Studio shell, Account/Subscription | **90–150** |
-| **E. Final workspace regression** | Cross-surface verification pass + fixes | **20–40** |
-| **TOTAL** | | **≈ 220–395 credits** |
+| **A** | B2-R visual corrections (only those the founder flags) **+** PricesAPI integration into the already-built surfaces (1 contract + 1 hook + comparable blocks, reuse MetricTile/priceRangeLine; preserve layouts) | **4–8** |
+| **B** | Problem-to-Product + Competitors (PricesAPI from A, surfaced not re-wired) + Suppliers — premium redesign reusing foundation | **4–8** |
+| **C** | My Store (distinctive storefronts) + Campaigns/Creative Studio shell + Account/Subscription | **4–8** |
+| **D** | Final cross-workspace regression (automated/source = $0 Lovable) + necessary corrections only | **2–4** |
+| **TOTAL** | | **≈ 14–28 credits** |
 
-Recommended sequencing (smallest cohesive packages, each one build): **B (PricesAPI) → A (B2-R corrections from visual review) → C (B3) → D (B4) → E (regression)**. B can ship first because it reuses the most and unblocks GPD.08/10/11 FE evidence. **No Lovable spend is authorized by the current prompt** — this estimate is for founder authorization. (Live remaining workspace balance is visible to the founder in Lovable; not exposed to this session.)
+**Maximum proposed total expenditure: 30 credits** (hard ceiling for authorization; realistic ~15–25). PricesAPI↔Competitors done once (in A); B reuses it — no double charge. Backend/tests/inspection/docs are **not** Lovable-billable.
+
+**Recommended sequence:** **A → B → C → D** (A reuses the most and unblocks GPD.08/10/11 FE evidence; PricesAPI wired once). **No Lovable spend is authorized until the founder reviews this revised estimate.** (Live remaining workspace balance is visible to the founder in Lovable; not exposed to this session.)
 
 ---
 
