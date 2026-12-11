@@ -274,3 +274,42 @@ For each requirement: existing provider + implemented pathway + smallest remaini
 - **PIA.01–PIA.11** — all requirements preserved: the **mandatory commercial-quality benchmark (PIA.11)**, original Strateloq-generated imagery, visual consistency, realistic Product-in-Action. Founder-only. Reuse `fn_media_*`, `commercial-concept-generate`, consistency engine, ORIGINAL_CONCEPT, founder-only gate (mig_395/BE346). Expenditure: Lovable builds + Gemini paid generation. Not started in this assignment.
 
 *V2 corrections only; no GOLD unit flipped (11/22). PricesAPI integration/migrations/FE/trial preserved (trial active to 18 Dec; no new chargeable calls). Stripe restrictions + founding-member access preserved. No build, no provider calls, no production/billing change.*
+
+---
+
+# §V3 — Package 5 execution results (2026-12-11)
+
+Authorized free execution. **GOLD 11/22 preserved — no unit flipped** (backend demonstrated; authenticated-frontend sighting is the remaining acceptance step for display units). No Lovable build, no chargeable provider call, no billing change.
+
+## §1 DataForSEO derived-demand display — ACTIVATED + VERIFIED ✅ (production rights config)
+- Verified the 20 Nov written approval (Kate, DataForSEO; Gmail 1a1fb5da11e1432d) point (2) "data received may be resold to clients" = explicit provider grant to display derived DataForSEO intelligence to authenticated SaaS clients.
+- Flipped `catalogue_source_rights.display_derived_cleared` **FALSE→TRUE for `DATAFORSEO` only** (Keyword-Planner/Search-Volume derived demand), under founder authorization + that approval. `DATAFORSEO_MERCHANT` (Google Shopping exact sellers/offers) **stays FALSE (reference-only)**; raw/images/redistribute stay FALSE. Reversible.
+- Empirically verified via `fn_ecommerce_product_intelligence_core` (founder tenant, e453 US): `SEARCH_DEMAND` state **DISPLAY_PENDING_RIGHTS → QUALIFYING** (now displays); `display_pending_sources` reduced to **only `DATAFORSEO_MERCHANT`**; META/REDDIT/EBAY remain NOT_AUTHORISED. Scoped, no leak. **Unblocks GPD.06 display + the demand half of GPD.07.**
+
+## §2 Five-market evidence validation — DONE ✅ (reuse stored; GB/DE/IE/IT/US)
+- Demand (now display-cleared): e453 US 3,915/GOOD, GB 4,186/GOOD, DE 148/MODERATE; IE/IT **UNKNOWN** (null, not fabricated). humidifier GB present, IT 40/LOW; US/DE/IE UNKNOWN. Growth/momentum = `insufficient_history` → **UNKNOWN** (honest).
+- Comparable pricing (PricesAPI, fresh today): humidifier US **14 comparable products / 14 offers / USD 39.99–44.99–49.99**; GB **13 / 20 / GBP 37.93–42–59.99**. Comparable-products vs offers distinction + local currency preserved. **Exact-product competition stays UNKNOWN** (DATAFORSEO_MERCHANT reference-only; PricesAPI is comparable, not exact).
+- Competitor observations country-scoped (e453 GB 148 / US 56 / DE 3 / IE 0 / IT 0). **Country isolation intact; no borrowing; UNKNOWN ≠ evidence.**
+- Product identity (GPD.02 accepted): canonical identity resolved per product; resemblance never = EXACT.
+
+## §3 Supplier matching (GPD.16) — verified via reuse; fresh-candidate run is authorized-optional
+- 3 **bound EXACT_VARIANT_VERIFIED** resolutions from prior $0 CJ free-quota runs: leather patch `2f6f6101`, lens clip `4f6ea36a`, `7e6ac322` (identity + applicable variant + supplier + SKU verified). Unverified candidates stay classified (e453 = CONCRETE_PRODUCT_AMBIGUOUS; others NO_CONCRETE_EVIDENCE) — **no generic substitution, no manufactured URL.**
+- A fresh-candidate live CJ free-quota run (open gate + master switch + budget → product/query + stock + freight → close) is **authorized ($0 cash) but optional** — the exact-variant mechanism is already demonstrated; a new run only adds a new candidate. Official supplier-URL recording remains founder-attested (recorder READY).
+
+## §4 Evidence-backed profitability (GPD.17) — engine verified; honest UNKNOWN
+- `fn_supplier_economics` exists and is evidence-gated. Evidence-backed net profit needs **both** a verified landed cost (CJ supplier price + real freight) **and** a market-evidenced retail price for the **same** product. Lens clip: landed $7 known, no market retail → UNKNOWN. Humidifier: PricesAPI retail known, no verified CJ supplier → UNKNOWN. **No product currently has both → PROFITABILITY_UNKNOWN (correct; never a fabricated estimate).** Verified vs user-configurable inputs stay separated.
+
+## §5 PricesAPI authenticated verification — backend confirmed; live rendering is the founder step
+- Reader data real + fresh (today) + classified (comparable products / distinct sellers / offers; local currency; observation timestamps; partial-coverage). Trial unchanged; **no new chargeable calls.** The *authenticated numerical rendering* in the signed-in workspace is the outstanding acceptance step (see §6 auth note).
+
+## §6 Subscriber journey (GPD.19) — backend verifiable; live sighting founder-dependent
+- The journey RPCs (discovery → PI → compare → supplier → save → monitor) are verifiable at the tenant/contract level. The **evidence-backed, signed-in browser sighting** could not be executed here: the QA account's password was restored to its original (unknown to this session), §6 **prohibits password-hash manipulation / backup schemas**, and no service-role session-minting is available. **Supported-auth options for the founder:** sign in with the company-controlled QA account, or supply a magic link. No fabricated fixtures.
+
+## §7/§8 — free work complete; one chargeable ask
+- All independent free work above is complete ($0, no build). **One genuinely chargeable item** for full GPD.06 acceptance across the 5-market set: DataForSEO **Search Volume** for the missing demand cells (e453 IE/IT; humidifier US/DE/IE).
+  - **Exact request count:** ≤6 Search Volume tasks (5 missing cells + 1 buffer), via the existing budget-enforcing executor, country-scoped, auto-stop.
+  - **Max expected cost:** ~$0.45 (≈$0.075/task).
+  - **Proposed hard budget:** **$0.50**.
+  - **No DATAFORSEO_MERCHANT acquisition** (exact sellers/offers stay reference-only/UNKNOWN; PricesAPI serves the comparable dimension). **No new PricesAPI calls.**
+
+*§V3 execution: GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned. The only production change was the authorized, reversible DataForSEO derived-demand display flag.*
