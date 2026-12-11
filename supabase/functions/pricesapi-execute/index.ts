@@ -10,8 +10,17 @@
 //   2. PRICESAPI_API_KEY present                                       -> else refuse secret_missing
 //   3. x-pulse-eval header present AND sha256(header)==approval_key of
 //      an ACTIVE, non-expired PRICESAPI provider_call_budget row       -> else refuse unauthorized_eval_token
+//   3b. FOUNDER IDENTITY: that budget row's user_id satisfies the
+//      canonical founder predicate fn_is_founder_uid()                 -> else refuse budget_not_founder_owned
 //   4. discovery_orchestration_control.emergency_stop == false         -> else refuse emergency_stop_engaged
 //   5. action in {limits, search, snapshot, history}                   -> else refuse action_not_allowed
+//
+// AUTH MODEL (honest scope): this edge runs verify_jwt=false and is reached only from the controlled
+// evaluation session over TLS. It does NOT authenticate an interactive founder via JWT. Instead it requires
+// (a) possession of the single-session eval token AND (b) that token being bound, via approval_key, to a
+// budget row whose owner is a VERIFIED FOUNDER PRINCIPAL. The eval token alone is therefore insufficient:
+// a token that is not bound to a founder-owned active budget row is rejected. Appropriate for an isolated,
+// non-customer-facing evaluation adapter; NOT a customer-facing authentication design.
 //
 // CREDIT METERING (not request-count): the account's free credits are read from the FREE, zero-credit
 // endpoint GET /account/limits before and after each billable call; the measured delta is the true cost.
@@ -103,6 +112,17 @@ Deno.serve(async (req) => {
   if (budget.expires_at && new Date(budget.expires_at).getTime() <= Date.now()) {
     return json({ ok: false, reason: "budget_expired" }, 200);
   }
+
+  // --- Gate 3b: FOUNDER IDENTITY. The eval token alone does not establish founder identity; it only proves
+  // possession of a secret bound to a budget row. Authorization is therefore bound to a VERIFIED FOUNDER
+  // PRINCIPAL: the budget row's user_id must satisfy the canonical founder predicate. This fails closed if the
+  // row is owned by a non-founder (e.g. a rogue budget row minted with a leaked/guessed token), if user_id is
+  // null, or if the predicate errors. This is an isolated, non-customer-facing evaluation adapter; it does NOT
+  // establish identity via an interactive founder JWT (verify_jwt=false) — see the header note.
+  if (!budget.user_id) return json({ ok: false, reason: "budget_not_founder_owned" }, 401);
+  const { data: isFounder, error: fErr } = await db.rpc("fn_is_founder_uid", { p_auth_user_id: budget.user_id });
+  if (fErr) return json({ ok: false, reason: "founder_check_error", detail: fErr.message }, 200);
+  if (isFounder !== true) return json({ ok: false, reason: "budget_not_founder_owned" }, 401);
 
   // --- Gate 4: emergency stop ---
   const { data: ctrl } = await db
