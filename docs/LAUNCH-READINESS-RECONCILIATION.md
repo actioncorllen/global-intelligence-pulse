@@ -288,7 +288,7 @@ Authorized free execution. **GOLD 11/22 preserved — no unit flipped** (backend
 
 ## §2 Five-market evidence validation — DONE ✅ (reuse stored; GB/DE/IE/IT/US)
 - Demand (now display-cleared): e453 US 3,915/GOOD, GB 4,186/GOOD, DE 148/MODERATE; IE/IT **UNKNOWN** (null, not fabricated). humidifier GB present, IT 40/LOW; US/DE/IE UNKNOWN. Growth/momentum = `insufficient_history` → **UNKNOWN** (honest).
-- Comparable pricing (PricesAPI, fresh today): humidifier US **14 comparable products / 14 offers / USD 39.99–44.99–49.99**; GB **13 / 20 / GBP 37.93–42–59.99**. Comparable-products vs offers distinction + local currency preserved. **Exact-product competition stays UNKNOWN** (DATAFORSEO_MERCHANT reference-only; PricesAPI is comparable, not exact).
+- Comparable pricing (PricesAPI, fresh today) — **CORRECTED metrics (see §V4; the canonical reader is right, my earlier label was wrong):** humidifier US **2 comparable products / 14 distinct sellers / 14 offers / USD 39.99–44.99–49.99**; GB **3 comparable products / 13 distinct sellers / 20 offers / GBP 37.93–42–59.99**. Comparable-products ≠ distinct-sellers ≠ offers; local currency preserved. **Exact-product competition stays UNKNOWN** (DATAFORSEO_MERCHANT reference-only; PricesAPI is comparable, not exact).
 - Competitor observations country-scoped (e453 GB 148 / US 56 / DE 3 / IE 0 / IT 0). **Country isolation intact; no borrowing; UNKNOWN ≠ evidence.**
 - Product identity (GPD.02 accepted): canonical identity resolved per product; resemblance never = EXACT.
 
@@ -313,3 +313,43 @@ Authorized free execution. **GOLD 11/22 preserved — no unit flipped** (backend
   - **No DATAFORSEO_MERCHANT acquisition** (exact sellers/offers stay reference-only/UNKNOWN; PricesAPI serves the comparable dimension). **No new PricesAPI calls.**
 
 *§V3 execution: GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned. The only production change was the authorized, reversible DataForSEO derived-demand display flag.*
+
+---
+
+# §V4 — Package 5 outstanding-evidence completion (2026-12-11)
+
+**GOLD 11/22 preserved — no unit flipped.** Free execution; no Lovable, no chargeable provider call, no billing change.
+
+## §1 PricesAPI metric correction — DONE (reporting mistake, not a regression)
+The canonical reader `fn_pricesapi_research_read` is **correct** and matches mig_443: `comparable_products` = count of `COMPARABLE_PRODUCT_PRICE` rows; `distinct_sellers` = `market_price_observations.sample_size`; `offers` = `total_listings`; metric_basis states they are deduped (not summed) and NOT exact-product. My §V3/§2 report mislabeled the raw `sample_size` as "comparable products." **No code change.** Correct values: **US 2 comparable products / 14 distinct sellers / 14 offers; GB 3 / 13 / 20.** Scopes/timestamps/currency preserved.
+
+## §2 CJ supplier research — verified via reuse; independent match externally blocked
+- **The 3 bound exact-variant resolutions are SUPPLIER-FIRST**, not independent market-to-supplier: leather patch `2f6f6101` (GB, SUPPLIER_FIRST_EXACT_BINDING), lens clip `4f6ea36a` (US, SUPPLIER_FIRST_EXACT_BINDING), leather patch `7e6ac322` (GB, FOUNDER_SUPPLIER_RESEARCH_PROJECTION). **None has PricesAPI/local retail evidence.** They verify supplier-**native** identity (variant/SKU) only — they do **not** satisfy the complete independent market-to-supplier requirement.
+- **No overlap:** the retail-backed products (humidifier, red-light mask, digital picture frame) have **no** verified CJ supplier binding; the supplier-verified products have **no** market retail.
+- **Most-promising independent candidate = the humidifier** (has reliable US+GB PricesAPI retail). But it is generic (no brand/GTIN/MPN), and **CJ exposes no universal GTIN** — so the strict identity engine cannot reach EXACT for it; it returns CANDIDATE_REQUIRES_VERIFICATION (fail-closed, correct). This is the **external authoritative-identity blocker** re-confirmed across BE352–388, not an engine gap. A fresh free-quota CJ `product.list` for "cool mist humidifier" would re-demonstrate this known negative (CANDIDATE, not EXACT) and would require re-enabling the archived n8n CJ workflow; it changes no acceptance outcome. **No generic substitution; no manufactured URL.**
+- **Exact minimal CJ call if the founder still wants it executed:** re-enable the existing n8n CJ workflow (credential `2IV5tXPu9jAItjKh`, reuse — not a new integration) → open a CJ free-quota budget → `product.query` + `stock.query_by_vid` + `freight.calculate` on the lens clip (`CJ pid 2053309935553925122` / SKU `CJSY287601001AZ`) to **refresh** its current availability/freight (prior evidence 2026-12-06) → close gate. $0 cash (free points). This refreshes supplier-side inputs for the lens clip but does **not** create an independent market-to-supplier match or a retail price.
+
+## §3 Evidence-backed profitability — engine runs end-to-end → UNKNOWN (honest; not accepted)
+- `fn_supplier_economics` is evidence-gated and runs. A complete case needs **both** (a) a verified exact supplier landed cost (CJ price + real freight) **and** (b) a market-validated **exact-product** retail price — for the **same** product.
+- Lens clip: verified landed (~$7) but **no** market-validated retail (CJ reference price is a supplier suggestion, not market evidence; PricesAPI has none for it) → **PROFITABILITY_UNKNOWN**.
+- Humidifier: market retail present (PricesAPI **comparable**, not exact) but **no** verified CJ supplier → **PROFITABILITY_UNKNOWN**. Comparable-product price must **not** be used as an exact-product selling price.
+- **Result: no complete profitability case is achievable in the current free scope** because no product has both inputs. Cost components (supplier, shipping, payment, platform, advertising) stay separated into observed vs user-configurable; nothing fabricated. **GPD.17 NOT accepted** (UNKNOWN correctly displayed ≠ acceptance).
+
+## §4 Five-market demand acquisition — PREPARED; awaiting explicit authorization
+- The existing budget-enforcing DataForSEO executor is ready (country-scoped, auto-stop, ledgered). Missing cells for the 2-product × 5-market set: e453 IE/IT; humidifier US/DE/IE.
+- **Proposed (per founder §4): ≤6 Search Volume tasks, hard budget $0.50, Search Volume only, no Merchant.** The founder's message says "execute chargeable tasks only after explicit founder authorization" and §8 lists demand results "if separately authorized" — so this is **prepared, not executed**. Awaiting the explicit go.
+
+## §5 Authenticated research acceptance — supported-auth path identified; founder action required
+- Supported, secure, passwordless path = a **Supabase magic-link / OTP** for the company-controlled QA account (no password-hash change, no backup schema, no password in chat). Minting it requires the **service-role key**, which this session does not hold, so I cannot self-mint a session.
+- **Exact secure founder action:** either (a) the founder signs in to the QA account and runs the existing authenticated browser test script, or (b) the founder triggers a magic-link/passwordless sign-in for the QA account and shares the resulting authenticated session. Then I verify authenticated rendering of: DataForSEO demand (now QUALIFYING), PricesAPI comparable/sellers/offers (2/14/14 US; 3/13/20 GB), country comparison, supplier state, profitability (UNKNOWN), Save + Monitoring. No release restriction bypassed; genuine evidence only.
+
+## §6 Acceptance integrity — recorded
+- **Technical integrity (UNKNOWN handled correctly) ≠ commercial acceptance.** Correctly displaying UNKNOWN does **not** by itself satisfy the original acceptance criteria for: market **saturation** (GPD.11), **verified supplier matching** (GPD.16), **evidence-backed profitability** (GPD.17), or **commercially-useful subscriber research** (GPD.19 original). These remain OPEN on their original criteria; the 24 Nov **revised** acceptances are tracked separately (Launch Acceptance Decisions tab) and are not conflated with the originals. GOLD stays 11/22.
+
+## Genuine remaining blockers (after all free work)
+1. **External:** CJ exposes no universal GTIN → independent market-to-supplier EXACT match for generic products is externally blocked (GPD.16 original). 
+2. **Evidence overlap:** no product currently has both a verified exact supplier and market-validated exact retail → evidence-backed profitability UNKNOWN (GPD.17).
+3. **Founder actions:** (a) explicit authorization of the ≤6-task / $0.50 Search Volume run (GPD.06 full 5-market); (b) supported-auth (magic-link or sign-in) for the QA account (authenticated rendering + journey, GPD.19 + display acceptance).
+4. **Upstream (unchanged):** Google Shopping/Merchant exact seller/offer display stays reference-only (DATAFORSEO_MERCHANT); PricesAPI serves the comparable dimension.
+
+**Actual expenditure this execution: $0 (no Lovable, no chargeable provider call, no CJ points, no billing change).** CJ gate not opened; no live call made. PricesAPI trial unchanged.
