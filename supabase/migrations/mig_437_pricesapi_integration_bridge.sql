@@ -191,4 +191,10 @@ begin
     'contract','pulse_pricesapi_integration_selftest_v1', 'checks', checks, 'generated_at', now());
 end; $function$;
 
+-- Surface minimisation (PA-I.09): the integration bridge is internal/server-side only.
+-- The identity-binding DECISION and the pure shaping helpers are not customer APIs; keep them
+-- off anon/authenticated so no subscriber path can drive PricesAPI identity/ingestion logic.
 revoke all on function public.fn_pricesapi_identity_bind(text,text,text,text,boolean) from public, anon, authenticated;
+revoke all on function public.fn_pricesapi_normalize(jsonb) from public, anon, authenticated;
+revoke all on function public.fn_pricesapi_to_competitors(text,text,jsonb,timestamptz) from public, anon, authenticated;
+revoke all on function public.fn_pricesapi_integration_selftest() from public, anon, authenticated;

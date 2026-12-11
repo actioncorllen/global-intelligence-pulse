@@ -1,0 +1,113 @@
+# PricesAPI — Production Integration & End-to-End Acceptance (PA-I.01–PA-I.09)
+
+**Date:** 2026-12-11 · **Branch:** `claude/sharp-archimedes-n0l0tl` · **Supabase prod:** `nxaunmyihhjixxxljcqt`
+**Adapter:** `pricesapi-execute` v6 · **Migrations:** `mig_436` (eval hardening, renamed), `mig_437` (integration bridge), `mig_438` (PA-I.09 corrections)
+**Spend:** cumulative real **191 / 1,500** credits (reconciled ledger == PricesAPI account-used); **$0 cash; $0 Lovable**.
+**Decision context:** PricesAPI approved for controlled integration as a complementary retail pricing / competition / monitoring intelligence provider (UPDATE 6 Decision B). NOT a replacement for Kalodata / DataForSEO / CJ / AliExpress / eBay. NOT customer-facing (`candidate_source_enabled=false`).
+
+This report is authoritative for PA-I; the master tracker Addendum 231 **UPDATE 7** carries the summary. GOLD 11/22 preserved — **no unit flipped**.
+
+---
+
+## 1. Status at a glance (do NOT conflate these)
+
+| Dimension | Status | Evidence |
+|---|---|---|
+| Backend security / metering (PA-I.01) | **DONE — live-proven** | v6 delta-fallback eliminated; metering 7/7; free regression $0; −6 reconciliation (ledger==account 191) |
+| Backend integration bridge (PA-I.02–06) | **BUILT — live-verified** | `mig_437`/`mig_438`; integration selftest 9/9; real-payload e2e all green |
+| End-to-end backend pathway (PA-I.09) | **PASS on real data (GB+US live)** | inline bridge→engines on 3 live payloads; isolation/UNKNOWN/no-image-leak/metering all asserted |
+| Frontend display (PA-I.08) | **PENDING — not built (no Lovable spend)** | patch package below; hard dependency chain unmet |
+| Scheduled monitoring + history (PA-I.07) | **BLOCKED — external/authz dependency** | no `schedules` adapter action; forward-only history; needs founder spend authz |
+| Commercial release | **NOT started** | not customer-facing |
+
+**PricesAPI is NOT "fully integrated":** the display and monitoring pathways are unverified end-to-end in production.
+
+---
+
+## 2. PA-I.01 — security / metering acceptance (PASS)
+
+- **Delta-fallback eliminated (v6):** billable charge = provider-reported `credits_used` only; `/account/limits` delta recorded for transparency, never charges; reservation `worstCase` is the sole fallback. Closes the concurrency over-attribution class at source.
+- **−6 reconciliation:** auditable ledger row (`origin=reconciliation_adjustment`, `cost_credits=-6`) — no genuine rows deleted. Reconciled sum == account-used at every checkpoint (170 pre-session → **191** at teardown). Over-count was isolated to the deactivated v4 test budget `717a58af`.
+- **Selftests:** metering integrity **7/7**; free `/account/limits` through v6 = HTTP 200, `free:true`, `credits_used:0`, founder gate passed, `x-api-key` resolved, **secret never returned**.
+- **Gate order preserved** (config → api-key → eval approval-key sha256 → founder `fn_is_founder_uid` → emergency-stop → allowlist). Single-use nonce replay protection intact.
+- **Migration collision resolved:** `mig_433_pricesapi_eval_hardening` → `mig_436` (idempotent; no prod change; no history deleted).
+- **Automated-research authorization is SEPARATE:** the eval approval-key authorizes only founder-initiated calls (reserve RPC re-checks `fn_is_founder_uid`). Future automated/subscriber research requires a **distinct** server-controlled budget + approval-key + entitlement gate; the adapter cannot be driven by a subscriber.
+
+## 3. PA-I.02–06 — integration bridge (`mig_437` + `mig_438`), reuse-first
+
+No new tables, scheduler, or research engine. Functions feed the **existing** engines + stores:
+- `fn_pricesapi_normalize` — artifact filter (`%interactive autorotating%image%`), domain dedup, separated product/offer/distinct-seller counts, price_min/median/max.
+- `fn_pricesapi_identity_bind` — wraps existing `fn_resolve_supplier_identity`; EXACT only with a shared identifier → PricesAPI (no GTIN) resolves CLOSE_COMPARABLE, never authoritative.
+- `fn_pricesapi_to_competitors` — country-stamped, source=PRICESAPI, EXACT vs COMPARABLE price-class, display_derived+analyse rights, no images.
+- `fn_pricesapi_integration_selftest` — **9/9 green** (C1 artifact filtered; C2 seller dedup counts; C3 price range; C4 exact binds with shared id; C5 no-shared-id does not bind; C6 category basket not authoritative; C7 country/source/price-class; C8 empty preserves UNKNOWN; C9 country isolation).
+
+Grants: `identity_bind` + `normalize` + `to_competitors` + `selftest` revoked from anon/authenticated (service_role/postgres only). `fn_stage3b_market_pricing` is service_role-only.
+
+## 4. PA-I.09 — real-data end-to-end proof
+
+3 live searches (18cr): Ninja CREAMi **GB** (3 products, 20 offers→13 sellers), Ninja CREAMi **US** (contained live artifact *"interactive autorotating 180 image"* → removed; 2 products), garlic press **GB** (generic; 3 products). Pushed through the bridge inline (no production writes). Assertions all **true**:
+
+| Claim | Result |
+|---|---|
+| US artifact removed | artifacts_removed=1, product_count=2 |
+| exact/comparable not confused | branded + generic both `bind_allowed=false`, COMPARABLE |
+| country isolation | GB≠US; all GB competitors GB; all US competitors US (no cross-country reuse) |
+| price class | all COMPARABLE_PRODUCT_PRICE (never EXACT) |
+| no provider images in output | true (cannot leak into ad assets) |
+| source labelled | all source=PRICESAPI |
+| profitability | PROFITABILITY_UNKNOWN, is_net_profit=false (no supplier cost) |
+| market pricing | status=UNKNOWN, "prices never invented" (DERIVED excluded from observed-direct) |
+| metering | reconciled ledger == account (191); no writes leaked (0 PRICESAPI store rows) |
+| customer access | adapter founder-only; bridge server-side only → no unrestricted subscriber access |
+
+5-market behaviour (us/gb/ie/de/it) reused from UPDATE 6's 20-product live validation (not re-bought).
+
+## 5. PA-I.07 — monitoring trial (started; ongoing BLOCKED)
+
+- Window **2026-12-11 → 2026-12-18**, 3 GB Ninja CREAMi variants; day-0 baseline from search prices (£209 / £209.99 / £249.99), labelled search-observed (not monitored).
+- Mechanism: snapshot of these (uncrawled) pids = `observation.state="unobserved"` (a crawled pid like medicube 102591157 returns observed — per-product crawl coverage); history **empty / forward-only** — no retroactive series; none invented.
+- **Blocker:** adapter allowlist `{limits,search,snapshot,history}` has **no `schedules`** action. Native enrollment needs (a) a prepared fail-closed `schedules` action (nonce+budget-gated) and (b) **founder authorization for scheduled-refresh credit spend** (600/mo entitlement). Interim reuse: existing saved-product monitor re-running SEARCH (~6cr/product/refresh) — also needs recurring-spend authz. No duplicate scheduler.
+
+## 6. PA-I.08 — FRONTEND PATCH PACKAGE (prepared; NOT implemented; no Lovable spend)
+
+**Principle:** display via EXISTING components; distinguish exact / comparable / unavailable; NO separate PricesAPI dashboard; rights-gated + country-isolated; consolidate with the pinned workspace redesigns.
+
+**Hard dependency chain (must precede any FE build):**
+1. **Persist decision** — production decision to ingest PricesAPI comparable evidence into `product_market_competitors` (source=PRICESAPI, evidence_class=DERIVED_RETAIL_PRICING, match_class=COMPARABLE_PRODUCT, price_source_class=COMPARABLE_PRODUCT_PRICE, country_code, provenance). **Today: 0 PRICESAPI rows persisted (verified).**
+2. **Reader RPC** — a thin, rights-gated, tenant+country-scoped reader exposing the comparable range + distinct-seller count to the FE (bridge functions are internal-only; anon/authenticated revoked).
+3. **FE patch** (below).
+4. **Consolidation** with outstanding workspace redesigns (pinned).
+
+**Exact FE patches (targets confirmed by read-only inspection):**
+
+| Surface | File | Change |
+|---|---|---|
+| Compare Countries (per-country panel) | `src/components/market-explorer/product-country-explorer.tsx` (+ hook `src/hooks/use-product-country-explorer.ts`) | Add a labelled **"Comparable retail prices (PricesAPI-derived)"** sub-block: price_min/median/max + distinct_seller_count for the viewed country only; explicit copy *"Comparable products, not an exact-variant match — exact-match pricing is not available from this provider."* Reuse existing price/skeleton components. Do NOT merge into the exact/observed-direct pricing block. |
+| Product Intelligence detail | `src/components/business-discovery/product-explorer.tsx` | Where competitor/seller counts render, add PricesAPI comparable retail-competition count (current snapshot) using the existing Supplier-Unknown 4-state pattern for exact/comparable/unavailable; label provider + freshness; never show provider images. |
+| Saved Products / Monitoring | `src/components/business-discovery/saved-products-collection.tsx` + monitoring panel | When (and only when) PA-I.07 monitoring is live, surface meaningful comparable-price changes via the EXISTING monitoring alert component; until then render "monitoring not enrolled" (no fabricated trend). |
+| Profitability panel | existing profitability panel | PricesAPI selling price is a comparator input only; keep PROFITABILITY_UNKNOWN unless cost evidence present (backend already enforces). No FE change beyond label clarity. |
+
+**Acceptance tests (extend existing suites; add before shipping):**
+- `product-explorer.research-images.test.tsx` / new `product-country-explorer.pricesapi.test.tsx`: (a) comparable block renders with the "not exact" label; (b) no "exact match" claim for PricesAPI; (c) only the viewed country's data shows (isolation); (d) empty/unobserved → "no comparable pricing available" (UNKNOWN, no fabrication); (e) **no `<img>` sourced from a provider/retailer URL** in the PricesAPI block.
+- `saved-products-actions.test.tsx`: Compare Countries link preserves exact product + country (already covered) — assert PricesAPI block respects the selected country.
+
+**Status:** PENDING — not built, no credits spent. Frontend remains pending until implemented + verified.
+
+## 7. GPD determination (no unit flipped)
+
+- **GPD.08** PARTIALLY SATISFIES (current distinct sellers + dedup + artifact filter, live-verified; 30-day temporal census still needs elapsed monitoring). Cannot close.
+- **GPD.10** PARTIALLY SATISFIES (country-isolated, local-currency, comparable-labelled ranges; comparable-only; FE unbuilt). Cannot close alone.
+- **GPD.11** INPUT ONLY (engine returns UNKNOWN for DERIVED pricing; no saturation verdict from counts). Cannot satisfy alone.
+- **GPD.17** INPUT ONLY (selling-price input; never net profit; UNKNOWN without cost evidence).
+- **GPD.16** CANNOT SATISFY (no authoritative identifiers; never EXACT). Stays OPEN.
+- **GPD.18 / GPD.19** NOT ADVANCED by PricesAPI (FE display pending).
+
+## 8. Controls honored
+
+No duplicate tables/schedulers/research engines/provider accounting; country + tenant isolation; Product Asset Lock untouched; founder-only execution preserved; no provider images into ad assets; no fabrication (artifact/UNKNOWN/history-empty recorded honestly); Kalodata/DataForSEO/CJ/AliExpress/eBay unaffected; `candidate_source_enabled=false`; B2-R + workspace redesigns + Creative Studio + AWD.01 pinned; GOLD 11/22 preserved; budget `36aae3a2…` deactivated (0 active). Reactivate only on further founder authorization.
+
+## 9. Outstanding / escalations (genuine dependencies)
+
+1. **FE display** — blocked on a persist decision + reader RPC + FE build + workspace-redesign consolidation; no Lovable authorization.
+2. **Scheduled monitoring + history** — blocked on a `schedules` adapter action + founder authorization for scheduled-refresh spend; time-dependent.
+3. **$49 Developer plan** — still DO NOT buy (unchanged from UPDATE 6); buy only once a defined branded watchlist exceeds free capacity AND the scheduled-refresh trial confirms usable history.
