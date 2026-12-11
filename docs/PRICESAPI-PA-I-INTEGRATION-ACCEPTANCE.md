@@ -72,11 +72,13 @@ Grants: `identity_bind` + `normalize` + `to_competitors` + `selftest` revoked fr
 
 **Principle:** display via EXISTING components; distinguish exact / comparable / unavailable; NO separate PricesAPI dashboard; rights-gated + country-isolated; consolidate with the pinned workspace redesigns.
 
-**Hard dependency chain (must precede any FE build):**
-1. **Persist decision** — production decision to ingest PricesAPI comparable evidence into `product_market_competitors` (source=PRICESAPI, evidence_class=DERIVED_RETAIL_PRICING, match_class=COMPARABLE_PRODUCT, price_source_class=COMPARABLE_PRODUCT_PRICE, country_code, provenance). **Today: 0 PRICESAPI rows persisted (verified).**
-2. **Reader RPC** — a thin, rights-gated, tenant+country-scoped reader exposing the comparable range + distinct-seller count to the FE (bridge functions are internal-only; anon/authenticated revoked).
-3. **FE patch** (below).
+**Hard dependency chain (updated after PA-R — backend contracts now EXIST):**
+1. **Persist decision — DONE (PA-R.02).** `mig_439 fn_pricesapi_ingest_observations` persists PricesAPI evidence into `product_market_competitors` (source=PRICESAPI, match_class=CATEGORY_COMPETITOR for comparable / EXACT_PRODUCT for model-verified, price_source_class, country_code, provenance) + `market_price_observations`, idempotently. Live-verified rows exist (product `cda3f71a`, US+GB). Production ingestion for other products is an operational run, not a schema gap.
+2. **Reader RPC — DONE (PA-R.04).** `fn_pricesapi_research_read(p_product uuid, p_market text)` (SECURITY DEFINER, granted `authenticated`) is the FE data contract: returns `{has_pricesapi_evidence, label, distinct_sellers, comparable_price_min/median/max, currency, competitors[], rights, isolation}` — tenant+product+country-scoped, entitlement-gated, comparable-labelled, no raw URLs/images. `has_pricesapi_evidence:false` for uncovered markets (UNKNOWN).
+3. **FE patch (below)** — now wire the components to `fn_pricesapi_research_read`; still PENDING (no Lovable spend).
 4. **Consolidation** with outstanding workspace redesigns (pinned).
+
+**FE data source (confirmed):** the Compare Countries / Product Intelligence components call `fn_pricesapi_research_read` (above) for the labelled comparable block; they do NOT call the adapter (subscribers cannot acquire). The observed-direct price block continues to come from `fn_own_product_country_explorer` (PricesAPI comparable is deliberately excluded from observed-direct).
 
 **Exact FE patches (targets confirmed by read-only inspection):**
 
