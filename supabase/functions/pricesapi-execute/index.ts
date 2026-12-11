@@ -278,11 +278,14 @@ Deno.serve(async (req) => {
   }
   const deltaMeasured = (remainingBefore != null && remainingAfter != null)
     ? Math.max(0, remainingBefore - remainingAfter) : null;
+  // PA-I.01: the shared-account /account/limits delta OVER-ATTRIBUTES under concurrent execution, so it is
+  // NEVER used to charge — only the provider-reported per-call credits_used (authoritative, concurrency-safe),
+  // else the reservation worst_case (fail-safe toward over-counting). delta_measured is recorded for
+  // transparency/reconciliation only.
   let actualDelta: number;
   let costSource: string;
   if (providerReported != null) { actualDelta = providerReported; costSource = "provider_credits_used"; }
-  else if (deltaMeasured != null) { actualDelta = deltaMeasured; costSource = "account_limits_delta"; }
-  else { actualDelta = worstCase; costSource = "reservation_fallback"; }
+  else { actualDelta = worstCase; costSource = "reservation_fallback_no_delta"; }
 
   // Reconcile atomically via mig_433 RPC: consumed += (actualDelta - worstCase); folds the outcome into the
   // single reserve ledger row (identified by the nonce). No separate edge-side ledger write for billable calls.

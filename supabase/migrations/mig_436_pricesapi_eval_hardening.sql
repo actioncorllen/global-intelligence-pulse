@@ -1,4 +1,9 @@
--- mig_433 — PricesAPI evaluation security hardening (PA final commercial validation §2).
+-- mig_436 — PricesAPI evaluation security hardening (PA final commercial validation §2).
+-- NUMBERING NOTE (PA-I.01 collision reconciliation, 2026-12-11): first authored as mig_433_pricesapi_eval_hardening
+-- and applied to production under that migration NAME, which numerically collided with the pre-existing
+-- mig_433_get_own_saved_product_images. Renumbered in the repo to mig_436 to restore unique ordering. All
+-- objects are idempotent (CREATE OR REPLACE / CREATE INDEX IF NOT EXISTS) so re-application under the new name
+-- is a no-op; no production objects change and no genuine history is deleted.
 -- NECESSARY corrections only; reuses existing provider_call_budget + provider_call_ledger (NO new tables):
 --   (1) credit-aware ATOMIC reserve/reconcile — the existing fn_provider_budget_try_consume is +1-only
 --       (request-count) and excludes PRICESAPI, so it cannot meter variable credit amounts; the edge's
