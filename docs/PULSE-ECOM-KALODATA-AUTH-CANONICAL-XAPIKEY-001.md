@@ -4439,9 +4439,9 @@ Founder directive: apply the approved Product Intelligence visual standard acros
 |---|---|---|---|---|---|
 | 1 | Product Intelligence | done (`ac6cb4c`) | ✅ | ⏳ founder preview | ⏳ |
 | 2 | Compare Countries | B2 | ☐ | ☐ | ☐ |
-| 3 | Workspace Overview | B1 | ✅ `a92bf01` | ⏳ founder preview | ⏳ |
-| 4 | Products & Discovery | B1 | ✅ `a92bf01` | ⏳ founder preview | ⏳ |
-| 5 | Recommendations | B1 | ✅ `a92bf01` | ⏳ founder preview | ⏳ |
+| 3 | Workspace Overview | B1 | ✅ `a92bf01` | ✅ | ✅ (2026-12-11) |
+| 4 | Products & Discovery | B1 | ✅ `a92bf01` | ✅ | ✅ (2026-12-11) |
+| 5 | Recommendations | B1 | ✅ `a92bf01` | ✅ | ✅ (2026-12-11) |
 | 6 | Saved Products | B2 | ☐ | ☐ | ☐ |
 | 7 | Product Monitoring | B2 | ☐ | ☐ | ☐ |
 | 8 | Problem to Product | B3 | ☐ | ☐ | ☐ |
