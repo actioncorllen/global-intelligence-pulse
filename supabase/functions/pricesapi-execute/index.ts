@@ -25,9 +25,18 @@
 // CREDIT METERING (not request-count): the account's free credits are read from the FREE, zero-credit
 // endpoint GET /account/limits before and after each billable call; the measured delta is the true cost.
 // The budget counter (consumed_calls) is repurposed as a CREDIT counter (max_calls = 1,500-credit ceiling).
-// Reserve-then-reconcile: reserve worst_case before the call (fails closed if it would breach the ceiling
-// or the account's real remaining free credits), then reconcile consumed_calls by (actual_delta - reserved).
+// Reserve-then-reconcile via mig_433 RPCs (fn_pricesapi_budget_reserve / fn_pricesapi_budget_reconcile),
+// which are ATOMIC (FOR UPDATE row lock, ceiling checked under lock → approved N can never become N+1 under
+// concurrency) — unlike the request-count-only fn_provider_budget_try_consume (+1, excludes PRICESAPI).
 // limits is always FREE and never consumes budget.
+//
+// REPLAY PROTECTION + per-call freshness: every BILLABLE call must carry a client-supplied single-use
+// x-pulse-nonce. fn_pricesapi_budget_reserve records it (unique index on the PRICESAPI ledger nonce); a
+// replayed HTTP request carries the same nonce and is rejected (replay_detected). So possession of the eval
+// token alone is not sufficient to replay a captured request. NOTE (honest scope): with verify_jwt=false this
+// edge still does not authenticate an INTERACTIVE founder via JWT — it binds to (single-use nonce) + (eval
+// token) + (founder-owned active non-expired budget, re-checked atomically in the reserve RPC). Full
+// interactive founder-JWT caller authentication is a prerequisite for any (out-of-scope) customer-facing use.
 //
 // Auth discrepancy (founder dashboard says x-api-key: {key}; docs say Authorization: Bearer {key}) is
 // RESOLVED on the free limits endpoint: try x-api-key first, fall back to Bearer. The working mode is then
@@ -230,20 +239,19 @@ Deno.serve(async (req) => {
     return json({ ok: false, reason: "insufficient_free_credits", remaining_free_credits: remainingBefore, worst_case: worstCase }, 200);
   }
 
-  // Reserve worst_case against the 1,500-credit ceiling via a conditional update that fails closed if it
-  // would breach the ceiling or if another tick changed consumed_calls since the gate read (optimistic lock).
-  const { data: resRows, error: resErr } = await db
-    .from("provider_call_budget")
-    .update({ consumed_calls: Number(budget.consumed_calls) + worstCase, last_consumed_at: new Date().toISOString() })
-    .eq("id", budgetId)
-    .eq("active", true)
-    .eq("consumed_calls", Number(budget.consumed_calls)) // optimistic lock: no concurrent change
-    .lte("consumed_calls", Number(budget.max_calls) - worstCase)
-    .select("id,consumed_calls,max_calls");
+  // Replay protection + atomic ceiling-safe reserve via mig_433 RPC. Billable calls REQUIRE a client-supplied
+  // single-use x-pulse-nonce: a replayed HTTP request carries the same nonce and is rejected (replay_detected).
+  // fn_pricesapi_budget_reserve re-checks founder-owned/active/non-expired and reserves worst_case atomically
+  // (FOR UPDATE row lock; approved N can never become N+1 under concurrency).
+  const nonce = (req.headers.get("x-pulse-nonce") ?? "").trim();
+  if (!nonce) return json({ ok: false, reason: "nonce_required", note: "billable calls require a single-use x-pulse-nonce header" }, 400);
+  const { data: resv, error: resErr } = await db.rpc("fn_pricesapi_budget_reserve", {
+    p_budget_id: budgetId, p_amount: worstCase, p_nonce: nonce, p_market: market,
+  });
   if (resErr) return json({ ok: false, reason: "reserve_error", detail: resErr.message }, 200);
-  if (!resRows || resRows.length === 0) {
-    await writeLedger({ ...paramsSummary, phase: "refused", cost_credits: 0, reason: "budget_would_exceed_or_concurrent", worst_case: worstCase, ceiling: Number(budget.max_calls), consumed_before: Number(budget.consumed_calls) }, market);
-    return json({ ok: false, reason: "budget_would_exceed_ceiling", worst_case: worstCase, credits_remaining_in_ceiling: remainingBudget }, 200);
+  const rv = resv as Record<string, unknown> | null;
+  if (!rv || rv.allowed !== true) {
+    return json({ ok: false, reason: String(rv?.reason ?? "reserve_refused"), worst_case: worstCase, credits_remaining_in_ceiling: remainingBudget }, 200);
   }
 
   // Make the billable call using the resolved auth mode.
@@ -256,31 +264,40 @@ Deno.serve(async (req) => {
     resultJson = await r.json().catch(() => null);
   } catch (e) { callError = String(e); }
 
-  // Read account balance AFTER (free) and compute the true credit delta.
+  // Read account balance AFTER (free) for reporting + fallback.
   const after = await readLimits(key, before.mode);
   const remainingAfter = (after.ok && typeof after.remaining === "number") ? after.remaining : null;
-  let actualDelta = 0;
-  if (remainingBefore != null && remainingAfter != null) {
-    actualDelta = Math.max(0, remainingBefore - remainingAfter);
-  } else {
-    // Balance unreadable post-call: charge the reservation (fail-safe toward over-counting, never under).
-    actualDelta = worstCase;
+  // AUTHORITATIVE cost = the provider-reported per-call credits_used from THIS response body. This is
+  // concurrency-safe and exact (the shared-account /account/limits delta over-attributes when billable calls
+  // overlap, so it is only a fallback). Order: body credits_used -> limits delta -> reservation (fail-safe up).
+  let providerReported: number | null = null;
+  if (resultJson && typeof resultJson === "object") {
+    const rj = resultJson as Record<string, any>;
+    const cand = rj.credits_used ?? rj?.data?.credits_used ?? rj?.meta?.credits_used ?? rj?.usage?.credits_used;
+    if (cand != null && Number.isFinite(Number(cand))) providerReported = Math.max(0, Number(cand));
   }
+  const deltaMeasured = (remainingBefore != null && remainingAfter != null)
+    ? Math.max(0, remainingBefore - remainingAfter) : null;
+  let actualDelta: number;
+  let costSource: string;
+  if (providerReported != null) { actualDelta = providerReported; costSource = "provider_credits_used"; }
+  else if (deltaMeasured != null) { actualDelta = deltaMeasured; costSource = "account_limits_delta"; }
+  else { actualDelta = worstCase; costSource = "reservation_fallback"; }
 
-  // Reconcile: adjust consumed_calls by (actualDelta - worstCase). Re-read to avoid clobbering concurrent ticks.
-  const { data: curRows } = await db.from("provider_call_budget").select("consumed_calls").eq("id", budgetId).limit(1);
-  const curConsumed = curRows && curRows[0] ? Number(curRows[0].consumed_calls) : (Number(budget.consumed_calls) + worstCase);
-  const reconciled = Math.max(0, curConsumed - worstCase + actualDelta);
-  await db.from("provider_call_budget").update({ consumed_calls: reconciled, last_consumed_at: new Date().toISOString() }).eq("id", budgetId);
-
-  await writeLedger({
-    ...paramsSummary, phase: "executed",
-    http_status: httpStatus, call_error: callError,
-    reserved_credits: worstCase, cost_credits: actualDelta,
-    remaining_before: remainingBefore, remaining_after: remainingAfter,
-    consumed_after: reconciled, ceiling: Number(budget.max_calls),
-  }, market);
-
+  // Reconcile atomically via mig_433 RPC: consumed += (actualDelta - worstCase); folds the outcome into the
+  // single reserve ledger row (identified by the nonce). No separate edge-side ledger write for billable calls.
+  const { data: rec } = await db.rpc("fn_pricesapi_budget_reconcile", {
+    p_budget_id: budgetId, p_nonce: nonce, p_reserved: worstCase, p_actual: actualDelta,
+    p_detail: {
+      action, market, http_status: httpStatus, call_error: callError,
+      cost_source: costSource, provider_credits_used: providerReported, delta_measured: deltaMeasured,
+      remaining_before: remainingBefore, remaining_after: remainingAfter,
+      q: paramsSummary.q ?? null, id: paramsSummary.id ?? null, limit: paramsSummary.limit ?? null,
+    },
+  });
+  const reconciled = (rec && typeof (rec as Record<string, unknown>).consumed === "number")
+    ? Number((rec as Record<string, unknown>).consumed)
+    : Number(budget.consumed_calls) + actualDelta;
   const ceilingRemaining = Number(budget.max_calls) - reconciled;
   return json({
     ok: callError == null && httpStatus >= 200 && httpStatus < 300,
