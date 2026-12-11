@@ -111,5 +111,66 @@ No duplicate tables/schedulers/research engines/provider accounting; country + t
 ## 9. Outstanding / escalations (genuine dependencies)
 
 1. **FE display** — blocked on a persist decision + reader RPC + FE build + workspace-redesign consolidation; no Lovable authorization.
-2. **Scheduled monitoring + history** — blocked on a `schedules` adapter action + founder authorization for scheduled-refresh spend; time-dependent.
-3. **$49 Developer plan** — still DO NOT buy (unchanged from UPDATE 6); buy only once a defined branded watchlist exceeds free capacity AND the scheduled-refresh trial confirms usable history.
+2. **Scheduled monitoring + history** — native enrollment stays blocked (provider shared free pool exhausted → `cap_reached: personal_pool`); **now mitigated** by the Strateloq-controlled trial (§10). History is time-dependent (accumulating).
+3. **$49 Developer plan** — still DO NOT buy (unchanged from UPDATE 6); buy only once a defined branded watchlist exceeds free capacity AND the Strateloq-controlled trial confirms usable history.
+
+---
+
+# CLOSEOUT ADDENDUM — Final Operational Closeout & Alternative Monitoring Trial (2026-12-11)
+
+> Supersedes the pre-closeout monitoring statements in §5/§6/§9 above where they conflict. Adapter unchanged (v7). New migration `mig_440` (monitor trial). Cumulative real spend now **239 / 1,500** credits (ledger-authoritative, 60 calls; trial added exactly 36). **$0 cash; $0 Lovable.** GOLD 11/22 preserved — no unit flipped.
+
+## 10. §1 — security / orchestration verification (PASS, with honest posture notes)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Automated-research authz **server-persisted**, not in-session | **PASS** | Secret generated server-side, stored only in Vault `pricesapi_automation_secret`; AUTOMATION `provider_call_budget` holds sha256(secret). The cron tick reads it via `vault.decrypted_secrets` inside a SECURITY DEFINER function — no secret in session state or source. |
+| Automated principal **bounded** + secure credential storage + no unrestricted acquisition | **PASS** | AUTOMATION budget: `max_calls=168`, `expires_at=now+7d`, `active` flag; tick self-caps at `max_searches=28`, `products_per_search=3`, ≤1 search/assignment/day (via `last_search_date`). No open-ended acquisition path. |
+| Existing executor invoked through the **authorized server pathway** | **PASS** | pg_cron (job 4) → `fn_pricesapi_monitor_trial_tick` → `extensions.http` → **the same `pricesapi-execute` adapter** (single chokepoint) → PricesAPI. Not a second orchestration system: reuses adapter + `fn_pricesapi_ingest_observations` + `saved_product_monitor_state` + provider budget/ledger. |
+| Caller identity vs eval-secret (honest) | **NOTED** | The autonomous loop runs as the **AUTOMATION server principal** (x-pulse-automation), *not* as any human JWT and *not* the founder eval secret — correct for a cron job (no human impersonation). The adapter authorizes by secret-possession bound to a founder-owned/automation budget + `fn_is_founder_uid`; it records the (unverified, `verify_jwt=false`) JWT `sub` only as audit metadata. This is authorization-by-server-secret, not cryptographic end-user authentication — stated plainly, not overclaimed. |
+| Reserve/reconcile under load | **PASS (live)** | 6 sequential monitoring searches each took a **fresh single-use nonce**, reserved + reconciled against the AUTOMATION budget; counter landed exactly at **36 = 6×6cr**, no double-count, no lost update. Metering integrity selftest 7/7 (PA-I.01). |
+| Timeout fail-closed | **PASS (live, defect found + fixed)** | Day-0: 2 assignments' adapter round-trip exceeded pg_http's default 5s → recorded `failed`, **did NOT ingest / did NOT fabricate** (fail-closed), though the provider still charged. Fixed by `http_set_curlopt('CURLOPT_TIMEOUT_MS','25000')`; retries then ingested cleanly. Both the failures and the retries are preserved in `pricesapi_monitor_trial_event`. |
+| Replay | **PASS** | single-use `x-pulse-nonce`; tick mints a new nonce per call. |
+| Emergency-stop fail-closed | **PASS (live)** | With `emergency_stop=true` the tick returns `{skipped:"emergency_stop"}` before any billable work; flag restored to false (test used an uncommitted window on a pre-launch system — no other job observed it). |
+| Budget-exhaustion fail-closed | **PASS (coded + path-verified)** | tick deactivates the trial + AUTOMATION budget when `consumed_calls >= max_calls`. |
+| No subscriber bypass | **PASS** | anon-only call → **HTTP 401 `missing_authorization`**; authenticated-subscriber-without-secret → **403 `subscriber_acquisition_forbidden`** (PA-R). No acquisition without a server principal secret. $0 (fails before any provider call). |
+
+## 11. §2 — persistent research acceptance (PASS)
+
+- **Regression on reused records:** the 5 competitor + 2 market-price records from PA-R reused; **idempotent re-ingest of an identical payload made NO provider call** and left US row counts unchanged (delete-then-insert per tenant/product/country, scoped to the PricesAPI evidence class — prior exact `OBSERVED`/`CLOSE_COMPARABLE` Compare-Countries rows were **not** clobbered).
+- **Cross-tenant / unentitled refusal:** `fn_pricesapi_research_read` as a random non-founder tenant → `not_entitled`; tenant+product+country isolation enforced in the SECURITY DEFINER body (`auth.uid()`).
+- **Model/MPN matching hardened (NOT naive LIKE):** operational selftest **v2 = 7/7** — M1 verified-model corroborates EXACT; M2 no-model ≠ EXACT; M3 conflicting model (NC300UK vs NC501UK) not corroborated; **M6 substring collision (NC300 ⊄ NC3000) rejected** (whole-token match: `(' '||tok||' ') like ('% '||model||' %')`); **M7 short model (<4 chars, X90) rejected**. No fabricated identifiers; UNKNOWN preserved.
+- **Comparable separate from exact (storage layer):** trial observations persist as `CATEGORY_COMPETITOR` / `price_source_class=COMPARABLE_PRODUCT_PRICE`, **distinct** from exact observed-direct evidence — so category-level movements can never be rendered as exact-product changes.
+- **Stored-evidence retrieval through the monitoring pathway:** `saved_product_monitor_state` is populated by the tick (4 rows, timestamped) and read by the existing monitoring surface — not a new read path.
+
+## 12. §3/§4 — monitoring: Strateloq-controlled trial LIVE; native remains externally blocked
+
+- **Native (PricesAPI `schedules`)**: adapter action kept, **auto-enrollment disabled**; enrollment blocked by the provider's **shared free-tier pool exhaustion** (`cap_reached: personal_pool`) — recorded as an **external dependency**, not a code gap. Do not buy the Developer plan to unblock it.
+- **Strateloq-controlled trial (the alternative), `mig_440`:** a dedicated monitoring scheduler that **reuses** the authorized adapter, ingest, state store, provider budget and emergency-stop — *distinguishable in records* from native monitoring (its own `pricesapi_monitor_trial*` tables + AUTOMATION budget market).
+  - **Config:** 4 product-market assignments; 7-day window (2026-12-11 → 2026-12-18); ≤1 search/assignment/day; `max_searches=28`; AUTOMATION budget ceiling **168 credits**; $0 cash; $0 Lovable; **auto-expiry** (tick deactivates trial + budget at `ends_at`), **auto-stop on budget exhaustion**, global emergency-stop honored.
+  - **Assignments (all COMPARABLE-market scope — clearly labelled, never exact-product):** cool mist humidifier US & GB (cda3f71a); red light therapy LED mask US (275266ba); digital picture frame US (256eb5cb).
+  - **Day-0 (live):** all 4 observed — humidifier US $39.99–49.99 (14 sellers) / GB £37.93–59.99 (13); LED mask US $99.99–569.99 (16); picture frame US $59–209 (34). 6 searches total (4 + 2 timeout-retries) = **36 credits**. Failures/retries recorded honestly.
+  - **Auto-run:** pg_cron job 4, daily 03:07 UTC.
+  - **Honest limitation:** this is **comparable-market** monitoring (category basket composition can shift); the tick persists current distinct-seller/price-range snapshots and builds **Strateloq's own** forward-only historical series. **No historical validation is claimed** until enough real daily observations accumulate across the window. Change-detection against shifting comparable composition will be evaluated as the series grows (avoid false alerts).
+
+## 13. §5 — FINAL FRONTEND HANDOFF (7 surfaces, real contracts; no Lovable spend)
+
+**Single FE data contract for all customer surfaces:** `fn_pricesapi_research_read(p_product uuid, p_market text)` (SECURITY DEFINER, granted `authenticated`; tenant+product+country-scoped; entitlement-gated; comparable-labelled; **no raw URLs/images/creds**). The adapter is **never** called from the client (subscribers cannot acquire). Observed-direct/exact pricing continues to come from `fn_own_product_country_explorer` (PricesAPI comparable is deliberately excluded from observed-direct).
+
+| # | Surface | Contract / source | Required distinctions to render |
+|---|---|---|---|
+| 1 | **Product Intelligence** (detail) | `fn_pricesapi_research_read` comparable block + existing Supplier-Unknown 4-state | exact ✗ for PricesAPI (always comparable); **distinct sellers** (deduped) labelled as retail-competition count, *not* offer count; freshness timestamp; UNKNOWN when `has_pricesapi_evidence:false`; never show provider images. |
+| 2 | **Products & Discovery** (list/cards) | existing card components; comparable count from reader | show comparable retail-competition presence as a secondary signal only; do NOT let a comparable count drive an exact "saturation" verdict; no exact-price claim. |
+| 3 | **Compare Countries** (per-country panel) | `fn_own_product_country_explorer` (observed-direct) **+** `fn_pricesapi_research_read` (separate labelled sub-block) | **local currency price range** (min/median/max) for the **viewed country only** (country isolation); explicit copy "Comparable products, not an exact-variant match — exact-match pricing is not available from this provider"; keep the two blocks visually separate. |
+| 4 | **Competitors** | reader `competitors[]` (comparable) | **retail competition (distinct sellers)** distinct from **market saturation** (never inferred from counts alone → saturation stays UNKNOWN); source=PricesAPI labelled; aggregate only, no raw listing URLs. |
+| 5 | **Saved Products** | `saved_product_monitor_state.last_snapshot` | show last comparable snapshot + freshness; show **"historical monitoring: Strateloq-controlled trial active (comparable-market)"** availability flag only for enrolled product-markets; otherwise "not enrolled" (no fabricated trend). |
+| 6 | **Monitoring** | `saved_product_monitor_state` + (trial) `pricesapi_monitor_trial_event` series | surface **meaningful** comparable-price/seller/availability changes via the EXISTING alert component once enough observations exist; label comparable-market scope; suppress alerts attributable to comparable-basket composition change; distinguish **native (blocked)** vs **Strateloq-controlled (live)** monitoring. |
+| 7 | **Profitability** | existing panel (backend enforces) | PricesAPI selling price = comparator **input only**; PROFITABILITY_UNKNOWN / `is_net_profit=false` unless supplier cost evidence present; label clarity only, no FE logic change. |
+
+**Consolidated handoff for B2-R / B3 / B4:** these 7 surfaces fold into the pinned workspace redesigns (one Lovable build, not a standalone PricesAPI dashboard). All seven read `fn_pricesapi_research_read` (and `saved_product_monitor_state` for 5/6); none call the adapter. Acceptance tests to add before shipping: comparable-block renders with the "not exact" label; no exact-match claim; country isolation; empty→UNKNOWN (no fabrication); **no `<img>` from a provider/retailer URL** in any PricesAPI block; native-vs-Strateloq monitoring states render distinctly. **Status: PENDING — not built, $0 Lovable** (reserved for the consolidated redesign build).
+
+## 14. §6/§7 — budget, controls, tracker
+
+- **Spend:** cumulative real **239 / 1,500** credits (ledger-authoritative; 203 pre-trial + 36 trial); **2,761 free remaining** (3,000 one-time tier); trial budget **36 / 168** (132 headroom for the remaining window). **$0 cash; $0 Lovable.** No subscription / top-up / unrestricted activation.
+- **Authorizations after closeout:** main budget `36aae3a2…` and all other ALL-market PRICESAPI budgets **deactivated**; **only** the bounded AUTOMATION trial budget (168/7-day, auto-expiring) remains active — exactly as authorized. `emergency_stop=false` (restored). No temporary test authorization left active.
+- **GOLD honesty:** GPD.08/10/11/16/17/18/19 **NOT closed** — monitoring history is still accumulating; FE display still pending; EXACT still unattainable from this provider. GPD.08/10/11 can only advance once sufficient real daily observations exist AND the FE renders the required distinctions. GOLD 11/22 preserved.
