@@ -1011,3 +1011,107 @@ GOLD **11/22 preserved** — no unit closed on partial evidence. AWD.01 technica
 3. **Package 5 full commercial validation** — a fully-evidenced HIGH_POTENTIAL product; needs further authorized acquisition; the research-only launch does NOT depend on any single product being HIGH_POTENTIAL (the honest verified-vs-UNKNOWN engine IS the product).
 **Optional enhancements:** supply Kalodata $/credit rate (for §D $ costing); raise `pg_net.ttl` 6h→24h; delete inert `dfs-hdr-diag`.
 **Credits to date:** Lovable 3.2 (of ≤12); Kalodata 0.3 (of ≤4.2); cash $0. Balances: Kalodata 12.4; Lovable cap headroom unused.
+
+# §P5C — Package 5 Commercial Evidence Completion & Subscriber Acceptance (2026-12-12)
+
+Continues 5fc2934 / FE 9502adfb / Build Evidence 544. **$0 cash · 0 Lovable · 0 provider purchases · no new integrations/subscriptions/credit purchases · no pilot-budget increase · no new markets.** Safety verified live: `discovery_orchestration_control` emergency_stop=false, cj_live_calls_enabled=false, brightdata_live_calls_enabled=false; CJ/Bright Data budgets CLOSED; Kalodata pilot active (0.3/4.2). GOLD **11/22 preserved — nothing closed on partial evidence.**
+
+## §1 Scope correction (supersedes §AWD.01-CA §E framing)
+Two prior framings are **withdrawn** per founder direction: (a) there is **no authorized downgrade to a "research-only" launch** that excludes supplier matching + evidence-backed profitability — the **original GOLD criteria and full commercial objectives stand**; (b) authenticated subscriber acceptance is **not the only** outstanding commercial-acceptance requirement — **commercial-evidence acceptance** (a fully-evidenced product chain) is a separate, still-outstanding requirement. Both are reflected below and in the tracker.
+
+## §2 Market-evidence reconciliation — PricesAPI seller evidence IS present and consumed (corrects §AWD.01-CA §C)
+The prior "distinct sellers UNKNOWN" was about the *decision* reader's eBay `MARKETPLACE_ACTIVITY` signal (exact-product) and **omitted the COMPARABLE seller evidence**, which is genuinely stored, classified, and consumed. Confirmed in `market_price_observations` + `product_market_competitors` (founder-tenant), humidifier `cda3f71a`:
+| Market | Comparable products | Distinct sellers | Offers | Comparable price band | Class |
+|---|---|---|---|---|---|
+| US | 2 | **14** | 14 | $39.99–49.99 (median 44.99) | COMPARABLE_RETAIL_PRICING_PRICESAPI_DERIVED, is_exact=false |
+| GB | 3 | **13** | 20 | £37.93–59.99 (median 42.00) | COMPARABLE_RETAIL_PRICING_PRICESAPI_DERIVED, is_exact=false |
+
+**Consumed by the customer reader** `fn_pricesapi_research_read` (auth+entitlement gated; tenant+product+country scoped; owner-gated for the seller/offer counts — correct isolation for founder-owned research products) and **wired to the FE** via `src/lib/business-discovery/pricesapi-research-contract.ts` ("comparable retail pricing reads only fn_pricesapi_research_read"). The reader separates all evidence types honestly: `comparable_products / distinct_sellers / offers / comparable_price_min|median|max` populated; `exact_product_sellers / exact_product_offers` = UNKNOWN unless authoritative exact identity observed; `saturation` = UNKNOWN with the note *"comparable retail competition alone does not establish overall market saturation."* **Eight-type distinction (authoritative mapping):**
+1. **Keyword search demand** → `commerce_signals SEARCH_DEMAND` (DataForSEO/Google-Ads), ESTIMATED search interest — **OBSERVED** (humidifier US band present, country-isolated).
+2. **Exact-product demand** → not separately measured → **UNKNOWN** (demand is keyword/category level, honestly labelled).
+3. **Advertiser competition** → `advertiser_competition` / `competition_index` (Google-Ads) — stored as advertiser signal, **never** relabelled as seller saturation.
+4. **Comparable seller observations** → PricesAPI `distinct_seller_count` (US 14 / GB 13) — **OBSERVED (comparable, deduped within one snapshot; per-product counts not summed).**
+5. **Exact-product seller observations** → **NOT_OBSERVED** (no exact-product listing census).
+6. **Seller saturation** → **UNKNOWN** (never inferred LOW from comparable counts).
+7. **Comparable pricing** → `product_market_competitors COMPARABLE_PRODUCT_PRICE` + observation price band — **OBSERVED.**
+8. **Exact-product pricing** → `EXACT_PRODUCT_PRICE` — **UNKNOWN** unless authoritative exact identity observed.
+All available authorized evidence is correctly consumed; nothing unknown is converted to verified.
+
+## §3 Strongest commercial candidates (evidence-completeness ranking across the whole catalogue)
+Ranked by breadth of stored country-isolated evidence (signal types × markets × comparable/pricesapi coverage). The candidates closest to the full chain are **generic, multi-market** products:
+| Rank | Product (generic) | Signal types | Markets w/ signals | PricesAPI obs | Competitor rows / markets | Gap to full chain |
+|---|---|---|---|---|---|---|
+| 1 | over door shoe organizer `efca8b59` | ADV+COMMUNITY+MARKET+DEMAND (4) | 8 | 0 | 419 / 7 | identity(generic), supplier binding, profitability, PricesAPI |
+| 2 | **cool mist humidifier `cda3f71a`** | ADV+MARKET+DEMAND (3) | 7 | **2 (GB,US)** | 456 / 5 | identity(generic), supplier binding, profitability |
+| 3 | red light therapy led mask `275266ba` | 4 | 5 | 1 (US) | 380 / 5 | identity, supplier binding, profitability |
+| 4 | digital picture frame `256eb5cb` | 4 | 5 | 1 (US) | 283 / 5 | identity, supplier binding, profitability (CJ stocks genuine frames but market candidate name-only → no bind) |
+| 5 | kids nightlight projector `e453eed4` | 4 | 8 | 0 | 260 / 5 | identity, supplier binding (CJ AMBIGUOUS candidate), profitability |
+
+**24 first-cycle Kalodata candidates (DE10/GB6/US8):** TikTok-Shop listings, **overwhelmingly BRANDED** (More Nutrition, Ninja, Nintendo Switch 2, Shark, NYX, North Face, Apple/iPad, Au Vodka, Bluey…) → **not eligible as generic sourcing candidates** (branded-excluded, founder-only). The few generic ones (e.g. dog-toy flying-saucer `US`, drawstring trash bags `US`) currently carry only a single TikTok-Shop social+price observation → **early-stage, far from the full chain.** **Market-relative rule preserved:** a product's competition/opportunity is evaluated per country (humidifier: 14 comparable sellers US vs 13 GB are distinct market contexts); a product saturated in one market may remain an opportunity in another.
+
+## §4 Supplier & profitability outcomes (reuse-only; $0; honest)
+Reused every stored CJ/PricesAPI/DataForSEO/Kalodata record. Binding state across the catalogue: `commerce_concrete_supplier_resolution` 20 real resolutions / **3 bound**; `commerce_cross_supplier_identity` 3 bound / **2 EXACT_VARIANT_VERIFIED**. The three bound products are prior-run CJ items, **none with a complete economics chain**:
+| Product | Market | Identity tier | Bound | Variant verified | Economics | Blocker |
+|---|---|---|---|---|---|---|
+| Leather patch (sofa) `2f6f6101` | GB | EXACT_VARIANT_VERIFIED | yes | yes | **{} empty** | no stock/freight captured; product_form_match=false |
+| Macro lens clip `4f6ea36a` | US | EXACT_VARIANT_VERIFIED | yes | yes | **{} empty** | no stock/freight captured |
+| Ski mask `56a6af36` | GB | SAME_PRODUCT (not exact) | yes | no | landed **$5.34** (cost $1.83 + GB freight $3.51) | **OUT_OF_STOCK** (CJ 0 / factory 5299); variant unverified |
+The **evidence-rich** candidates (§3) have **no bound supplier** (humidifier GB = CONCRETE_RESOLVED-unbound; projector GB = CONCRETE_PRODUCT_AMBIGUOUS, candidate CJ `2608250310481611400`/CJYD3093228, unbound). **Conclusion: no single product closes the full commercial chain** (exact identity + in-stock + freight + landed + ≥20–30% net margin). **PROFITABILITY_UNKNOWN stands for all** — honest, not a want of the engine (which runs end-to-end and fails closed), but of a bound in-stock exact variant. No forced generic-name matches; no fabricated availability/cost/margin.
+
+**Consolidated itemized acquisition plan (the genuinely-necessary paid work; NOT executed — awaiting explicit authorization):** target the strongest generic candidate **cool mist humidifier (US)** to produce the first fully-evidenced chain.
+| # | Provider · endpoint | Product · country | Calls | Expected consumption | Evidence gap addressed | GOLD contribution |
+|---|---|---|---|---|---|---|
+| 1 | CJ `product/list` (cj-execute) | humidifier · US | 1 | 0 cash (free quota) | authoritative supplier candidates for the generic | GPD.16 input |
+| 2 | CJ `product/query` on best PID | humidifier · US | 1 | 0 cash (free quota) | exact identity/variant → strict engine bind-or-refuse | GPD.16 (bind only if engine accepts) |
+| 3 | CJ `stock/queryByVid` + server freight | humidifier · US | 2 | 0 cash (free quota) | in-stock + freight → landed cost | GPD.17 profitability input |
+| 4 | PricesAPI exact-product observation | humidifier · US | 1 | within existing trial/plan | exact-product sellers + exact pricing (vs comparable) | types 5 & 8 → OBSERVED |
+| 5 | DataForSEO demand | — | 0 | $0 | already present (US demand OBSERVED) | — |
+**Total new cash: $0** (CJ free quota ≤4 calls; PricesAPI within trial). Only CJ master switch re-enable + a bounded US CJ budget is needed, then restore OFF. Bind only if the strict identity engine accepts (no comparable substitution). If it refuses, Supplier Unknown + PROFITABILITY_UNKNOWN stay honest.
+
+## §5 Authenticated subscriber browser acceptance — Claude-owned; harness live; one founder credential outstanding
+Built a real Playwright acceptance harness (`acceptance_harness.cjs`) that drives **https://www.strateloq.com** through the standard `/auth` email+password flow (no simulated auth, no password reset, no token export) and runs all nine areas (desktop deviceScaleFactor 2 + iPhone-13 mobile), capturing screenshots, Network provider-call counts, and console errors. **Executed the unauthenticated baseline live (PASS):**
+| Area 1 (route-guard, signed-out) | Result |
+|---|---|
+| `/workspace` → redirect | **PASS** → `/auth?next=/workspace` |
+| `/workspace/creative`, `/workspace/my-campaigns`, `/workspace/store` | **PASS** — all redirect to `/auth` when signed out |
+| Supported auth methods on `/auth` | email+password only (Google "coming soon"; no magic-link/OTP) |
+
+**The nine authenticated areas = BLOCKED_NO_CREDENTIAL (single external dependency).** Exhausted every legitimate credential source: Vault (no UI password), Supabase edge secrets (not readable; none is a UI password), tracker Sheet (no credentials/QA tab), Google Drive (no QA/credential doc), prior reconciliation docs (explicitly: *"this session cannot obtain a founder user JWT — no founder password/session"*). Because the only supported method is email+password and password-reset/token-minting are forbidden, the harness genuinely requires the **one founder action §5A anticipates**: a QA **subscriber** credential (recommended account `support+demo@globalintelligenceactions.com` "Pulse Demo", or a founder-designated QA subscriber). On receipt it is used only transiently (env var → automated login; never written to disk/repo/tracker), and the full 9-area run completes autonomously. Backend behaviour for all nine is already verified; this captures the live signed-in evidence that only a real session can produce. **Backend/JS-string/simulated auth explicitly do NOT count** — hence BLOCKED, not PASS.
+
+## §6 Commercial operating-cost model — corrects "near-zero marginal cost" (measured / prepaid / assumption / unknown separated)
+The earlier "near-zero" framing is **corrected**: total operating cost is **not** near-zero. There is a real **fixed shared floor** (daily discovery credits + DataForSEO curation + a PricesAPI plan + infra) that exists regardless of subscriber count, plus **per-subscriber variable** cost that is bounded (168h reuse cache + plan allowance) but **grows with engaged subscribers** and is not free.
+**Measured:** Kalodata Rank **0.1 cr/page**, Detail **0.1 cr/request**; DataForSEO **$0.09/keyword-market** (cash); CJ free quota **1000 req/endpoint/day = $0** within quota. **Prepaid/subscription (assumption):** PricesAPI recommended **$49/mo** plan (per PA.12); Kalodata credit pack (prepaid). **AI processing:** subscriber research engine is **deterministic SQL (no per-request LLM) → $0**; AI generation (Gemini) is **founder-only Creative Studio**, excluded from subscriber cost. **UNKNOWN (not invented):** Kalodata **$/credit** (founder's plan invoice rate — not in records); Bright Data (account not funded); exact Supabase/Lovable/domain invoice (infra).
+| Cost lane | Basis | Type |
+|---|---|---|
+| Shared daily discovery | 0.3 cr/day ≈ 9 cr/mo | prepaid Kalodata (shared) |
+| DataForSEO demand curation | ~25 kw-mkt/mo × $0.09 ≈ **$2.25/mo** (ASSUMPTION: 5 products × 5 markets) | cash (shared) |
+| PricesAPI plan | ~$49/mo if adopted | prepaid subscription (shared) |
+| Infra/storage | Supabase + Lovable + domain, fixed floor; steps up ~500–1000 subs | UNKNOWN exact (ASSUMPTION ~$25–75/mo at launch) |
+| Monitoring sweeps | reuse/stored → ~$0 provider | shared |
+| Subscriber manual research | reuse <168h = $0; stale → 0.1 cr or $0.09/kw-mkt, allowance-capped | variable per subscriber |
+| AI processing (subscriber) | deterministic SQL | $0 |
+**Monthly cost at scale** (ASSUMPTION: each paying sub makes ~10 research actions/mo, ~30% cache-miss = ~3 provider-billed, ≈0.3 cr + ≈$0.27/sub/mo variable; Kalodata $/credit UNKNOWN so credit totals shown, cash where known):
+| Subs | Fixed shared (cash known) | + Kalodata credits (shared 9/mo + variable 0.3/sub) | Variable cash (DataForSEO stale) | Total cash known (ex-Kalodata-$, ex-infra-exact) | Per-sub cash |
+|---|---|---|---|---|---|
+| 10 | ~$51.25 ($49 PA + $2.25 DFS) + infra | 9 + 3 = **12 cr/mo** | ~$2.70 | **~$54 + infra** | ~$5.40 |
+| 50 | ~$51.25 + infra | 9 + 15 = **24 cr/mo** | ~$13.50 | **~$65 + infra** | ~$1.30 |
+| 100 | ~$51.25 + infra | 9 + 30 = **39 cr/mo** | ~$27 | **~$78 + infra** | ~$0.78 |
+| 500 | ~$51.25 + infra(step-up) | 9 + 150 = **159 cr/mo** | ~$135 | **~$186 + infra** | ~$0.37 |
+| 1000 | ~$51.25 + infra(step-up) | 9 + 300 = **309 cr/mo** | ~$270 | **~$321 + infra** | ~$0.64* |
+Per-sub cost **falls with scale** (fixed floor amortizes) but **never reaches zero**; total **rises** with engaged subscribers; (*)1000-row per-sub reflects infra step-up assumption. **To finalise $ figures the founder supplies: Kalodata $/credit, the chosen PricesAPI plan, and the Supabase/Lovable/domain invoice.**
+
+## §7 Autonomous pilot preservation + pre-launch operational assessment
+Pilot untouched: GB/US/DE, 1 page/market/day, 4.2-cr ceiling, no markets added, **not manually re-triggered.** Verified against the ledger: KALODATA budgets DE/GB/US each **1/1 consumed = 0.3 cr** (balance 12.7→12.4); first-cycle **24 products DE10/GB6/US8** persisted, country-isolated, durable, dated today; auto-stop armed (expiry 2026-12-25, 4.2 ceiling, 50% floor, once-per-day guard). Daily cron `awd-kalodata-daily-acquisition` (02:23 UTC) is active with **no run in `cron.job_run_details`** → **no duplicate acquisition**; first auto-fire 2026-12-13 02:23 UTC. Ingest-drain cron healthy (succeeded every 5 min). **Full 14-day pilot = IN PROGRESS (day 1); NOT declared complete.** Monitor daily via `provider_call_ledger`/`kalodata_pilot_state` + free balance read; expected ~0.3 cr/day → ~4.2 cr by day 14.
+
+## §8 Tracker reconciliation & launch readiness (7 distinct states; original GOLD preserved)
+No duplication; GOLD **11/22 unchanged**; 18 supported markets + country isolation preserved; 5-market validation remains sufficient to prove the system. Package 6, PIA.01–11, service extensions pinned (not started).
+| Dimension | State |
+|---|---|
+| Technical implementation | **COMPLETE** (discovery, identity badge, readers, pilot infra, metering, isolation) |
+| Production deployment | **VERIFIED** (www.strateloq.com serves app + badge; route-guards enforced) |
+| Authenticated subscriber acceptance | **OUTSTANDING — harness ready; blocked on one QA credential** (external dependency) |
+| Commercial-evidence acceptance (original GOLD) | **OUTSTANDING** — no product yet closes the full chain; needs authorized acquisition (§4 plan) |
+| External dependencies | QA credential (§5); authorized CJ/PricesAPI acquisition (§4); Kalodata $/credit + PricesAPI plan + infra invoice (§6) |
+| Ongoing operational monitoring | Kalodata 14-day pilot (day 1→25 Dec); saved-product monitoring; ingest-drain |
+| Optional enhancements | pg_net.ttl 6h→24h; delete inert `dfs-hdr-diag` |
+**Launch-critical blockers:** (1) authenticated subscriber acceptance (§5), (2) commercial-evidence acceptance — a fully-evidenced product chain (§4). Both must clear for full commercial GOLD; neither is downgraded.
