@@ -1,4 +1,11 @@
--- mig_447 — AWD.01 §A.1: AUTOMATIC persistence of authorized DataForSEO search-volume acquisitions.
+-- mig_451 — AWD.01 §A.1: AUTOMATIC persistence of authorized DataForSEO search-volume acquisitions.
+-- NUMBERING NOTE (reconciled in AWD.01 Final Activation Readiness): this file was first authored as
+-- mig_447_dataforseo_auto_ingest.sql, which COLLIDED with the pre-existing mig_447_awd_identity_class.sql.
+-- The repo file is renumbered to 451 (next free after the 450 high-water mark) to remove the duplicate FILE
+-- number. It was applied to production via the Supabase MCP under the migration NAME "mig_447_dataforseo_auto_ingest"
+-- (timestamp-versioned in supabase_migrations.schema_migrations; the identity-class migrations were applied under
+-- distinct names awd01_identity_class / awd01_identity_class_wrapper_wire, so there is NO deployment-history
+-- name conflict). Content is unchanged from what was applied.
 --
 -- PROBLEM (observed in the 2026-12-12 $0.45 acquisition): the governed dispatcher fires the edge call
 -- asynchronously via net.http_post and returns only a net_request_id. The DataForSEO demand response lands

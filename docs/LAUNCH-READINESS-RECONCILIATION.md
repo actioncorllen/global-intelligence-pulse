@@ -808,3 +808,68 @@ mig_447 applied + proven; autonomous capabilities verified (no rebuild, no defec
 3. **Live authenticated browser subscriber-journey acceptance** (discovery → identity badge → cross-market comparison → refresh → save → monitor) once (1) deploys.
 
 Optional: delete inert `dfs-hdr-diag` (§A.6 location). Pins unchanged: Package 5 outstanding, PIA.01–11, Package 6.
+
+# §AWD.01-ACT — Final Activation Readiness & Build Consolidation (2026-12-12)
+
+Continues from commit cc3890d / Build Evidence row 540. Non-chargeable activation readiness. **$0 cash · 0 Lovable · no new integration · no billing/entitlement change · no recurring expenditure activated · GOLD 11/22 preserved · PricesAPI trial preserved.**
+
+## 1 — Kalodata activation readiness
+- **Live provider-confirmed balance (non-chargeable):** `kalodata-credit-balance` broker (GET /credit/balance, free) via a single-use nonce → **totalRemain = 12.7 credits** (mainRemain 12.7; HTTP 200). No credits consumed.
+- **Authorization reconciliation (50% rule):** the 14-day discovery-only pilot = **4.2 credits = 33% of 12.7**, below the 50% escalation threshold (**6.35 cr**). **No additional-spending escalation is required now.** Escalation fires only when cumulative consumption reaches 6.35 cr.
+- **Bounded pilot PREPARED (mig_454, applied INACTIVE; NOT scheduled):** `kalodata_pilot_state` (singleton, RLS, `active=false` default) + `fn_awd_kalodata_daily_pilot(anon_key, dry_run)` + `fn_awd_kalodata_pilot_sync_balance(balance)`. Reuses `fn_provider_budget_open`/atomic `fn_provider_budget_try_consume` + `fn_kalodata_run_discovery` (→ edge; dedup via `discovery_dispatch_suppression`; idempotency nonce; failure recovery + refund). Config: GB/US/SG, 1 rank page/market/day, candidate_limit 10 ⇒ **0.3 cr/day · 4.2 cr/14 days**. **Discovery-only — no detail enrichment in the wrapper** (enrichment is a separate justified step; "dedup before enrichment" holds by construction).
+- **Controls VERIFIED non-chargeably (all gates dry-run, dispatch path never reached, $0):** INACTIVE→`PILOT_INACTIVE`; valid→`WOULD_DISPATCH` (est 0.3 cr/run); past end-date→`PILOT_EXPIRED` (14-day expiry); actual balance ≤ 6.35→`BALANCE_FLOOR_ESCALATE`; est-spend ≥ 6.35→`BALANCE_FLOOR_ESCALATE`. Emergency stop reuses `fn_discovery_is_stopped`. State reset to safe (active=false, est=0, no dates/balances).
+- **Kalodata NOT gated on DataForSEO** (independent COMMERCE lane). **No recurring expenditure activated** — the cron is not scheduled; founder activation = set active=true + pilot dates + `pilot_start_balance` (from a fresh free balance read) + schedule the cron, plus a daily free `fn_awd_kalodata_pilot_sync_balance` tick for the actual-balance floor.
+
+## 2 — DataForSEO operational integrity
+- **Migration-number collision RESOLVED:** the repo had two `mig_447_*.sql` (pre-existing `mig_447_awd_identity_class.sql` + the new auto-ingest). The auto-ingest file is renumbered to **`mig_451_dataforseo_auto_ingest.sql`** (next free after 450) with a header note. **No deployment-history conflict:** the applied records are `awd01_identity_class` (identity) vs `mig_447_dataforseo_auto_ingest` (auto-ingest) — distinct timestamp-versioned names; the only "447" entry in `supabase_migrations.schema_migrations` is the auto-ingest one.
+- **Product→keyword map enforcement:** the sole production writer of product-level `SEARCH_DEMAND` is `fn_ingest_search_demand_for_product`, reached for products only via `fn_dataforseo_search_volume_ingest` (map-required) and the reaper (map from queue). Without a map → `SKIPPED` (honest, never mis-attributed). Response→product identity is verified by keyword match; product existence + market binding enforced in the ingest; tenant via founder-gated dispatch.
+- **Async responses cannot expire before ingestion:** no `net._http_response` cleanup cron exists; observed retention is hours (oldest 214 min). The `dataforseo-ingest-drain` cron drains every 5 min (~40× inside the window); the `NO_RESPONSE`-after-20min branch is the safety net.
+- **Failed-ingestion recovery without a re-paid call — HARDENED (mig_453, applied + tested):** the reaper now isolates each row in its own exception block with an attempt cap. A transient ingest error keeps the row `DISPATCHED` so the NEXT drain re-ingests from the response STILL held in `net._http_response` (a FREE re-read — NO new provider call); a poison row is parked `FAILED` after 5 attempts without blocking the batch. Proven with synthetic fixtures (good row→INGESTED committed; poison invalid-UUID map→DISPATCHED retryable, `ingest_error (… no re-paid call)`), $0, cleaned up.
+
+## 3 — Daily freshness reconciliation (no global change)
+Four distinct, intentional freshness dimensions — the 168h and 24h are **orthogonal**:
+| Dimension | Mechanism | Cadence/window | Verdict |
+|---|---|---|---|
+| Shared catalogue freshness | autonomous discovery cadence → `fn_catalogue_browse` (read-only, $0) | the **24h objective** = daily autonomous discovery (met by activating §1 pilot) | activation decision, not a number change |
+| Individual evidence freshness | `commerce_signals.observed_at` + FE Freshness chips ("as of {date}" / "· Stale") | display-dating, not a refresh trigger | no change |
+| Monitoring freshness | `fn_monitor_saved_products_sweep` daily cron (3:17) | already daily ≈ 24h | no change |
+| Manual research-cache reuse | `fn_research_request_core` / `fn_own_request_product_market_research` default **168h** (+ `fn_research_reuse_source` 336h) | 7-day subscriber COST-PROTECTION reuse window | **keep** |
+- **Subscribers get latest country-specific discoveries on login with $0:** `get_own_discovery_intelligence` + `fn_catalogue_browse` are read-only (no `net.http_post`/dispatch) — verified.
+- **Cost of a hypothetical global 168h→24h change (evaluated, rejected):** every explicit re-research of a product/market last researched 1–7 days ago would re-dispatch PAID provider calls (DataForSEO ~$0.09/kw-market + Kalodata credits + CJ) and burn a subscriber `research_action` credit — a large spend + credit-burn increase with **no freshness benefit** (the autonomous cadence already supplies daily-fresh catalogue). **No global freshness change made.**
+
+## 4 — Frontend consolidation (reuse-first; item 6 already built)
+- **Compare Countries is ALREADY BUILT, WIRED and BACKED — do NOT duplicate.** Route `src/routes/workspace_.product-markets.$productId.tsx` → `useProductCountryExplorer` → `fetchProductCountryExplorer` → RPC **`fn_product_country_explorer(p_product_id)`** (auth-gated; core 3-arg verified to return a **35-market country-isolated comparison** with honest `UNKNOWN`/`WATCH`/`ANALYSIS_REQUIRED` states, `country_isolation`, `recommended_best_market`, supplier-identity risk caveats). Rendered by `ProductCountryExplorerView`; linked from `product-explorer.tsx` + `saved-products-collection.tsx`. (The prior estimate wrongly treated comparison as unbuilt because it searched for `fn_own_market_comparison` — an unused parallel RPC; the live feature uses `fn_product_country_explorer`.)
+- **Only genuinely-outstanding net-new FE item = the identity classification badge (item 1).** `identity_class`/`awd_identity_class` = **0 matches** in Lovable src; backend `fn_ecommerce_product_intelligence(product_id, market)` already returns `product_identity.awd_identity_class` (wired through `product-intelligence-contract.ts`). Build = decode + render only.
+- **Inert note (non-blocking):** `requestCountryAnalysis` adapter calls `fn_market_candidacy_screen` with a 2-arg shape (`p_product_id,p_country_code`) that does not match the deployed 4-arg function; but `onRequestAnalysis` is **not passed on any production subscriber surface** (only the component prop + a `dev.market-explorer.tsx` route with a local setter), so it is inert in production. A 1-line arg correction can ride a future build if that button is ever surfaced to subscribers — not required for AWD.01.
+- **Itemized credit estimate (ONE item; minimized):**
+  | Item | Work | Credits |
+  |---|---|---|
+  | Decode map | `awd_identity_class` 6-class → label + short tooltip; "Unclassified" fallback | 1–3 |
+  | Badge component | reuse `MetricTile`/`GlassCard`; mobile-safe | 2–3 |
+  | Wire into `product-intelligence.tsx` | add contract field + render in header (data already fetched) | 2–4 |
+  | i18n | de/en labels for the classes | 1 |
+  | Mobile check + 1–2 iteration rounds | | 2–4 |
+  | **Total** | | **~6–12** |
+  **Revised justified hard ceiling: 15 credits** (down from 12–25 / 30, because the comparison panel is already built). Stop and report if exceeded.
+
+**REVISED consolidated Lovable prompt (ONE item; DO NOT send until founder authorizes; 0 credits consumed):**
+> Strateloq — add ONE small subscriber-facing element: a Product **identity classification badge**. Reuse the approved design system (`MetricTile`/`GlassCard`, `GradientSectionHeader`, `bg-gradient-research` tokens) and `.lovable/founder-facelift-constraints.md`. The `fn_ecommerce_product_intelligence(product_id, market)` response consumed by `product-intelligence.tsx` (via `product-intelligence-contract.ts`) already includes `product_identity.awd_identity_class`. Add a typed field for it in the contract, decode the class to a friendly label + one-line tooltip (map the known AWD classes: CATEGORY_RESEARCH, GENERIC_PRODUCT_SPECIFICATION, COMPARABLE_PRODUCT_IDENTITY, SUPPLIER_NATIVE_VERIFIED, INDEPENDENTLY_VERIFIED_EXACT, BRANDED_EXCLUDED/AMBIGUOUS; any unmapped/empty → "Unclassified" — never guess), and render it as a small badge in the product-intelligence header. **Never present category/supplier-native identity as independent exact-product demand.** Read-only; **do NOT** add a new fetch (data already present), **do NOT** build or alter the Compare Countries page (already live via `fn_product_country_explorer`), **do NOT** touch login-intelligence / refresh modal / saved-monitoring / freshness chips, and **do NOT** expose any founder-only feature. Add de/en i18n labels; keep it mobile-safe (no horizontal scroll at phone width).
+
+## 5 — Final authenticated subscriber browser acceptance sequence (run after the §4 build deploys)
+Sign in as a real subscriber (founder or a founding-member tenant), not a simulated JWT. Preserve rights restrictions, country isolation and Product Asset Lock throughout.
+1. **Latest country-specific discoveries** — on login, workspace shows latest stored discoveries per country with **no spinner-triggered paid call** (network: no provider dispatch); "as of" freshness visible.
+2. **Product identity classification** — open a product; the new identity badge shows the correct class (e.g. humidifier → GENERIC_PRODUCT_SPECIFICATION; lens clip → SUPPLIER_NATIVE_VERIFIED), never presenting category as exact-product demand.
+3. **Demand & competitor evidence** — demand shown as buyer-intent/ESTIMATED search interest (not sales); competitor/advertising labelled as advertiser competition, country-specific; UNKNOWN where absent.
+4. **Compare Countries** — from the product (or saved list) open Compare Countries; confirm per-country rows with honest `ANALYSIS_REQUIRED`/`WATCH`/economics `UNKNOWN`, the country-isolation note, and that one country's evidence is never shown for another.
+5. **Supplier & profitability truthfulness** — supplier status honest (Supplier Unknown / supplier-native vs independently-verified-exact distinct); profitability `PROFITABILITY_UNKNOWN` where unverified; no fabricated margin.
+6. **Save & monitoring** — save a product; it appears in Saved; monitoring state shows with truthful freshness.
+7. **Manual refresh & credit controls** — trigger a manual refresh; confirm the entitlement/credit quote + reuse-vs-dispatch behaviour (fresh cached → no charge; stale → metered against allowance; `ALLOWANCE_BLOCKED` when exhausted).
+8. **Founder-only restrictions** — confirm a non-founder subscriber sees NO stores/campaigns/Creative Studio/Create-Ad entry points (server-side founder-only gates hold).
+9. **Desktop & mobile usability** — repeat the badge + Compare Countries + Save at phone width; no horizontal scroll, controls reachable.
+
+## Outcome & exact remaining activation decisions (AWD.01 stays OPEN)
+mig_451 renumbered; mig_453 (reaper recovery) + mig_454 (pilot, inactive) applied + tested; live balance 12.7 reconciled (no escalation); freshness reconciled (no global change); FE reduced to ONE item (badge; 6–12 cr, ≤15 ceiling); acceptance sequence prepared. GOLD **11/22 preserved** (no unit flipped). Package 5 outstanding, Package 6, PIA.01–11 and service extensions remain tracked without duplication.
+1. **Authorize the FE build** of the identity badge (§4 prompt) — ≤**15-credit** ceiling. (Compare Countries + login-latest + refresh + monitoring are already built.)
+2. **Authorize Kalodata daily-pilot activation** (§1: GB/US/SG, 1 page/day, 14-day, hard stops) — I set `active=true` + pilot dates + `pilot_start_balance` (fresh free balance read) and schedule the cron + daily balance-sync tick. Within existing prepaid credits (12.7; 4.2 cr/14d = 33%); escalation only at 50% (6.35 cr). **No new spend commitment beyond existing authorization.**
+3. **Run the §5 authenticated browser acceptance sequence** once (1) deploys.
+Optional: delete inert `dfs-hdr-diag`.
