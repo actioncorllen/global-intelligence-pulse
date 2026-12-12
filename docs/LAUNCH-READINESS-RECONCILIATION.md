@@ -372,3 +372,43 @@ Founder authorized $0.50 / ≤6 Search Volume tasks. **Executed to the security 
 Either way the spend stays inside the $0.50 budget authoriser and the chokepoint. **I can enable the budget authoriser on your word, but the token-bearing dispatch itself must be run by the token holder.**
 
 *§V5: $0 spent; no budget opened; GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned; provider permissions, release gates and country isolation preserved.*
+
+---
+
+# §V6 — Governed DataForSEO execution pathway RESTORED (mig_445, 2026-12-12)
+
+**Root cause (precise):** the hardened budget-enforcing edge `dataforseo-execute` authenticates callers with a **standalone `x-executor-token`** (edge secret). CJ/Kalodata are driven by the governed broker (`fn_invoke_provider_broker` / `fn_cj_execute_dispatch`) via the `edge_gateway` service key + `x-pulse-nonce`. **DataForSEO had no governed server-side caller holding its token** — so the only dispatch route was a human sending the token by hand. That is the infrastructure gap, not a budget gap.
+
+**Restoration (smallest safe correction; reuse-first; no bypass):** `mig_445` adds `fn_dataforseo_execute_dispatch(p_user_id, p_market, p_operation, p_keyword, p_payload)` — a **founder-gated** (`fn_is_founder_uid`), **service-role-only** server-side caller that mirrors `fn_cj_execute_dispatch`: it reads the executor token from server-side config and `net.http_post`s to the **existing** `dataforseo-execute` edge. **The edge remains the sole chokepoint** — it still runs `fn_dataforseo_pilot_consume` (budget authoriser) + cost reconciliation on every call. No edge code change, no new nonce subsystem, no direct-provider HTTP. Preserves: server-side auth, executor-token protection, budget authorization, atomic reservation, idempotency, country isolation, actual-cost accounting, budget exhaustion, emergency stop, authorized-caller restriction.
+
+**Verified (non-chargeable, $0):**
+- Founder caller + valid cell → `executor_binding_unconfigured` (token not yet bound) → **fail-closed, no provider call**.
+- Non-founder caller (cleantech uid) → **`founder_only`** exception (access control enforced).
+
+**The ONE remaining founder credential-binding action** (the token is an edge secret this session must not read):
+```sql
+-- Founder sets the DataForSEO executor token into server-side config so the governed dispatcher can authenticate.
+-- Use the SAME value as the dataforseo-execute edge's DATAFORSEO_EXECUTOR_TOKEN secret (rotate both to a fresh
+-- value if preferred — they only need to match). Supabase SQL editor (service role):
+update public.server_integration_config
+   set secret = '<DATAFORSEO_EXECUTOR_TOKEN value>', updated_at = now()
+ where key = 'dataforseo_executor';
+```
+(If the edge's `DATAFORSEO_EXECUTOR_TOKEN` / `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` secrets are not already set in Edge Function secrets, set them in the Supabase dashboard → Edge Functions → Secrets first.)
+
+**Ready-to-run governed dispatch sequence (the 5 authorized cells, once the token is bound):**
+```sql
+-- (a) enable the $0.50 budget authoriser
+select public.fn_research_budget_authorize(true, 500000, 100000, 100000, null, null);
+-- (b) dispatch the 5 missing cells (edge enforces the budget + ingests; projected $0.09 each = $0.45 < $0.50)
+select public.fn_dataforseo_execute_dispatch('7c8ddf9d-172c-4a89-a402-bb7066228b61','IE','SEARCH_VOLUME_LIVE','kids nightlight projector','[{"keywords":["kids nightlight projector"],"location_name":"Ireland","language_code":"en"}]'::jsonb);
+select public.fn_dataforseo_execute_dispatch('7c8ddf9d-172c-4a89-a402-bb7066228b61','IT','SEARCH_VOLUME_LIVE','kids nightlight projector','[{"keywords":["kids nightlight projector"],"location_name":"Italy","language_code":"it"}]'::jsonb);
+select public.fn_dataforseo_execute_dispatch('7c8ddf9d-172c-4a89-a402-bb7066228b61','US','SEARCH_VOLUME_LIVE','cool mist humidifier','[{"keywords":["cool mist humidifier"],"location_name":"United States","language_code":"en"}]'::jsonb);
+select public.fn_dataforseo_execute_dispatch('7c8ddf9d-172c-4a89-a402-bb7066228b61','DE','SEARCH_VOLUME_LIVE','cool mist humidifier','[{"keywords":["cool mist humidifier"],"location_name":"Germany","language_code":"de"}]'::jsonb);
+select public.fn_dataforseo_execute_dispatch('7c8ddf9d-172c-4a89-a402-bb7066228b61','IE','SEARCH_VOLUME_LIVE','cool mist humidifier','[{"keywords":["cool mist humidifier"],"location_name":"Ireland","language_code":"en"}]'::jsonb);
+-- (c) verify ingestion + actual cost; then disable the budget
+select public.fn_research_budget_authorize(false, 0, 0, 0, null, null);
+```
+Once the founder binds the token, **I can run (a)–(c) myself in one governed sequence** (the edge enforces the $0.50 cap and records actual cost) — no manual HTTP, no secret in chat. I did not enable the budget now (nothing can dispatch until the token is bound; no dangling paid state).
+
+*§V6: governed pathway built + deployed (mig_445) + verified fail-closed; $0 spent; no edge change; GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned; all spend controls preserved.*
