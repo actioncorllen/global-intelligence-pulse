@@ -471,3 +471,38 @@ No product has **both** a verified same-product supplier landed cost **and** a m
 - **Executable independent work complete:** §1 (Vault-secure governed dispatcher, tested, version-controlled), §3/§4 (CJ run executed + finding), §5 (honest UNKNOWN), §6 (backend auth verification).
 - **Single remaining founder action:** bind the Vault secret `dataforseo_executor_token` (§2 above) → then I run the authorized $0.50/≤6 demand acquisition myself.
 - **GOLD 11/22 preserved (no flips).** PricesAPI 7-day trial unchanged. Package 6 / AWD.01 / PIA.01–11 pinned. All spend/security controls preserved; CJ switch OFF; $0 cash this execution.
+
+---
+
+# §V8 — Package 5 Final Execution Unblocking (2026-12-12, cont.): deep CJ research + genuine engine verdict
+
+**Restart-safe state re-confirmed (metadata only):** `mig_446` intact after worker restart — Vault secret `dataforseo_executor_token` **still unbound**, plaintext `server_integration_config` row absent, dispatcher reads `vault.decrypted_secrets`. CJ switch OFF, 0 active budgets.
+
+## §2 — DataForSEO demand acquisition: status unchanged (founder action pending)
+The authorized $0.50/≤6-cell run cannot execute until the founder binds the Vault secret (exact action in §V7 §2). Founder has elected that I run the governed sequence on confirmation of binding. Nothing dangling; no budget enabled.
+
+## §4 — Deep CJ supplier-identity research on a retail-evidenced candidate (EXECUTED; $0 cash)
+Selected **digital picture frame `256eb5cb`** — strongest market validation (US retail $59–$209, median $119.99, 34 sellers / 74 listings; PricesAPI, observed 2026-12-11). Temporary switch engage + bounded budget (US, `max_calls=5`, approval_key `PKG5-DIGIFRAME-IDENTITY-2026-12-12`), then full teardown.
+
+Actual calls (2/5 consumed, gate `authorized`, $0 cash):
+1. **`product.list`** "digital picture frame" US → **112 genuine digital photo frames** (unlike the humidifier's single non-match), supplier prices **$39.96–$42.95**, e.g. CJJT2163150 (7" IPS WiFi, $42.95, inv 99) and CJJT2163146 (5" IPS, $39.96, inv 96).
+2. **`product.query`** CJJT2163150 → full detail: 7" IPS 1024×600, 450 nits, 4GB, 1500mAh, USB-C, WiFi; material plastic; variants by **Color**; weight 1000g; 2 verified warehouses; **"Wholesale OEM" (generic, no brand)**.
+3. **Stopped before `stock`/`freight`** deliberately: pricing one arbitrarily-chosen frame as "the" name-only market candidate would be the comparable substitution §4 forbids. This is the principled boundary, not stopping short.
+
+**Genuine identity-engine verdict** (`fn_resolve_supplier_identity`, market candidate vs CJJT2163150):
+```
+match_class: CLOSE_COMPARABLE   match_confidence: MEDIUM   shared_identifier: false
+note: "EXACT requires a shared product identifier; generic category/material co-occurrence is not product identity"
+```
+The strict engine itself refuses EXACT (no shared GTIN/MPN) → **no supplier binding**. This is the engine ruling, not an assumption.
+
+**Cross-candidate conclusion (two executed runs, two markets):** humidifier GB (§V7: 1 categorically-different result) and digital picture frame US (this run: 112 genuine results, engine = CLOSE_COMPARABLE not EXACT) both confirm the same structural fact: **a name-only generic demand candidate cannot be bound to a specific CJ supplier product without a shared authoritative identifier, which the market-discovery side does not carry.** CJ *stocks* these categories cheaply ($39.96–$42.95), but "digital picture frame" is a category, not a resolvable product identity. **GPD.16 stays OPEN (honest UNKNOWN); no comparable substitution.**
+
+## §5 — Profitability
+No EXACT identity ⇒ no exact-match profitability case. Indicative *category* economics (CJ supplier $39.96–$42.95 vs US retail $59–$209) are **COMPARABLE-class only** and are **not** an accepted profitability case. **GPD.17 remains PROFITABILITY_UNKNOWN (OPEN)** — not flipped on a comparable, and not flipped merely because the system correctly reports missing exact identity.
+
+## §6 — Authenticated QA
+Server-side verified (§V7): auth gate blocks unauthenticated; authenticated subscriber render returns correct, honestly-labeled data. The remaining live browser walkthrough requires **founder sign-in** (this session must not handle credentials/tokens): sign in to the production app, then walk Product Discovery → Product Card → Supplier Research → Save → Compare → Monitor. No token/magic-link sharing in chat.
+
+## Controls
+CJ switch restored OFF; 0 active budgets; emergency_stop unchanged; **$0 cash** (CJ free-quota points only, within the §3 authorization). GOLD **11/22 preserved (no flips)**; PricesAPI trial unchanged (reads only); Package 6 / AWD.01 / PIA.01–11 pinned.
