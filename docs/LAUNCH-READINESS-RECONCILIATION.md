@@ -654,3 +654,61 @@ Inspect-first: the backend contracts exist (`fn_ecommerce_product_intelligence` 
 
 ## Outcome
 GOLD **11/22 preserved (no flip)**; AWD.01 stays OPEN (frontend + live automated acquisition unverified). GPD.16/17/19, DataForSEO binding/acquisition, live browser acceptance, Package 5 outstanding commercial evidence, PIA.01–11, Package 6 — all pinned. $0 cash, 0 Lovable; isolation + provider permissions + PricesAPI trial preserved.
+
+# §AWD.01-C — Frontend & independent-automation preparation (2026-12-12; no build, no activation, $0 cash, 0 Lovable)
+
+Continues from commit 47576b9 / mig_449–450 / Build Evidence row 537. Preparation only: no Lovable build executed, no chargeable schedule activated, no provider call, no billing/entitlement change. GOLD **11/22 preserved**. AWD.01 stays **OPEN**.
+
+## §1 — Universal DataForSEO dependency REMOVED (corrected in records)
+Multi-lane verification (`discovery_lane_registry`): **COMMERCE = KALODATA** is `DISCOVERY_CAPABLE / AUTONOMOUS / AVAILABLE / is_active=true`, governed independently of **SEARCH = DATAFORSEO**. **DataForSEO Vault binding is required ONLY for the DataForSEO (SEARCH) acquisition lane — it is NOT a precondition for the Kalodata (COMMERCE) lane or any other independent lane.** Eligible independent lanes must not be delayed because DataForSEO is pinned (account email migration awaiting provider). The $0.50 DataForSEO Search-Volume authorization remains **preserved and UNSPENT**. (Corrects any earlier wording that implied the Vault binding universally gated AWD.01 live activation.)
+
+## §2 — Consolidated Lovable build: inspected existing wiring; most items ALREADY BUILT
+Lovable project `12db6c84-161b-4c23-aac4-e19e8cd24ab1`. Inspection result (reuse-first; exclude completed):
+| # | FE requirement | Status in current source | Net-new work |
+|---|---|---|---|
+| 2 | Latest stored intelligence after login | **BUILT** — `get_own_discovery_intelligence` via `src/lib/business-discovery/intelligence-api.ts`; rendered in `src/routes/workspace.tsx` ("state known on load", no refresh on load) + `ecommerce-workspace.tsx` "Your Strateloq intelligence" | none (verify only) |
+| 3 | Manual refresh quote / entitlement / credit authorization | **BUILT** — RefreshDiscoveryModal / `useRefreshDiscovery` → `fn_discovery_refresh_quote/reserve/authorize/fire/status` (`refresh-discovery-contract.ts` + modal + tests) | none (verify only) |
+| 5 | Existing monitoring integration | **BUILT** — `saved-products-collection.tsx` + `saved-monitor-api.ts` → `get_own_saved_products` / `get_own_saved_product_monitoring` | none (verify only) |
+| 4 | Evidence freshness | **SUBSTANTIALLY BUILT** — `Freshness` chips in `product-evidence-sections.tsx`, `explorer-evidence-section.tsx`, `product-explorer.tsx` ("as of {date}" / "· Stale"), `evidenceFreshnessText` | optional: one feed-level "last automated refresh / as-of" line tied to the 24h cadence (minor) |
+| 1 | Canonical identity classification badge | **OUTSTANDING** — `awd_identity_class` = 0 matches in source. FE already calls `fn_ecommerce_product_intelligence(p_product_id,p_market)` (`product-intelligence-api.ts` → `product-intelligence-contract.ts` → `product-intelligence.tsx`), so `product_identity.awd_identity_class` is ALREADY returned; only decode + display missing | decode 1 field + render badge (small) |
+| 6 | Country-specific intelligence | **PARTIAL** — single-market "Country intelligence" overview exists (`CountryIntelligenceOverview` in `ecommerce-workspace.tsx`, lifecycle counts + honest isolation copy). Same-product cross-market comparison `fn_own_market_comparison` = "not present in the codebase" (roadmap.md) | wire `fn_own_market_comparison` + comparison panel (small–medium) |
+
+**Design-system reuse anchors (approved):** `GradientSectionHeader` (`@/components/foundation/gradient-section-header`), `MetricTile`, `GlassCard`, `DashboardCard`, tokens `bg-gradient-research` / research-tile; constraints in `.lovable/founder-facelift-constraints.md` + `.lovable/plan.md`. Do NOT redesign completed workspace surfaces.
+
+**EXACT consolidated Lovable prompt (prepared; DO NOT send until founder authorizes expenditure)** — see the completion report / Build Evidence row 538 for the verbatim prompt. Scope = only items 1 + 6 (+ optional item-4 feed-level line); items 2/3/5 excluded as built.
+
+**Credit estimate:** net-new scope is two focused additions reusing existing components + already-returned RPC data → **12–25 Lovable credits** estimated (calibrated against prior coordinated builds BE316–319 / BE371 in this workspace, ~20–40 for a full medium build; this is smaller). **Recommended hard ceiling: 30 credits.** Actual depends on iteration rounds. **No credits consumed in this turn.**
+
+## §3 — Eligibility-engine independent-evidence requirement VERIFIED (no defect; no mig_449 repeat)
+Live run of `fn_product_decision_customer(4f6ea36a… lens clip, 'US', …)` (supplier-native EXACT; `exact_identity` gate = **true**): overall `classification = WATCH`, `high_potential_eligibility.eligible = false`, `recommended_class = INSUFFICIENT_EVIDENCE`; `profitability_state = PROFITABILITY_UNKNOWN` (`high_potential_eligible=false`). Failed gates: `country_demand_not_established`, `competitor_evidence_insufficient`, `supplier_or_costs_unverified`, `conservative_profit_not_positive`, `base_margin_below_configured_target`. **Supplier-native verification alone cannot satisfy independent market-to-supplier acceptance, a HIGH-POTENTIAL recommendation, or evidence-backed profitability** — all require the independent market-side gates (demand + competitor + verified-supplier-and-costs + positive conservative profitability). No code change; mig_449 not repeated.
+
+## §4 — Kalodata autonomous daily-acquisition PILOT (smallest safe; prepared, not activated)
+Reuses the existing governed path: `fn_provider_budget_open('KALODATA',founder,<mkt>,max_calls,…)` → `fn_kalodata_run_discovery(founder,<mkt>,10,<anon>,<page>)` (→ `kalodata-discovery` edge). Dispatch persists tenant research candidates (`COMMERCE_PRODUCT_NATIVE`, Explorer-visible); it does **NOT** publish to `platform_catalogue` — publication as a verified opportunity is a separate eligibility+rights-gated step. Generic-only eligibility gate keeps branded/category concepts out of qualified recommendations (genuine eligible generic products prioritized).
+- **Markets (representative set, NOT all 18, NOT all 9):** GB, US, SG (reuse the BE389 trial set).
+- **Volume:** 1 page/market/day = **3 Kalodata Product Rank calls/day** (candidate_limit 10 ⇒ ~10 products/page).
+- **Per-market budget:** `max_calls=1` opened just before each day's dispatch (atomic `fn_provider_budget_try_consume` ⇒ hard overrun guard: approved N can never become N+1); short TTL.
+- **Daily credit:** ~0.3 credit/day · **Monthly:** ~9 credits/month · **Cash:** $0 additional (prepaid balance).
+- **Preserved:** country isolation (market-scoped), commercial permissions (catalogue_source_rights; no auto-publish), dedup (`discovery_dispatch_suppression`), product identity (ingestion mappings), publication eligibility (separate gate), evidence freshness (observed_at timestamps + FE chips).
+
+## §5 — Kalodata operating-cost assessment (actual figures where known)
+| Figure | Value | Source |
+|---|---|---|
+| Available provider credits | **~13.4 (estimate)** = 13.8 last provider-confirmed (free `kalodata-credit-balance` read, 2026-11-26) − ~0.4 (4 settled discovery dispatches since) | BE313 broker read + `provider_call_ledger`. Exact current figure is server-owned/live-only (free balance read; not reachable from this container) |
+| Cost per Product **Rank** request | **0.1 credit / page** (~10 products/page) | provider-confirmed BE360/BE389 |
+| Cost per Product **Detail** request | **0.1 credit / request** | Andrew Lin written confirmation 2026-11-26 (Detail = social-attention op, not the discovery acquisition lane) |
+| Products returned per acquisition | **~10 / page** (8–10 new + duplicates) | `provider_call_ledger` observed |
+| Supported+enabled markets (9) | DE, ES, FR, GB, IT, MY, PH, SG, US (IE supported=false) | `discovery_provider_market_config` |
+| Proposed daily volume (pilot) | 3 pages/day (GB, US, SG) | this plan |
+| Est. daily / monthly credit | **~0.3 / day · ~9 / month** | 3 × 0.1 |
+| Cash-equivalent | **$0 additional (prepaid)**; true $/credit = founder's Kalodata plan invoice (not in records) | founder spending policy: existing credits only, no purchase/upgrade |
+| Balance duration (est.) | pilot ~0.3/day ⇒ **~44 days**; full 9-market 1 page/day ~0.9/day ⇒ ~15 days | off ~13.4 est. balance |
+
+Respects founder Kalodata policy: **existing prepaid credits only; no purchases/upgrades/key regeneration; per-call budget-gated.**
+
+## §6 — Scheduler safety for independent-provider activation (verified; NOT activated)
+Current `cron.job`: `discovery-refresh-reconcile` (*/15m), `discovery-subscription-credit-sweep` (hourly), `saved-products-monitor-sweep` (daily), `pricesapi-monitor-trial-tick` (daily). **No chargeable 24h acquisition cron exists.** The 9 required controls are all enforced in the governed dispatch path (`fn_kalodata_run_discovery` + `fn_provider_budget_try_consume`):
+1. Per-provider budget limits — `provider_call_budget` + atomic consume (market-scoped). 2. Emergency stop — `fn_discovery_is_stopped()` checked first (→ EMERGENCY_STOP, no outbound call). 3. Idempotency — single-use `kalodata_invoke_nonce` + idempotent `persist_discovery_result`. 4. Country isolation — market-scoped consume + market-partitioned persistence. 5. Commercial display permissions — publication separate/gated; dispatch only persists research candidates. 6. Duplicate-acquisition prevention — `discovery_dispatch_suppression`. 7. Failure recovery — `mark_discovery_failed` + `fn_discovery_failed_recovery_plan` + refresh refund. 8. Automatic budget exhaustion — atomic `budget_exceeded` ("approved N can never become N+1; retries+concurrency safe"). 9. Honest evidence freshness — observed_at timestamps + FE Freshness chips.
+**Prepared activation (run ONLY on founder authorization; NOT applied now):** a small governed daily wrapper `fn_awd_kalodata_daily_pilot()` (loops pilot markets → opens `max_calls=1` KALODATA budget/market → `fn_kalodata_run_discovery`), then `select cron.schedule('awd-kalodata-daily-acquisition','23 2 * * *', $$select public.fn_awd_kalodata_daily_pilot()$$);` (jittered minute, off-peak UTC). **PricesAPI monitoring trial preserved** (only active chargeable budget: PRICESAPI/AUTOMATION, expires 2026-12-18; its cron `pricesapi-monitor-trial-tick` untouched).
+
+## Outcome
+No Lovable build, no schedule activated, no provider call, $0 cash, 0 Lovable, no billing/entitlement change. GOLD **11/22 preserved**. AWD.01 stays OPEN pending: (a) founder-authorized Lovable build of items 1 + 6 (≤30-credit ceiling); (b) founder-authorized Kalodata daily pilot activation (prepared wrapper + cron); (c) live authenticated browser subscriber-journey acceptance. DataForSEO Vault binding pinned to the DataForSEO lane only (not universal). Package 5 outstanding evidence, PIA.01–11, Package 6 pinned.
