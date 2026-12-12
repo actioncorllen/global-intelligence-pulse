@@ -942,3 +942,72 @@ The nine acceptance areas' **backend behaviours are verified** this session (cou
 1. **Authenticated subscriber browser acceptance (C)** — founder runs the 9-area sequence as the QA subscriber (desktop+mobile capture), or provides QA access securely.
 2. **Full 14-day pilot completion** — auto-runs daily to 2026-12-25 (≤4.2 cr); no action needed; monitor.
 3. **Commercial $/credit rate** — supply the Kalodata plan invoice rate to convert 0.3 cr/day into $ operating cost.
+
+# §AWD.01-CA — Pre-launch Commercial Acceptance & AWD.01 Closeout (2026-12-12)
+
+Non-chargeable reconciliation + preparation. Continues from 212fd02 / FE 9502adfb / Build Evidence row 543. Accepts the completed technical implementation + first Kalodata cycle (not repeated). **$0 cash · 0 Lovable · no provider purchases · no new markets · no pilot-budget increase.**
+
+## A — Autonomous discovery operational validation (pilot preserved; not re-triggered)
+Pilot preserved exactly: GB/US/DE, 1 page/market/day, **4.2-credit ceiling unchanged**, no markets added. Verified cycle 1 against the evidence ledger (no manual re-trigger; the daily cron's first auto-fire is 2026-12-13 02:23 UTC; `cron.job_run_details` last_run = null, so no duplicate):
+| Ledger check | Cycle-1 result |
+|---|---|
+| Actual provider consumption | **0.3 credit** (free-broker balance 12.7 → 12.4); matches est |
+| Successful / failed acquisitions | 3/3 dispatches HTTP 200; 0 failed; `provider_call_ledger` 3 budget_consume rows (honest `dispatch_proven=false` = budget event) |
+| Net-new vs duplicate | 24 persisted: DE 10 (fresh market, full page), GB 6 + US 8 (fewer = dedup vs existing catalogue via `discovery_dispatch_suppression`) |
+| Country isolation | per-market persistence DE/GB/US distinct; per-market atomic budgets |
+| Durable catalogue persistence | 24 rows in `commerce_products` (Explorer-visible; no auto-publish to `platform_catalogue`) |
+| Evidence freshness | `observed_at`/`created_at` dated today; FE Freshness chips |
+| Automatic stopping controls | expiry 2026-12-25; hard 4.2-cr ceiling (mig_455); 50% floor (6.35); emergency stop; once-per-day guard — all armed, verified by dry-run earlier |
+**Pre-launch operational assessment (before 18 Dec, pilot NOT prematurely declared complete):** monitor daily via `provider_call_ledger` (KALODATA) + `kalodata_pilot_state.est_credits_spent` + a free `kalodata-credit-balance` read. Expected trajectory: ~0.3 cr/day → day-14 cumulative ≈ 4.2 cr (ceiling); balance ≈ 8.5 remaining. Pilot auto-stops at the earlier of 2026-12-25 or 4.2 cr. **Full 14-day completion = IN PROGRESS (day 1).**
+
+## B — Authenticated subscriber browser acceptance (founder-executed; QA *subscriber*, not founder)
+**Commercial domain verified:** www.strateloq.com serves the Strateloq production app (HTTP 200, `<title>Strateloq — Global Intelligence for What's Next</title>`); its entry bundle `/assets/index-DJvRXld_.js` **contains the identity-badge literals** ("Category research", "Independently verified exact", "Supplier-native verified", "Unclassified") — **the badge is live on www.strateloq.com, not merely the Lovable domain.** Base URL for all steps: **https://www.strateloq.com**. Sign in with the existing authorized **QA subscriber** account via the standard /auth flow (real session; no simulated auth, no password/session changes). The founder account may confirm founder-only visibility but must NOT stand in for subscriber acceptance (esp. step 8).
+
+| # | Area | URL | Action | Expected result | Evidence |
+|---|---|---|---|---|---|
+| 0 | Sign in | /auth | Log in as QA subscriber (standard flow) | Authenticated session; lands on /workspace | — |
+| 1 | Latest country-specific discoveries | /workspace then /workspace/discovery | Load the page (do not refresh) | Latest stored discoveries render on load, with "as of" freshness; **no provider call fired on load** (Network tab shows no discovery/provider dispatch) | Desktop screenshot + Network panel |
+| 2 | Product identity classification | /workspace/discovery → open a product → Product Intelligence | Read the identity badge + hover/tap tooltip | Badge present; **green only for "Independently verified exact"**; amber for supplier-native/category/comparable/generic (none say "exact"); "Unclassified" if none | Screenshot of badge + tooltip |
+| 3 | Demand & competitor evidence | same Product Intelligence panel | Read demand + competitor sections | Demand = buyer-intent / ESTIMATED search interest (not sales), country-specific; competitor shown as advertiser competition or NOT_OBSERVED/UNKNOWN where absent | Screenshot |
+| 4 | Compare Countries | /workspace/product-markets/<productId> (or the "Compare countries" link on the card) | Open for a product with ≥2 markets | Per-country rows with honest ANALYSIS_REQUIRED / WATCH / economics UNKNOWN; isolation note "evidence never transferred across markets"; one country's evidence never shown for another | Screenshot |
+| 5 | Supplier & profitability truthfulness | Product Intelligence panel | Read supplier + profitability | Supplier Unknown / supplier-native distinct from independently-verified; **PROFITABILITY_UNKNOWN** where unverified; no fabricated margin/net-profit | Screenshot |
+| 6 | Save & monitoring | product → Save; then /workspace/saved; then /workspace/monitoring | Save a product, open Saved, open Monitoring | Product appears in Saved; Monitoring shows state + truthful freshness | Screenshots (3) |
+| 7 | Manual refresh & credit controls | product or saved item → Refresh | Trigger a manual refresh | Entitlement/credit quote shown; fresh-cached → no charge; stale → metered against allowance; ALLOWANCE_BLOCKED when exhausted | Screenshot of refresh modal/quote |
+| 8 | Founder-only restrictions (as subscriber) | /workspace/creative, /workspace/my-campaigns, /workspace/store | Try to reach each as the subscriber | **No access / not shown / denied** (no stores, campaigns, Creative Studio, Create-Ad entry points for a non-founder subscriber) | Screenshot showing absence/denial |
+| 9 | Desktop & mobile usability | repeat 2, 4, 6 at phone width | Use browser responsive/device mode | No horizontal scroll; controls reachable; badge wraps onto its own line | Mobile screenshots |
+Backend behaviours for all nine are already verified this session; this sequence captures the **live signed-in subscriber evidence** that only a real authorized session can produce.
+
+## C — Package 5 commercial validation reconciliation (reuse-only; honest verified-vs-UNKNOWN)
+Reconciled against the richest customer-eligible product (cool-mist humidifier `cda3f71a`, US) via `fn_product_decision_customer` over EXISTING DataForSEO/Kalodata/PricesAPI/CJ evidence — no new chargeable calls; nothing unknown converted to verified:
+| Priority area | Current verified state | Honest status |
+|---|---|---|
+| Country-specific demand | `buyer_intent` US 35 **OBSERVED** (IE/DE/GB also persisted, country-isolated) | **VERIFIED (present)** |
+| Distinct seller observations | `marketplace_validation` NOT_OBSERVED | **UNKNOWN** (no distinct-seller evidence for this product/market) |
+| Comparable vs exact-product pricing | `local_price.source_class` UNKNOWN; PricesAPI gives comparable references for covered products, not exact-product price here | **COMPARABLE where present; exact UNKNOWN** |
+| Seller saturation | `no_verified_excessive_saturation`=true but competition_risk UNKNOWN | **UNKNOWN (never treated as LOW)** |
+| Independent product identity | `exact_identity` gate=false (badge: GENERIC_PRODUCT_SPECIFICATION) | **NOT independently-verified-exact (honest)** |
+| Verified supplier matching | `SUPPLIER_EXECUTION_INSUFFICIENT`, BLOCKED_NO_BINDING | **NOT verified (no binding)** |
+| Evidence-backed net profitability | `PROFITABILITY_UNKNOWN`, NO_SUPPLIER_BINDING, is_net_profit=false | **UNKNOWN (fail-closed)** |
+| Actual subscriber research journey | readers/engine verified country-isolated + honest; live sighting = §B | **mechanism VERIFIED; live capture pending §B** |
+**Finding:** the engine correctly represents every area (verified where evidence exists, UNKNOWN otherwise) and **never converts unknown → verified** — this is GOLD-grade behaviour and is preserved. The outstanding Package-5 item is that **no single customer-eligible product yet has the full 8-gate HIGH_POTENTIAL evidence chain genuinely satisfied** (humidifier fails 5 gates: identity/competitor/supplier/profit/margin). Closing that requires further **authorized** provider acquisition (not done here). **No GOLD closed on partial evidence.** Package 5 remains OUTSTANDING (as tracked).
+
+## D — Commercial operating-cost model (measured / prepaid-credit / unknown-rate separated)
+**Measured unit costs:** Kalodata Product Rank **0.1 credit/page** (confirmed: cycle-1 3 pages = 0.3 cr, balance 12.7→12.4); Kalodata Product Detail enrichment **0.1 credit/request** (not used in pilot; on-demand); DataForSEO Search-Volume **$0.09/keyword-market cash** (founder-curated, authorized only); PricesAPI within fixed trial (no per-call cash during trial).
+| Cost lane | Measured rate | Billing | Per-subscriber? |
+|---|---|---|---|
+| Shared daily discovery (pilot) | 0.3 cr/day (3 pages GB/US/DE) ≈ 9 cr/mo | prepaid Kalodata credits | **SHARED** across all subscribers |
+| Research enrichment (Kalodata Detail) | 0.1 cr/request | prepaid Kalodata credits | per request (on-demand, allowance-gated) |
+| Monitoring (saved-products sweep) | $0 provider (reuse/stored); dispatch only if governed | — | shared sweep |
+| Subscriber manual refresh | reuse within 168h = **$0 / no provider call**; stale → lane cost (DataForSEO $0.09/kw-mkt, Kalodata cr, CJ free-quota), metered vs plan `research_actions` | mixed | per subscriber, allowance-capped |
+| DataForSEO demand | $0.09/kw-market | cash (authorized) | founder-curated → SHARED |
+**Per-subscriber cost at volume (credits; $ where known):** shared discovery amortizes — 0.3 cr/day ÷ N subscribers = **10 subs → 0.03 cr/sub/day; 100 → 0.003; 1000 → 0.0003**. Marginal per-subscriber cost ≈ their stale manual refreshes + enrichment, which the 168h reuse cache + plan allowance bound toward near-zero. **UNKNOWN commercial rate (do NOT invent):** Kalodata **$/credit** = the founder's Kalodata plan invoice rate, **not in records** → the $ value of Kalodata credit consumption is UNKNOWN until supplied. With it, $ operating cost = (credits consumed) × ($/credit).
+
+## E — Tracker reconciliation & launch readiness
+GOLD **11/22 preserved** — no unit closed on partial evidence. AWD.01 technical implementation + first discovery cycle **ACCEPTED**; remaining AWD.01 items are activation-lifecycle + commercial, tracked without duplication (Build Evidence 540–544). Package 6, PIA.01–11, service extensions remain tracked.
+**Launch-critical blockers (research-only launch):**
+1. **Authenticated subscriber browser acceptance** (§B) — founder runs the 9-area sequence as the QA subscriber; this is the one true gate for commercial acceptance sign-off.
+**Ongoing (not launch-blocking):**
+2. **Kalodata 14-day pilot** — auto-runs to 2026-12-25 (≤4.2 cr); monitor only.
+3. **Package 5 full commercial validation** — a fully-evidenced HIGH_POTENTIAL product; needs further authorized acquisition; the research-only launch does NOT depend on any single product being HIGH_POTENTIAL (the honest verified-vs-UNKNOWN engine IS the product).
+**Optional enhancements:** supply Kalodata $/credit rate (for §D $ costing); raise `pg_net.ttl` 6h→24h; delete inert `dfs-hdr-diag`.
+**Credits to date:** Lovable 3.2 (of ≤12); Kalodata 0.3 (of ≤4.2); cash $0. Balances: Kalodata 12.4; Lovable cap headroom unused.
