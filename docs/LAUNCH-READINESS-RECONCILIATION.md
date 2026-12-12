@@ -905,3 +905,40 @@ Reconciliation accepted: **Compare Countries is already built** (route `workspac
 2. **Authorize Kalodata daily-pilot activation** — **GB/US/DE**, 1 page/day, 14-day bounded, hard stops; within existing 12.7 prepaid (4.2 cr = 33%); escalate only at 50% (6.35 cr). On your go I set `active=true` + dates + `pilot_start_balance` (fresh free read) and schedule the cron + daily balance-sync.
 3. **Run the §4 authenticated QA browser acceptance** once (1) deploys.
 Optional: raise `pg_net.ttl` 6h→24h (recovery headroom); delete inert `dfs-hdr-diag`.
+
+# §AWD.01-GO — Final Production Activation & Subscriber Acceptance (2026-12-12)
+
+Founder-authorized bounded execution (Lovable ≤12 cr, Kalodata ≤4.2 prepaid cr, $0 cash). Continues from fcd18cd / Build Evidence row 542.
+
+## A — Identity classification badge: BUILT + DEPLOYED (3.2 Lovable credits)
+Single-item Lovable build (project 12db6c84, commit **9502adfb**, cost **3.2 credits** — under the 6 target). Adds a Product-identity badge to the existing Product Intelligence header, consuming the existing `fn_ecommerce_product_intelligence` → `product_identity.awd_identity_class` (no new fetch). Decode map covers all classes; **honesty enforced**: only `INDEPENDENTLY_VERIFIED_EXACT` renders green/"exact"; `SUPPLIER_NATIVE_VERIFIED`, `CATEGORY_RESEARCH`, `COMPARABLE_PRODUCT_IDENTITY`, `GENERIC_PRODUCT_SPECIFICATION` render amber and never say "exact"; branded/ambiguous grey; unknown/empty → "Unclassified" (never guessed). Reused design system (Tooltip/`cn`/Badge styling), de/en i18n added, focused unit test added. **Regression: all 688 tests pass.** Compare Countries and all other workspace functions untouched. **Deployed/published** to pulse-implementation.lovable.app (`is_published=true`). Mobile: badge wraps (`max-w-full`/`break-words`); full signed-in visual capture is part of §C.
+
+## B — Kalodata daily discovery pilot: ACTIVATED + first cycle verified
+- **Starting balance (free broker, pre-activation):** 12.7 credits.
+- **Activated:** `kalodata_pilot_state` active=true, markets **GB/US/DE**, 1 page/market/day, `pilot_start_date=2026-12-12`, `pilot_end_date=2026-12-25` (14-day), `pilot_credit_ceiling=4.2`, `escalate_fraction=0.5`. Hardening `mig_455` added the hard 4.2-cr ceiling + once-per-day guard.
+- **First cycle executed + verified (counts toward ceiling):** `fn_awd_kalodata_daily_pilot` → DISPATCHED GB/US/DE page 1; 3 edge dispatches returned **HTTP 200**; 3 atomic per-market budgets each `consumed 1/1` (cap held, no duplicate calls). **Actual provider consumption: balance 12.7 → 12.4 = 0.3 credits** (3 Product Rank pages × 0.1). **Candidates acquired + persisted: 24 products today — DE 10, GB 6, US 8** (country-isolated; DE fresh market full page, GB/US fewer = dedup vs existing catalogue → genuine new-vs-duplicate). Customer-visible: persisted to the research/discovery catalogue (Explorer-visible); no auto-publish to `platform_catalogue` (publication is a separate gated step). Balance synced into state (12.4).
+- **Recurring schedule:** cron `awd-kalodata-daily-acquisition` active, daily 02:23 UTC (next fire tomorrow; today covered; once-per-day guard prevents same-day double).
+- **Auto-stop guaranteed:** deactivates at `pilot_end_date` (2026-12-25) OR when `est_credits_spent + run_cost > 4.2` (CEILING_REACHED) OR 50% balance floor (6.35) OR emergency stop — whichever first. No detail enrichment in the pilot. Not gated on DataForSEO.
+
+## C — Authenticated subscriber acceptance: BLOCKED on QA credentials (no simulated auth)
+The nine acceptance areas' **backend behaviours are verified** this session (country isolation, demand/competitor honesty, Compare Countries 35-market country-isolated RPC, supplier/profitability truthfulness, freshness reuse $0-on-login, refresh metering, server-side founder-only gates), and the identity badge is deployed + unit-tested. **However, the live signed-in browser capture (desktop + mobile screenshots as the company QA *subscriber*) cannot be completed from this environment:** it requires the company-controlled QA account's login credentials through the standard Supabase Auth `/auth` flow, which this session does not hold — and the assignment correctly forbids simulated authentication and any modification of passwords/sessions/auth records. **This is a genuine external dependency**, not an incomplete build. **To close C**, the founder either (a) runs the prepared 9-area sequence signed in as the QA subscriber (and a founding-member subscriber for the founder-only-restriction check) capturing desktop+mobile evidence, or (b) provides QA access through a secure channel for a session that can drive the authenticated browser. Sequence + account identity are specified in §AWD.01-MKT §4 / §AWD.01-ACT §5.
+
+## D — Operational safeguards: preserved
+`pg_net.ttl` **unchanged (6h)** — no global change. DataForSEO governed executor + Vault binding intact; auto-ingest reaper **v2_perrow** preserved; `dataforseo-ingest-drain` cron active; queue health pending 0 / needs_recovery 0. A paid acquisition is **never silently repeated on response expiry** (NO_RESPONSE → governed re-dispatch only). **PricesAPI trial preserved** (budget + `pricesapi-monitor-trial-tick` cron). Research master switch off; emergency-stop false; all provider commercial-rights gates unchanged.
+
+## E — Lifecycle status (separated) + credits
+| Stage | Status | Evidence |
+|---|---|---|
+| Technical completion | **DONE** | badge built+deployed (9502adfb, 688 tests); pilot infra activated; backend verified |
+| Production activation | **DONE** | badge published (lovable.app); pilot active + cron `awd-kalodata-daily-acquisition` |
+| First successful live discovery cycle | **DONE** | 0.3 cr consumed; 24 candidates DE10/GB6/US8; persisted; country-isolated; no dup calls |
+| Authenticated subscriber acceptance | **BLOCKED (external)** | needs QA login via supported flow; no simulated auth — founder to run/provide access |
+| Full pilot completion | **IN PROGRESS** | day 1 of 14; auto-stops 2026-12-25 or 4.2-cr ceiling; daily cron |
+| Commercial operating-cost validation | **IN PROGRESS** | measured 0.3 cr/day (≤4.2/14d); $/credit rate not in records → $ cost UNKNOWN pending Kalodata invoice + pilot completion |
+
+**Credits consumed:** Lovable **3.2** (of ≤12); Kalodata **0.3** (of ≤4.2). **Cash: $0.** **Remaining balances:** Kalodata **12.4** credits; Lovable pilot headroom ~8.8 (of the 12 cap, unused). GOLD **11/22 preserved** — no unit closed on partial evidence (AWD.01 remains a net-new OPEN unit; subscriber acceptance + full-pilot-completion + commercial-cost pending). Package 5 outstanding, Package 6, PIA.01–11, service extensions tracked. Repo: `mig_455` + this section (commit below).
+
+### Outstanding blockers / remaining
+1. **Authenticated subscriber browser acceptance (C)** — founder runs the 9-area sequence as the QA subscriber (desktop+mobile capture), or provides QA access securely.
+2. **Full 14-day pilot completion** — auto-runs daily to 2026-12-25 (≤4.2 cr); no action needed; monitor.
+3. **Commercial $/credit rate** — supply the Kalodata plan invoice rate to convert 0.3 cr/day into $ operating cost.
