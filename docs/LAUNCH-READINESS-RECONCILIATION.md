@@ -712,3 +712,30 @@ Current `cron.job`: `discovery-refresh-reconcile` (*/15m), `discovery-subscripti
 
 ## Outcome
 No Lovable build, no schedule activated, no provider call, $0 cash, 0 Lovable, no billing/entitlement change. GOLD **11/22 preserved**. AWD.01 stays OPEN pending: (a) founder-authorized Lovable build of items 1 + 6 (≤30-credit ceiling); (b) founder-authorized Kalodata daily pilot activation (prepared wrapper + cron); (c) live authenticated browser subscriber-journey acceptance. DataForSEO Vault binding pinned to the DataForSEO lane only (not universal). Package 5 outstanding evidence, PIA.01–11, Package 6 pinned.
+
+# §DFS-EXEC — DataForSEO executor blocker resolved + authorized $0.50 demand acquisition (2026-12-12)
+
+Blocker (DataForSEO executor auth) resolved to completion; the authorized ≤$0.50 / ≤6-cell Search-Volume acquisition executed, verified, and torn down. **$0.45 spent; GOLD 11/22 preserved; PricesAPI trial preserved.**
+
+## Root cause (independent diagnosis)
+Executor chain: `fn_dataforseo_execute_dispatch` (reads Vault `dataforseo_executor_token`) → `x-executor-token` → edge `dataforseo-execute` (compares to `DATAFORSEO_EXECUTOR_TOKEN`; also needs `DATAFORSEO_LOGIN`/`PASSWORD`). A temporary header-echo diagnostic edge proved **pg_net delivers the header correctly** (len 64, matches Vault) and the Vault value + `edge_gateway` URL are correct — but the **production edge environment had none of the 3 DataForSEO secrets** (all len 0; built-in `SUPABASE_URL` present, so env injection works). The chokepoint was built but never run end-to-end, so its provider credentials were never configured on prod, and the founder's earlier `EXECUTOR_TOKEN` saves had landed on `strateloq-billing-staging` (wrong project).
+
+## Fix (secure; no secret in chat/logs/source/tracker)
+- Generated the executor token **server-side into Vault** (`gen_random_bytes`, never printed).
+- Founder set all **3 edge secrets on the correct prod project** (`nxaunmyihhjixxxljcqt`): `DATAFORSEO_EXECUTOR_TOKEN` = the decrypted Vault value; `DATAFORSEO_LOGIN`/`PASSWORD` unchanged. **DataForSEO API login/password NOT reset.**
+- Edge redeployed from the **version-controlled repo source** (identical logic; `verify_jwt=false` preserved) to reload env.
+- Non-chargeable auth verify: dispatcher with paid gate closed → edge `402 PAID_DISABLED` (token + creds pass, $0).
+
+## Acquisition results (5 calls, $0.45, country-isolated)
+| Market | Keyword | Search volume | Competition | CPC |
+|---|---|---|---|---|
+| US | cool mist humidifier | 40,500 | HIGH | $1.17 |
+| IE | cool mist humidifier | 480 | HIGH | $0.38 |
+| DE | cool mist humidifier | 140 | HIGH | $0.26 |
+| IT | kids nightlight projector | null (no measurable volume) | — | — |
+| IE | kids nightlight projector | null (no measurable volume) | — | — |
+
+Each HTTP 200 / provider status 20000 / $0.09. Per-market `provider_call_budget` keyed to the **global tenant** (the tenant the edge authorises under). Demand persisted durably via the existing `fn_dataforseo_search_volume_ingest` (humidifier `cda3f71a…`, projector `e453eed4…`), honest claim_safety ("CATEGORY search demand ESTIMATED; NOT product-specific sales").
+
+## Teardown + verification
+`research_budget_config` restored to original (enabled=false, monthly 526000, per_run 75000, worstcase 75000, market SG); **0 active DataForSEO budgets**; emergency-stop false; CJ/BrightData switches false; **PricesAPI trial preserved**. Temp diagnostic `dfs-hdr-diag` decommissioned (410, reads no env; never persisted a secret value; founder may delete it). **billing-staging unaffected** (its 6 edge functions are billing-only; none references `DATAFORSEO_*`). Regression green (dfs_spend_control/bypass/dispatch/wiring, autonomous, multi_lane, product_lanes, generic_only, awd_identity_class, high_potential_gate, demo_render 13/13 — all_pass, 0 failures). Vault executor binding persisted for future authorized runs. Build Evidence row 539.
