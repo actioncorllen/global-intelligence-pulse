@@ -1115,3 +1115,59 @@ No duplication; GOLD **11/22 unchanged**; 18 supported markets + country isolati
 | Ongoing operational monitoring | Kalodata 14-day pilot (day 1→25 Dec); saved-product monitoring; ingest-drain |
 | Optional enhancements | pg_net.ttl 6h→24h; delete inert `dfs-hdr-diag` |
 **Launch-critical blockers:** (1) authenticated subscriber acceptance (§5), (2) commercial-evidence acceptance — a fully-evidenced product chain (§4). Both must clear for full commercial GOLD; neither is downgraded.
+
+# §P5C-EXEC — Package 5 Targeted Commercial Evidence & Subscriber Acceptance Closeout (2026-12-12)
+
+Continues b20968c / Build Evidence 545. **Founder-authorized bounded acquisition executed. $0 cash · 0 Lovable · 0 provider purchases · prepaid/free-quota only · GOLD 11/22 preserved.** CJ master switch restored OFF; budget closed.
+
+## §1 Authorized bounded acquisition — EXECUTED ($0; 3/≤4 CJ calls; PricesAPI preserved)
+**Selection (before dispatch):** inspected the evidence-rich candidates and the two exact-variant-"bound" products. Both bound products (leather patch, macro lens) carry **contradictory legacy identity evidence** (`identity_tier=EXACT_VARIANT_VERIFIED` but evidence `claim=Insufficient`, `product_form_match=false`, class STRONG_SAME_PRODUCT) → NOT genuine exact matches. Macro lens has **zero** stored market signals; the leather patch (CJ `2608261145001630400`) has **US** demand+marketplace signals → selected **leather patch, US** as most likely to complete a chain without forcing identity. (Humidifier not selected: no supplier bind and a prior GB bind probe found a categorically-different product — forcing it is forbidden.)
+**Governed execution** via `fn_cj_execute_dispatch` (founder-gated; CJ free quota, $0 cash; pointsInfo total 50000 / usedToday 80 / remaining 50000):
+| CJ call | Result |
+|---|---|
+| product.query (1) | 20-variant catalog ingested; shipping lines ["CN","CN_US"]; cost $0.95; bound vid `2608261145001631600` (Black-50X68CM, 730g) |
+| stock.query_by_vid (1) | CJ warehouse **0**, **factory 8631** → FACTORY_REPLENISHABLE_ONLY |
+| freight.calculate US (1) | **$25.53** (CJPacket Ordinary **Over Length**), 7–11 days, CN→US |
+**Verified economics:** landed = $0.95 + $25.53 = **$26.48/unit** (fresh); the decision engine, reading a prior freight observation ($23.91, 2026-09-01), shows landed **$24.86** — both **freight-dominated** (bulky 50×68cm patch). **Verdict (engine, honest): AVOID** — `economics_state=NEGATIVE`, `execution_gate=SUPPLIER_EXECUTION_FAIL`, opportunity 45; demand OBSERVED (buyer-intent 82/HIGH), marketplace OBSERVED (24 eBay $4.99–130), advertising SOURCE_UNSUPPORTED, competition UNKNOWN, `profitability=PROFITABILITY_UNKNOWN` (NO_SUPPLIER_BINDING, fail-closed). **Approved threshold used** (after-ad contribution-margin target 0.20 / strong 0.30, BE363 — the existing configured threshold, NOT an arbitrary 20–30%). **PricesAPI call NOT spent:** no clean one-off research path (acquisition runs only through the monitoring-trial tick on the assigned set); verdict already decisively UNVIABLE from verified freight; pricing kept an explicit honest gap → trial allowance preserved.
+**Claim-safety data correction (truthfulness):** both legacy `EXACT_VARIANT_VERIFIED` overclaims (leather patch + macro lens) **downgraded to `SAME_PRODUCT_IDENTITY` / variant_verified=false** (own evidence said insufficient) — prevents a false green "independently verified exact" badge. Non-destructive (evidence + provenance preserved).
+
+## §2 Autonomous discovery relevance — determination + safe default-OFF correction (mig_456)
+First cycle was branded-dominated because `fn_kalodata_discovery_request` builds a **category-agnostic** Product Rank request (`sort=revenue_growth_rate DESC` + `launch_date<30` → top-growth branded TikTok-Shop hits). Capability determination:
+- **Generic/sourceable + emerging + demand prioritization:** the Kalodata Product Rank endpoint **supports a category filter** (unused) and already sorts by emerging-growth. A validated generic-category bias would improve relevance — but an **unvalidated** category param must not hit the live paid daily pilot (risk of a wasted page). 
+- **Brand exclusion:** NOT a native Kalodata filter → enforced post-ingest. The subscriber **shared catalogue is ownership-gated** (`fn_stamp_commerce_visibility`: GLOBAL_SAFE only for the global tenant) → branded pilot candidates (founder-owned, TENANT_PRIVATE) **never auto-reach subscribers**. So branded products are already NOT surfaced as generic sourcing opportunities; brand/generic eligibility belongs at the (currently manual, gated) promotion step.
+- **Resolvable specs / supplier availability:** evaluated post-fetch by the existing eligibility + supplier-sourceable gates.
+**Safe non-chargeable correction (mig_456):** added `discovery_provider_market_config.kalodata_request_overrides` (jsonb, nullable) merged into the request body; **NULL ⇒ byte-for-byte unchanged** (verified: GB request_body identical, `relevance_overrides_applied=false`). The founder sets VALIDATED Kalodata params only (e.g. a generic-sourceable category id) to enable the bias — no credit spend, no schedule/markets/ceiling change, reversible. Pilot schedule/markets/ceiling untouched; no Kalodata credits consumed to test.
+
+## §3 Secure subscriber authentication — determination (reused acceptance_harness.cjs; no new harness)
+`list_computer_folders` is **empty** → no computer is attached or shareable via Remote Control, and the Playwright harness is **headless** in this cloud container. Therefore **a secure interactive browser the founder can type into and Claude then operates is NOT available in the current session** (no attached machine; no interactive surface). Supported secure alternatives (password never in chat; no auth-record manipulation; founder account not a substitute):
+1. **Preferred — attach a computer:** founder opens the Claude desktop app → Settings → Claude Code → **Remote Control**, shares a folder/session, and signs into Strateloq as the QA subscriber in a browser tab there; Claude then drives that authenticated tab via the browser tools (built-in / Claude-in-Chrome) to run the 9 areas. The credential stays on the founder's machine.
+2. **Fallback — environment secret:** founder sets `STRATELOQ_QA_EMAIL` / `STRATELOQ_QA_PASSWORD` as environment variables on this cloud environment (the harness already reads them); acceptable for the low-sensitivity demo account (note: env values are shown in the environment's approval UI).
+The 9-area harness remains ready; execution is unblocked the moment either path is established. (Backend/JS-string/simulated auth do not count — area status stays BLOCKED until a real session exists.)
+
+## §4 Shared-catalogue intelligence — verified; isolation correct; no RLS change
+The subscriber shared catalogue = **2 GLOBAL_SAFE products** (the leather patch + macro lens, global-tenant-owned). Projection is **ownership-based** (`fn_stamp_commerce_visibility`): GLOBAL_SAFE iff `user_id = fn_global_intelligence_uid()`, else TENANT_PRIVATE. All 394 founder research products (humidifier, mask, frame, projector, the 24 pilot candidates) are **TENANT_PRIVATE** → correctly isolated; the founder's PricesAPI comparable seller evidence is **not leaked** to subscribers (the `v_owns` gate + TENANT_PRIVATE are correct, not a defect). Shared-catalogue readers (`get_global_market_intelligence`, `fn_resolve_product_gallery/_image`) expose only commercially-permitted derived intelligence for GLOBAL_SAFE rows. **No defect requiring an RLS/projection change; no RLS weakened.** The honest gap: the shared catalogue is **sparse (2 products)** because the pilot deliberately does **not** auto-publish — enriching it requires a **founder-gated promotion** of eligible generic candidates from TENANT_PRIVATE to the global tenant (where brand/generic eligibility should be enforced). That promotion step is the deliberate next commercial action, not a bug.
+
+## §5 Commercial profitability & acceptance — honest 9-dimension separation (leather patch US)
+| Dimension | State |
+|---|---|
+| Independently verified product identity | **NO** (corrected from overclaim; cross-source exact-variant not established) |
+| Supplier-native exact-variant identity | **SAME_PRODUCT** (variant_verified=false) |
+| Country-specific demand | **OBSERVED** (buyer-intent 82 / HIGH, US) |
+| Comparable & exact-product pricing | **UNKNOWN** (PricesAPI not spent; verdict already determined) |
+| Seller observations & saturation | marketplace **OBSERVED** (24 eBay listings $4.99–130); saturation **UNKNOWN** |
+| Supplier stock | **OBSERVED** — CJ 0 / factory 8631 (FACTORY_REPLENISHABLE_ONLY) |
+| Supplier freight | **OBSERVED** — $25.53 (US, CJPacket Ordinary Over Length, 7–11d) |
+| Landed cost | **OBSERVED** — $26.48 (fresh) / $24.86 (engine, prior obs) |
+| Advertising & other selling costs | advertising **SOURCE_UNSUPPORTED** (UNKNOWN) |
+| Evidence-backed net profitability | **NEGATIVE economics → AVOID**; profitability gate PROFITABILITY_UNKNOWN (fail-closed) |
+**Strongest achievable commercial chain today = the leather patch, and it is an honest AVOID** (freight-dominated economics). This is a genuine, fully-evidenced NEGATIVE: the pipeline completes the economics end-to-end and fails closed truthfully. UI truthfulness ≠ commercial acceptance — correctly, no gate is accepted on this.
+
+## §6 Operating-cost reconciliation — assumptions + math (measured vs assumed, explicit)
+The earlier Kalodata-credit figures (10→**12**, 50→**24**, 100→**39**, 500→**159**, 1000→**309** cr/mo) decompose as **shared fixed + per-subscriber variable**:
+- **Shared daily discovery (FIXED, independent of sub count):** MEASURED rate 0.1 cr/page (cycle-1 proof) × 3 pages/day (GB/US/DE) = 0.3 cr/day × 30 = **9 cr/mo**. *(Measured rate; assumes the pilot's 3-page/day cadence continues.)*
+- **Per-subscriber research (VARIABLE):** enrichment via Kalodata Product Detail = MEASURED **0.1 cr/request**; usage is an **ASSUMPTION** — ~10 research actions/sub/mo × ~30% cache-miss (168h reuse) ≈ **3 billable detail requests/sub/mo = 0.3 cr/sub/mo**.
+- **Formula:** monthly Kalodata credits = 9 (shared) + 0.3 × N. → 10→12, 50→24, 100→39, 500→159, 1000→309. **Exact match.**
+**Explicit separation (not presented as measured):** shared acquisition **9 cr/mo = measured rate × assumed cadence**; individual subscriber research **0.3 cr/sub/mo = UNVERIFIED usage assumption** (the 10-actions/30%-miss figures are assumptions, not observed telemetry); cache reuse within 168h = **0 billable** (the mechanism that bounds the variable term); enrichment unit = measured 0.1 cr/detail; monitoring (saved-products sweep) = **$0 provider** (reuse/stored, no Kalodata call). **Kalodata $/credit remains UNKNOWN** → these are credit quantities, not dollar operating costs; the $ figure needs the founder's plan invoice rate. The per-subscriber variable is bounded but **not zero**, and total rises with engaged subscribers — the "near-zero marginal" framing stays corrected.
+
+## §P5C-EXEC safeguards & state
+CJ master switch **restored OFF** (`cj_live_calls_enabled=false`); CJ budget `0fb26928` **closed** (consumed 3/3); emergency_stop false; Bright Data OFF; Kalodata pilot untouched (GB/US/DE, 0.3/4.2, cron 02:23 UTC, no manual trigger, no duplicate); PricesAPI monitoring trial preserved. Country isolation, founder-only restrictions, Product Asset Lock, billing/membership, invitation-only access, provider rights — all preserved. GOLD **11/22** unchanged (no unit closed on partial/negative evidence). Package 6, PIA.01–11, extensions pinned. Repo mig_456 + doc §P5C-EXEC.
