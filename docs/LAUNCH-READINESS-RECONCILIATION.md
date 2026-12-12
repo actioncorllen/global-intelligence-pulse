@@ -544,3 +544,67 @@ Remaining: the live in-browser walkthrough requires founder sign-in (no token/ma
 
 ## Controls & outcome
 No code change this turn (diagnosis + verification only). No DataForSEO calls, no cash, no Lovable, no new integration, no new PricesAPI, no billing, no repeated build/audit. CJ switch OFF throughout; country + tenant isolation and provider permissions preserved. GOLD **11/22 preserved (no flip)**; PricesAPI trial unchanged (reads only); Package 6 / AWD.01 / PIA.01–11 pinned. DataForSEO explicitly pinned as an external dependency, not a universal blocker.
+
+---
+
+# §AWD.01 — Automated Product Discovery: reuse-first audit + §3 identity-integrity correction (2026-12-12)
+
+DataForSEO remains **pinned** (account email-migration awaiting provider); $0.50 authorization preserved, unspent. No chargeable call, no Lovable, no new integration, $0 cash this turn. Simulated-JWT checks are backend verification only — NOT recorded as live browser subscriber acceptance.
+
+## §1 Existing AWD.01 capabilities REUSED (not rebuilt)
+- **Scheduler**: pg_cron jobs active — `discovery-refresh-reconcile` (*/15m), `discovery-subscription-credit-sweep` (hourly), `saved-products-monitor-sweep` (daily), `pricesapi-monitor-trial-tick` (daily). No chargeable 24h acquisition cron is scheduled (correct — not activated).
+- **Autonomous planner**: `fn_autonomous_discovery_plan` (+ `fn_multi_lane_discovery_plan`, `fn_product_discovery_lanes`) — market-alone initiates, scope auto-selected, rotation prefers unexplored, spend-bounded, returns SCOPE not product.
+- **Central catalogue + publication**: `platform_catalogue`, `fn_catalogue_publish/browse/browse_markets/adopt/withdraw`.
+- **Dedup**: `discovery_dispatch_suppression` (tenant/active/reason/expires) + planner DEDUP_ACROSS_SCOPES + IDEMPOTENT_NO_DUP_RESEARCH → prevents duplicate acquisition across subscribers for the same product+market.
+- **Active-market config**: `discovery_provider_market_config` — **18 markets** (AT AU BE CA CH DE ES FR GB HK IE IT MY NL PH PL SG US), supports all 18 without simultaneous acquisition.
+- **Credit/entitlement + manual refresh**: `discovery_credit_allowance/ledger/price` + `fn_discovery_refresh_authorize/reserve/quote/settle/reconcile` (entitlement-checked).
+- **Personalization + login display**: `get_own_discovery_intelligence` (read-only — no provider dispatch; login never triggers a chargeable call), `fn_catalogue_browse_markets`.
+- **Monitoring**: `saved_product_monitor_*` + `fn_monitor_saved_products_sweep`.
+- **Failure/idempotency**: `mark_discovery_failed`, `fn_discovery_failed_recovery_plan`, `persist_discovery_result`, `fn_discovery_refresh_is_refund`.
+- **Controls**: `fn_discovery_is_stopped`/`fn_discovery_emergency_stop` (emergency stop), DataForSEO edge budget chokepoint + CJ gate (budget/quota), `catalogue_source_rights` display gating.
+
+## §3 Product-identity integrity — DEMONSTRATED DEFECT + smallest safe correction (mig_447, mig_448)
+**Defect:** `fn_ecommerce_product_intelligence_core` emitted `product_identity.state='CONCRETE_IDENTITY_RESOLVED'` for ANY persisted `concrete_state=CONCRETE_RESOLVED` row — including the cool-mist-humidifier GB row whose `identity_result='NO_VALID_CJ_MATCH'`, `bound=false`, with `concrete_identity` derived from comparable eBay marketplace listing titles (a generic category SPECIFICATION). The same payload simultaneously flagged `lifecycle.disqualifiers.identity_ambiguous=true`. That represented category-level research as an exact product — the §3 violation. (A generic product CAN be exact — e.g. the lens clip, bound supplier — so the fix must distinguish, not blanket-downgrade.)
+
+**Correction (additive, reuse-first, no change to the 12KB keystone core):**
+- `mig_447` — `fn_awd_identity_class(tenant, product, market)` canonical classifier returning the five §3 classes: `INDEPENDENTLY_VERIFIED_EXACT` (bound supplier OR authoritative GTIN/UPC/EAN/MPN/model), `GENERIC_PRODUCT_SPECIFICATION` (concrete spec from comparable listings — NOT exact), `CATEGORY_RESEARCH`, `BRANDED_EXCLUDED`, `AMBIGUOUS` — plus `is_exact_product_identity` boolean + `class_note`. Reuses the existing resolution row; no provider call. New selftest `fn_awd_identity_classification_selftest` = 3/3 pass (humidifier→GENERIC_PRODUCT_SPECIFICATION/not-exact; lens clip→INDEPENDENTLY_VERIFIED_EXACT/exact; no-resolution→CATEGORY_RESEARCH).
+- `mig_448` — the auth-gated 2-arg wrapper `fn_ecommerce_product_intelligence` attaches `product_identity.awd_identity_class`, so the subscriber Product Research display can never present a category spec as exact. Verified live: hidden→still `not_found` (unchanged); found→`ok` with the honest class attached. Core reader + all its selftests untouched.
+
+## §5 Verification (non-chargeable; existing selftests + targeted checks)
+1. Scheduled discovery selection — `fn_autonomous_discovery_selftest` 12/12 ✓
+2. Product-market dedup — DEDUP_ACROSS_SCOPES + CROSS_LANE_DUP_COLLAPSES + IDEMPOTENT_NO_DUP_RESEARCH + suppression table ✓
+3. Country-isolated evidence — multi_lane COUNTRY_ISOLATION + product_lanes COUNTRY_ISOLATION_JP_EMPTY ✓
+4. Provider-rights enforcement — core reader gates on catalogue_source_rights (DISPLAY_PENDING/NOT_AUTHORISED) ✓
+5. Budget + emergency-stop — `fn_discovery_is_stopped`=false (control live) + DataForSEO/CJ budget authorisers ✓
+6. Catalogue publication eligibility — `fn_storefront_publish_lifecycle_selftest` + `fn_storefront_publish_selftest` pass ✓
+7. Subscriber personalization — `get_own_discovery_intelligence` + `fn_catalogue_browse_markets` + 18-market config ✓
+8. Login without provider expenditure — `get_own_discovery_intelligence` is read-only (no dispatch) ✓
+9. Manual-refresh entitlement — `fn_discovery_refresh_authorize` checks allowance/credit/reserve ✓
+10. Failure recovery + idempotent retries — recovery/idempotency functions present ✓
+11. Honest freshness + UNKNOWN — core reader freshness block + UNKNOWN observation_kind ✓
+12. No private tenant leakage — product_lanes CROSS_TENANT_DENIED + demo B7 tenant_isolation ✓
+- Core AWD selftests all pass: autonomous 12/12, generic_only 7/7, multi_lane 16/16, product_lanes 4/4, dataforseo_discovery 7/7, media_integrity, problem_discovery. **No regression from mig_447/448.**
+- `fn_demo_product_discovery_render_selftest` = 12/13: the one failure `B3_US_increments_by_one_in_UI_rpc` (expected +1, got +11) is a **pre-existing brittle demo/synthetic assertion** — its own A3 note states the US figure counts cross-market evaluations, so a single synthetic ingest fans out >1. Not caused by this work, not a commercial AWD.01 defect; not force-greened.
+
+## Files / migrations changed
+- `supabase/migrations/mig_447_awd_identity_class.sql` (applied: awd01_identity_class) — classifier + selftest.
+- `supabase/migrations/mig_448_awd_identity_class_wrapper_wire.sql` (applied: awd01_identity_class_wrapper_wire) — subscriber-reader wiring.
+
+## Remaining FRONTEND requirements (pin for separate Lovable authorization — needs credits)
+- Product Research display: consume `product_identity.awd_identity_class` to show a category-vs-exact badge and never present `GENERIC_PRODUCT_SPECIFICATION`/`CATEGORY_RESEARCH` as exact-product demand.
+- "Latest available research immediately after login" surfaced from `get_own_discovery_intelligence` (no refresh trigger on load).
+- Manual-refresh control bound to `fn_discovery_refresh_quote/authorize` (entitlement + credit balance shown before spend).
+
+## Remaining LIVE-ACTIVATION requirements (founder authorization; NOT activated)
+- The chargeable 24h automated acquisition cadence is intentionally NOT scheduled. Activation = `cron.schedule` driving the governed planner → `fn_discovery_refresh_dispatch`/provider executors, gated by budgets + DataForSEO binding (pinned). Requires: (a) DataForSEO Vault binding resolved (pinned external dependency); (b) explicit founder authorization of a per-day scope/budget cap; (c) the FE build above.
+
+## Estimated operating cost BEFORE activation (indicative, not committed)
+- DataForSEO Search Volume ≈ $0.09/keyword-market call. A 24h cadence of N scopes/day costs ≈ N × $0.09 (e.g. 20 scopes/day ≈ $1.80/day ≈ $54/mo) — bounded by the planner's SPEND_BOUNDED_MAX_SCOPES + the edge budget authoriser. Kalodata/CJ/PricesAPI costs reuse existing per-provider budgets; login + catalogue reads are $0 (no provider call). Exact monthly cost is set by the founder's per-day scope cap at activation.
+
+## Exact founder actions genuinely required
+1. Resolve the DataForSEO account email-migration + bind the Vault secret (pinned) → enables the demand executor.
+2. Authorize the 24h cadence scope/budget cap + the FE build (Lovable credits) before live activation.
+3. Live authenticated browser subscriber-journey acceptance (founder sign-in) — not substitutable by simulated JWT.
+
+## Controls & outcome
+GOLD **11/22 preserved (no flip)** — AWD.01 remains an open build unit; GPD.16/17/19, DataForSEO binding/acquisition, and live browser acceptance stay pinned. PricesAPI trial unchanged; PIA.01–11 + Package 6 pinned. $0 cash, 0 Lovable credits, no new integration, no chargeable schedule activated; country + tenant isolation and provider permissions preserved.
