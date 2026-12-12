@@ -739,3 +739,72 @@ Each HTTP 200 / provider status 20000 / $0.09. Per-market `provider_call_budget`
 
 ## Teardown + verification
 `research_budget_config` restored to original (enabled=false, monthly 526000, per_run 75000, worstcase 75000, market SG); **0 active DataForSEO budgets**; emergency-stop false; CJ/BrightData switches false; **PricesAPI trial preserved**. Temp diagnostic `dfs-hdr-diag` decommissioned (410, reads no env; never persisted a secret value; founder may delete it). **billing-staging unaffected** (its 6 edge functions are billing-only; none references `DATAFORSEO_*`). Regression green (dfs_spend_control/bypass/dispatch/wiring, autonomous, multi_lane, product_lanes, generic_only, awd_identity_class, high_potential_gate, demo_render 13/13 — all_pass, 0 failures). Vault executor binding persisted for future authorized runs. Build Evidence row 539.
+
+# §AWD.01-OPS — Autonomous Discovery & Operational Completion (2026-12-12)
+
+Continues AWD.01 from Build Evidence row 539 / commit 4f3803e. Non-chargeable backend + consolidated FE/pilot preparation. **$0 cash · 0 Lovable · no new integration · no billing/entitlement change · GOLD 11/22 preserved · PricesAPI trial preserved.**
+
+## A — DataForSEO acquisition→ingestion made automatic (mig_447, applied)
+The governed executor dispatches the edge asynchronously (`net.http_post` → `net._http_response`); nothing linked that async response to a product→keyword map, so ingestion had been a manual step. **mig_447** closes this WITHOUT new ingestion logic:
+- **Queue** `dataforseo_execute_ingest_queue` (RLS-enabled, no public policies) links each dispatch's `net_request_id` → `product_keyword_map` + market + user.
+- **Dispatcher** `fn_dataforseo_execute_dispatch` extended with trailing `p_product_keyword_map jsonb DEFAULT NULL` (backward compatible; service_role-only; founder-gated); enqueues `SEARCH_VOLUME_LIVE` dispatches and opportunistically drains prior ones.
+- **Reaper** `fn_dataforseo_search_volume_reap()` reads completed `net._http_response`, unwraps the edge body's `->'result'`, and runs the **existing** `fn_dataforseo_search_volume_ingest(..., dry_run=false)` — inheriting all claim-safety unchanged: null/absent volume → NULL (UNKNOWN, never 0) [A.4]; `demand_basis` PRODUCT/PRODUCT_NO_VOLUME/CATEGORY_ONLY with category demand ×0.35 and "NOT product-specific searches/sales" [A.4]; Google-Ads competition stored as `advertiser_competition`/`competition_index_avg`, never seller saturation [A.3].
+- **Automatic drain** via the existing pg_cron scheduler: `dataforseo-ingest-drain` every 5 min (reads already-paid responses only; **never calls a provider; spends nothing**). Plus drain at the next dispatch.
+- **Preserved:** atomic cost controls (edge remains sole chokepoint; this touches no budget), idempotency (queue keyed by net_request_id; ingest upserts on (user_id,dedup_key); FOR UPDATE SKIP LOCKED), country isolation (market per row → dedup_key includes market), product→keyword mapping (per row), tenant security (RLS + SECURITY DEFINER only). Recovery: FAILED / NO_RESPONSE rows retain `last_error` (`fn_dataforseo_ingest_queue_health`); re-dispatch re-enters the gate (no silent re-spend).
+- **Proof (synthetic fixtures, fake market ZZ, cleaned up, $0):** ingest→INGESTED (ZZ signal written, advertiser-competition label + claim_safety intact), edge-error→FAILED, no-map→SKIPPED, replay/no-result→SKIPPED, re-run→seen=0 (idempotent). Queue pristine after cleanup.
+- **A.5 readers:** the 3 real humidifier acquisitions are persisted and **country-isolated** (`fn_product_decision_customer` buyer_intent US 35 / IE 26 / DE 24, all `OBSERVED`). Projector IT/IE recorded honestly as no-measurable-volume (not fabricated).
+- **A.6 diagnostic:** `dfs-hdr-diag` v9 is an inert stub (`return 410 "decommissioned"`, reads no env). **Founder delete location:** Supabase Dashboard → Project **Strateloq Technologies** (`nxaunmyihhjixxxljcqt`) → **Edge Functions** → `dfs-hdr-diag` → **Delete function**. (Optional; it is inert and holds no secret.)
+
+## B — Autonomous-discovery capabilities VERIFIED (no rebuild; no defect)
+| Capability | Status | Evidence |
+|---|---|---|
+| Independent daily discovery via authorized providers | SUPPORTED (machinery), **not scheduled-active** | `discovery_lane_registry`: SEARCH=DATAFORSEO + COMMERCE=KALODATA both `DISCOVERY_CAPABLE/AUTONOMOUS/AVAILABLE`; planners `fn_autonomous_discovery_plan`/`fn_multi_lane_discovery_plan`/`fn_product_discovery_lanes`; budget gates. Active `discovery_dispatch_schedule` rows are REFRESH-only (max_calls=0); legacy FASTMOSS NEW_DISCOVERY rows inactive. Daily Kalodata activation = Section C founder decision. |
+| Kalodata without DataForSEO dependency | VERIFIED | COMMERCE lane independent (`/product/rank`, market config data-driven); DataForSEO Vault binding pinned to SEARCH lane only. |
+| Country-isolated research + evidence | VERIFIED | Everything market-keyed; demand signals country-isolated (A.5); comparison note "evidence never transferred across markets". |
+| Latest research on login, no unnecessary provider calls | VERIFIED | `fn_research_request_core` → `CACHE_REUSED` within `freshness_hours` (`metered:false`, "no new provider dispatch, no paid calls"). |
+| Governed manual refresh on subscriber credits | VERIFIED | `trigger='on_demand_user_request'` reserves `research_actions` via `fn_feature_reserve` (reserve→settle/refund); `ALLOWANCE_BLOCKED` when exhausted. |
+| Monitoring reuse + truthful freshness | VERIFIED | `fn_monitor_saved_products_sweep` (daily cron) + freshness window + truthful per-source states. |
+| Automatic persistence, dedup, recovery | VERIFIED | Dedup: advisory xact lock + in-flight reuse + `discovery_dispatch_suppression` + new DFS queue. Recovery: 15-min `fn_discovery_refresh_reconcile` (refunds stuck reserved/executing) + reservation refund + new DFS reaper. Persistence: research_run + signals + new DFS auto-ingest. |
+
+## C — Kalodata daily pilot reconciliation (prepared; NOT activated)
+| Item | Figure | Source / basis |
+|---|---|---|
+| Supported+enabled markets (9) | DE, ES, FR, GB, IT, MY, PH, SG, US (IE not enabled) | `discovery_provider_market_config` (all `/product/rank`) |
+| Product **Rank** cost | **0.1 credit / page** (~10 products/page) | provider-confirmed BE360/BE389 |
+| Product **Detail** enrichment cost | **0.1 credit / request** | Andrew Lin 2026-11-26 |
+| Available credits | **~13.1–13.4 (est.)**; **13.8 last provider-confirmed (26-Nov)** | BE313 free `kalodata-credit-balance` read + `provider_call_ledger` (8 dispatches since; exact current is live/server-owned — a **free** balance re-check can confirm) |
+| Recommended pilot scope | **3 markets rotating (GB, US, SG) × 1 page/day** | smallest safe; reuse BE389 trial set; generic-product priority |
+| Expected discovery output | ~10 raw candidates/page → ~30/day; net-new declining as catalogue saturates (ledger: 3–10 new/page) | `provider_call_ledger` observed |
+| Daily / monthly credit | Discovery-only **~0.3 / day (~9/mo)**; with ≤3 detail enrich/day **~0.6 / day (~18/mo)** | 3×0.1 (+3×0.1) |
+| Pilot duration | **14 days** (discovery-only ≈4.2 cr; +enrichment ≈8.4 cr — both inside ~13 balance with reserve) | balance math |
+| Stopping conditions | (1) per-market `provider_call_budget` cap (atomic; N can't become N+1); (2) balance floor ≥3 cr reserve; (3) `emergency_stop`; (4) net-new yield below threshold (diminishing returns); (5) end of 14-day window; (6) master switch off | governed path controls |
+| Commercial $ operating cost | **UNKNOWN** — $/credit rate is the founder's Kalodata plan invoice, **not in records**; credit consumption is known (above) | honest limitation |
+
+Current gating (safe): **no active Kalodata budget** (only PRICESAPI trial active), `emergency_stop=false`. The pilot cannot dispatch a paid call until a budget is opened. Respects founder Kalodata policy: **existing prepaid credits only; no purchase/upgrade/key-regeneration; per-call budget-gated; bounded, not unbounded/recurring-unapproved.** Prepared activation wrapper `fn_awd_kalodata_daily_pilot()` + cron `awd-kalodata-daily-acquisition` from §6 remain **NOT applied**.
+
+## D — Consolidated Lovable FE execution prompt (reconciled; DO NOT send until founder authorizes)
+Reconciled against current deployed Lovable source (`12db6c84…`): items **2/3/5 BUILT**, item **4 substantially built**; the two genuinely-outstanding **net-new** items are **1 + 6**. Backends for BOTH now exist and are customer-safe:
+- **Item 1 — Canonical identity badge:** `fn_ecommerce_product_intelligence(product_id, market)` already returns `product_identity.awd_identity_class` (wired via `product-intelligence-api.ts` → `product-intelligence-contract.ts` → `product-intelligence.tsx`); `awd_identity_class` has **0 matches in src** → decode + render only.
+- **Item 6 — Cross-market comparison:** backend RPC `fn_own_market_comparison(product_id, countries[])` **now exists** (auth.uid()+`fn__own_tenant()`; returns `{rows:[{country,score,decision,confidence,stock_state,buyer_intent,evaluation_state,research_evidence_state,…}], note, countries}`; honest `ANALYSIS_REQUIRED` when a country has no evaluation; "evidence never transferred across markets"). FE has **0 matches in src** (only a now-stale `roadmap.md` note) → add hook + contract + panel that consumes it.
+
+**EXACT prompt (verbatim; two focused additions only; reuse the approved Strateloq design system; no backend changes):**
+
+> Strateloq workspace — two small, additive subscriber-facing enhancements. Reuse the existing Strateloq design system (`GradientSectionHeader` from `@/components/foundation/gradient-section-header`, `MetricTile`, `GlassCard`, `DashboardCard`, tokens `bg-gradient-research` / research-tile) and the constraints in `.lovable/founder-facelift-constraints.md` + `.lovable/plan.md`. **Do NOT redesign or touch** the already-built surfaces: login "latest intelligence" (`intelligence-api.ts`/`workspace.tsx`/`ecommerce-workspace.tsx`), the Refresh modal (`RefreshDiscoveryModal`/`useRefreshDiscovery`), saved/monitoring (`saved-products-collection.tsx`/`saved-monitor-api.ts`), or the existing Freshness chips. **Do NOT** add, expose, or link any founder-only feature (stores, campaigns, Creative Studio, ad creation) — these are subscriber research surfaces only. **No new backend**; call only the existing RPCs below.
+>
+> **(1) Product identity badge.** On the product-intelligence surface (`product-intelligence.tsx`, via `product-intelligence-contract.ts`), the `fn_ecommerce_product_intelligence(product_id, market)` response already includes `product_identity.awd_identity_class`. Decode that class to a friendly label + short tooltip (map the known AWD identity classes; for any unmapped/empty value render "Unclassified" — never guess) and render it as a small badge in the product header using `MetricTile`/`GlassCard` styling. Read-only; no new fetch if the contract already returns it.
+>
+> **(2) Cross-market comparison panel.** Add a "Cross-market comparison" panel on the product detail / ecommerce-workspace product view. Create a hook + contract that call the existing RPC `fn_own_market_comparison(product_id, countries[])` (pass the markets the user already has evidence for). Render one row per country from `rows[]`: country, opportunity `score` (+ `confidence`), `decision`, `buyer_intent`, `stock_state`. **Honesty rules:** when a row's `evaluation_state` is `ANALYSIS_REQUIRED` (or score is null), show that state explicitly — do NOT show a fabricated score or 0. Show the RPC's `note` ("same product, independent per-country evaluations; evidence never transferred across markets") as helper copy. Handle `status` values `unauthenticated`/`not_found`/`temporary_failure` with a graceful empty/error state. Wrap in `GradientSectionHeader` + `GlassCard`.
+>
+> Keep it minimal and mobile-friendly; no horizontal scroll at phone width. Also update the stale `roadmap.md` line that says "fn_own_market_comparison not present in the codebase" — it now exists and is consumed here.
+
+**Credit estimate:** two focused additions that reuse existing components and consume already-live RPCs (no backend, no new data plumbing) → **12–25 Lovable credits** (calibrated vs prior coordinated builds BE316–319 / BE371 in this workspace, ~20–40 for a full medium build; this is strictly smaller). **Justified hard ceiling: 30 credits** (≈1.2–2.5× the low estimate, covering 2–3 iteration rounds; stop and report if exceeded). **No Lovable credits consumed in this preparation.**
+
+## E — Outcome
+mig_447 applied + proven; autonomous capabilities verified (no rebuild, no defect); Kalodata pilot reconciled (prepared, not activated); consolidated FE prompt reconciled & ready. **No Lovable build run, no schedule activated, no provider call, $0 cash, GOLD 11/22 preserved.** AWD.01 stays **OPEN** pending the three founder decisions below.
+
+### Exact remaining founder decisions (AWD.01)
+1. **Lovable FE build** of items 1 + 6 (§D prompt) — authorize ≤**30-credit** ceiling.
+2. **Kalodata daily pilot activation** (§C: GB/US/SG, 1 page/day, 14-day bounded, hard stops) — apply the prepared `fn_awd_kalodata_daily_pilot()` + cron. (Credit consumption known; $/credit rate not in records.)
+3. **Live authenticated browser subscriber-journey acceptance** (discovery → identity badge → cross-market comparison → refresh → save → monitor) once (1) deploys.
+
+Optional: delete inert `dfs-hdr-diag` (§A.6 location). Pins unchanged: Package 5 outstanding, PIA.01–11, Package 6.
