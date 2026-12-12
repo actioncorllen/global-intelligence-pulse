@@ -412,3 +412,62 @@ select public.fn_research_budget_authorize(false, 0, 0, 0, null, null);
 Once the founder binds the token, **I can run (a)–(c) myself in one governed sequence** (the edge enforces the $0.50 cap and records actual cost) — no manual HTTP, no secret in chat. I did not enable the budget now (nothing can dispatch until the token is bound; no dangling paid state).
 
 *§V6: governed pathway built + deployed (mig_445) + verified fail-closed; $0 spent; no edge change; GOLD 11/22 preserved; PricesAPI trial unchanged; Package 6 / AWD.01 / PIA.01–11 pinned; all spend controls preserved.*
+
+---
+
+# §V7 — Package 5 Final Execution (2026-12-12): Vault security correction + CJ free-quota research + authenticated-render verification
+
+## §1 — Credential-binding security review + Vault correction (SUPERSEDES §V6's storage choice)
+
+The founder asked, before any token is stored, to verify the security of the intended credential-storage mechanism (metadata only; no secret values). Findings (read-only):
+
+- **`server_integration_config`**: RLS **enabled**, **no policies**, **no grants** to `anon`/`authenticated`/`public` → only `postgres` (owner) + `service_role` (RLS-bypass) can read it; **not PostgREST/API-exposed**. Safe at rest.
+- **`fn_dataforseo_execute_dispatch`**: owner `postgres`, SECURITY DEFINER, `search_path=public` pinned, EXECUTE = **service_role + postgres only**. The caller-supplied `p_user_id` + service_role-only EXECUTE is **identical to the in-production `fn_cj_execute_dispatch(p_user_id uuid, …)`** — the uid parameter is not a new/weaker control (a less-privileged role cannot invoke it at all); the real controls are the service_role-only grant + the edge chokepoint. **No uid-spoof exposure** to untrusted callers.
+- **Edge `dataforseo-execute`** authenticates callers only via `x-executor-token` (no service-key/nonce path like CJ), so a DB-originated governed dispatch must hold a DB-readable copy of that token. That copy is inherent to the architecture; the only question was **where** it lives.
+
+**Correction applied — `mig_446` (supersedes mig_445's storage):** per the founder's preference *"prefer an existing secure Vault-backed binding where supported; do not unnecessarily duplicate a plaintext credential,"* the dispatcher now reads the executor token from **Supabase Vault** (`vault.decrypted_secrets` where `name='dataforseo_executor_token'`) — encrypted at rest, read only inside the SECURITY DEFINER body, emitted solely into the edge request header, never returned to any caller or tool. This is **the project's established pattern** (Vault already holds `pricesapi_automation_secret`, read the same way in mig_440/441). The plaintext placeholder row in `server_integration_config` (`key='dataforseo_executor'`) was **deleted**. `vault.decrypted_secrets` grants `postgres:SELECT`, so the dispatcher's definer-owner can read it at runtime while this session cannot via tooling.
+
+**Verified fail-closed (non-chargeable, $0):**
+- Founder caller + valid cell + **unbound Vault** → `executor_binding_unconfigured`, **no provider call**.
+- Non-founder caller → `42501 founder_only`.
+- Disallowed op (`MERCHANT_PRODUCTS`, reference-only) → `22023 operation_not_allowed`.
+- Bad market (`USA`) → `22023 market_invalid`.
+
+**→ The §V6 `update public.server_integration_config …` action is OBSOLETE. The correct single founder action for §2 is the Vault write below.**
+
+### §2 — The ONE remaining founder credential-binding action (Vault; token never handled by this session)
+Store the DataForSEO edge executor token as a Vault secret (same value as the `dataforseo-execute` edge's `DATAFORSEO_EXECUTOR_TOKEN`; rotate both to a fresh matching value if preferred). Either:
+- **Supabase Dashboard → Project Settings → Vault → New secret** — Name: `dataforseo_executor_token`, Secret: *(the token)*; or
+- **Supabase SQL editor (service role):**
+```sql
+select vault.create_secret(
+  '<DATAFORSEO_EXECUTOR_TOKEN value>',
+  'dataforseo_executor_token',
+  'DataForSEO edge x-executor-token for governed server-side dispatch');
+```
+(If the edge's `DATAFORSEO_EXECUTOR_TOKEN` / `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` are not already set in Edge Function secrets, set them first.) Once bound, **I run the authorized $0.50/≤6 governed dispatch sequence myself** (the §V6 (a)–(c) block, now gated on the Vault secret) — the edge enforces the $0.50 cap + records actual cost; no manual HTTP, no secret in chat. No budget enabled now (nothing can dispatch until the token is bound; no dangling paid state).
+
+## §3/§4 — CJ free-quota generic-supplier identity research (EXECUTED; $0 cash)
+
+Founder explicitly authorized temporary CJ master-switch activation + a bounded points budget for Package 5 free-quota research. Executed and fully torn down:
+
+1. **Free quota confirmed** (pre-activation): temporary switch engage → **free `setting.get`** via the governed dispatcher → CJ account **CJ3989091 "Ncube Action"**, `quotaLimit 1000 / requestedNum 0` (HTTP 200, `authorized_free`, **0 points**). Governed chain validated live end-to-end at $0.
+2. **Bounded budget** opened (GB, `max_calls=2`, 1h, approval_key `PKG5-GENERIC-IDENTITY-HUMIDIFIER-2026-12-12`).
+3. **One `product.list`** ("cool mist humidifier", GB) — gate `authorized`, budget 1/2 consumed. Result: **totalRecords=1**, a single categorically-different product (**"12L Portable Cooler Air Conditioning Unit Fan Humidifier"**, SKU CJFU2893500, category *Furniture*, $76) — **not** a cool-mist humidifier.
+4. **Teardown (immediate):** budget `active=false`; master switch restored to **`cj_live_calls_enabled=false`**; emergency_stop unchanged `false`; **0 active CJ budgets**. $0 cash.
+
+**Finding (demonstrated, not assumed):** every customer-eligible **generic** market-discovered product carries `identity_basis` of only `normalized_name` (category labels like "cool mist humidifier", "kids nightlight projector", "travel neck pillow") or `platform_id` (one provider's internal id). **None carries a cross-provider authoritative identifier (GTIN/UPC/EAN/MPN/model/variant).** The only products with real model numbers are **branded** (Siemens tp713gb9, Jura E10, medicube) — excluded from generic-only sourcing. A live CJ search on the strongest candidate returned no genuine same-product match. Therefore **independent market→supplier EXACT identity binding is not achievable for name-only generic demand candidates** — not because CJ lacks category products, but because there is no market-side authoritative identity to match, and binding a category label to a specific CJ SKU would be the comparable substitution the founder forbade. The only EXACT bindings that exist (leather patch ×2 GB, lens clip US) were achieved **supplier-first**, where CJ supplies the authoritative identity. **GPD.16 remains OPEN (honest UNKNOWN).**
+
+## §5 — Profitability
+No product has **both** a verified same-product supplier landed cost **and** a market-validated exact retail. The humidifier has verified GB comparable retail (PricesAPI £37.93–£59.99) but **no verified same-product supplier** (the $76 CJ unit is a different product), so no valid margin can be computed. **GPD.17 remains PROFITABILITY_UNKNOWN (OPEN)** — not flipped on missing evidence.
+
+## §6 — Authenticated subscriber-journey verification (server-side)
+- **Unauthenticated → blocked**: `fn_ecommerce_product_intelligence` and `fn_pricesapi_research_read` both return `unauthenticated` (gate intact).
+- **Authenticated subscriber render works** (simulated authenticated JWT claim — no password manipulation, no session export, no credential handling): `fn_pricesapi_research_read` returns `status:ok` with correct, honestly-labeled GB data — 3 comparable products (£37.93 Dreo / £42 Vicks / £59.99 DREO Smart), median £42, 13 distinct sellers, 20 offers, **saturation UNKNOWN**, **exact_products null** (no overclaim), rights-labeled, tenant+product+country isolation. Read-only; no new chargeable PricesAPI call (trial unchanged).
+- Tenant isolation confirmed (`fn_ecommerce_product_intelligence` → `not_found` for the founder subject on another tenant's private candidate).
+- **Remaining:** the live authenticated **browser** walkthrough (Discovery→Card→Research→Save→Compare→Monitor in the UI) requires the founder to sign in; this session must not handle credentials/tokens/magic-links.
+
+## Outcome
+- **Executable independent work complete:** §1 (Vault-secure governed dispatcher, tested, version-controlled), §3/§4 (CJ run executed + finding), §5 (honest UNKNOWN), §6 (backend auth verification).
+- **Single remaining founder action:** bind the Vault secret `dataforseo_executor_token` (§2 above) → then I run the authorized $0.50/≤6 demand acquisition myself.
+- **GOLD 11/22 preserved (no flips).** PricesAPI 7-day trial unchanged. Package 6 / AWD.01 / PIA.01–11 pinned. All spend/security controls preserved; CJ switch OFF; $0 cash this execution.
