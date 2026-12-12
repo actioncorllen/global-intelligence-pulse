@@ -506,3 +506,41 @@ Server-side verified (§V7): auth gate blocks unauthenticated; authenticated sub
 
 ## Controls
 CJ switch restored OFF; 0 active budgets; emergency_stop unchanged; **$0 cash** (CJ free-quota points only, within the §3 authorization). GOLD **11/22 preserved (no flips)**; PricesAPI trial unchanged (reads only); Package 6 / AWD.01 / PIA.01–11 pinned.
+
+---
+
+# §V9 — Package 5 Independent Evidence Completion (2026-12-12): identity root-cause + subscriber-journey verification (DataForSEO pinned)
+
+**DataForSEO pinned as an external dependency** (account email-migration awaiting provider response). The $0.50 authorization is preserved, unspent; credential binding + demand acquisition remain paused. All other Package 5 work continued; DataForSEO is NOT a universal Package 5 blocker.
+
+## §1 — Reuse-first identity enrichment: ROOT CAUSE established (no fixable defect)
+Inspected the identity engine, stored discovery evidence, Kalodata/merchant records, PricesAPI observations and the Unified Supplier catalogue. Why eligible **generic** products lack sufficiently specific identity for independent supplier matching:
+- **Market side carries zero cross-provider authoritative identifiers.** `market_price_observations` (PricesAPI) has 0 rows with GTIN/UPC/EAN/MPN/model (provenance keys: `cj_supply/exec/note/unit`). It supplies comparable retail prices, not per-product identity.
+- **The specific identities present in discovery evidence are brand names** — `source_phrase` holds "Ugreen 13.3 Color E Ink" (digital picture frame) and "Solawave mask" (red-light mask). These were correctly normalized to the generic category because generic-only discovery excludes branded products. The normalization is **correct behaviour, not a defect** — a generic category has no single manufacturer GTIN/MPN by definition.
+- **Platform ids are non-portable** — merchant rows are `native_identity_kind = google_product_id` (160); Kalodata/CJ use their own internal ids; none matches across providers.
+- **CJ supplier catalogue has barcodes for 61 products, only inside `raw`** (structured identity column = `sku`). These are **supplier-native**; there is no market-side counterpart to match, and §2 bars treating supplier-native self-matching as independent verification. Extracting them changes no current outcome, so it is **not a necessary correction**.
+
+**Verdict:** no extraction/normalization defect blocks independent matching; the engine and normalization are correct. The blocker is an inherent source-data limitation. **No code change made** (would be a fabricated fix).
+
+## §2 — Supplier-led discovery
+The CJ catalogue can establish a *supplier-native* specific identity (SKU + specs + sometimes barcode), but supplier availability alone does not qualify a commercial opportunity, and independent country-specific market evidence cannot be attached to a generic no-brand CJ product (no shared identifier on the market side). Generic-only + independent-market requirements preserved; supplier-native self-matching not treated as independent verification. No new binding.
+
+## §3 — Independent supplier matching
+No materially improved identity basis emerged from §1/§2, so **no new broad-keyword CJ search was run** (per instruction). The prior two executed runs (humidifier GB non-match; digital picture frame US → strict engine CLOSE_COMPARABLE, not EXACT) already demonstrate the outcome. CJ master switch remained OFF this turn; 0 CJ calls; $0.
+
+## §4 — Evidence-backed profitability (reused engine)
+`fn_product_profitability_panel(humidifier, US, 44.99)` returns honest gates: `country_demand=false`, `exact_identity=true`, `competitor_evidence=false`, `verified_supplier_and_usable_costs=false`, `positive_conservative_profitability=false`, with note "Reference-only… NOT verified net profit; top-tier requires verified demand + competition + exact supplier + profitability." No product has both a verified exact-supplier landed cost and exact retail. **GPD.17 PROFITABILITY_UNKNOWN (OPEN)** — comparable retail not substituted for exact evidence; verified vs configurable distinguished; UNKNOWN preserved.
+
+## §5 — Authenticated subscriber acceptance (verified on stored evidence; supported auth only)
+Verified server-side under a simulated authenticated JWT claim (no password manipulation, no session export, no credential handling, no new chargeable call):
+- **Save / Saved** — `get_own_saved_products('US')` returns 4 real saved items (`pulse_saved_products_v2`); `('GB')` correctly empty.
+- **Country comparison** — `fn_own_market_comparison(humidifier, {US,GB})` returns per-country rows, honest "same product, independent per-country evaluations; evidence never transferred across markets"; `evaluation_state=ANALYSIS_REQUIRED` (isolation intact).
+- **Profitability** — panel as above (honest UNKNOWN gates).
+- **Monitoring** — `get_own_saved_product_monitoring('US')` returns `state=MONITORED`, `baseline_established=true`, fresh `last_checked_at`.
+- **Supplier research** — `fn_supplier_research_products('US')` returns `ok`, honest "NOT market-validated or commercially-verified winning products; generation stays founder-gated."
+- **Product research display** — `fn_ecommerce_product_intelligence` returns `not_found` for the humidifier because it is in the tenant's `commerce_discovery_hidden` list (explicit dismiss); this is **correct by-design** (discovery-feed hide), and detail readers still serve it on direct access. **No defect.**
+- **Auth gate** — unauthenticated callers receive `unauthenticated` (gate intact).
+Remaining: the live in-browser walkthrough requires founder sign-in (no token/magic-link sharing in chat).
+
+## Controls & outcome
+No code change this turn (diagnosis + verification only). No DataForSEO calls, no cash, no Lovable, no new integration, no new PricesAPI, no billing, no repeated build/audit. CJ switch OFF throughout; country + tenant isolation and provider permissions preserved. GOLD **11/22 preserved (no flip)**; PricesAPI trial unchanged (reads only); Package 6 / AWD.01 / PIA.01–11 pinned. DataForSEO explicitly pinned as an external dependency, not a universal blocker.
