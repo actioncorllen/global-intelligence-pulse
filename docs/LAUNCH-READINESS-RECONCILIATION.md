@@ -608,3 +608,49 @@ DataForSEO remains **pinned** (account email-migration awaiting provider); $0.50
 
 ## Controls & outcome
 GOLD **11/22 preserved (no flip)** — AWD.01 remains an open build unit; GPD.16/17/19, DataForSEO binding/acquisition, and live browser acceptance stay pinned. PricesAPI trial unchanged; PIA.01–11 + Package 6 pinned. $0 cash, 0 Lovable credits, no new integration, no chargeable schedule activated; country + tenant isolation and provider permissions preserved.
+
+---
+
+# §AWD.01-B — Identity-integrity correction + completion prep (2026-12-12, mig_449/450)
+
+DataForSEO pinned (email-migration); $0.50 preserved unspent. $0 cash, 0 Lovable, no chargeable call, no schedule activated. Simulated-JWT = backend verification only (NOT browser acceptance).
+
+## §1 Corrected identity taxonomy (supplier-native ≠ independent exact)
+mig_447 wrongly promoted BOUND supplier resolutions to INDEPENDENTLY_VERIFIED_EXACT. Provenance proves the three bound rows are **supplier-native** (origin SUPPLIER_FIRST_EXACT_BINDING / FOUNDER_SUPPLIER_RESEARCH_PROJECTION; opportunity identity_basis=platform_id=`candidate:pid:cjdropshipping:*`; one note: "NOT market-first concrete evidence"). `mig_449` rewrites `fn_awd_identity_class` to the six required classes and emits **SUPPLIER_NATIVE_VERIFIED** (`is_independently_verified_exact=false`, `is_supplier_native_verified=true`) for them. INDEPENDENTLY_VERIFIED_EXACT now requires genuine independent market-side authoritative identity + supplier match (none exist today — consistent with Package 5). Six classes: CATEGORY_RESEARCH · GENERIC_PRODUCT_SPECIFICATION · COMPARABLE_PRODUCT_IDENTITY · SUPPLIER_NATIVE_VERIFIED · INDEPENDENTLY_VERIFIED_EXACT · BRANDED_EXCLUDED/AMBIGUOUS. Selftest updated: lens clip → SUPPLIER_NATIVE_VERIFIED (not independent); humidifier → GENERIC_PRODUCT_SPECIFICATION; no-resolution → CATEGORY_RESEARCH — 3/3 pass.
+
+## §2 Legacy-state conflict resolved at the single canonical boundary
+No scoring/profitability/publication/recommendation path reads the legacy `CONCRETE_IDENTITY_RESOLVED` token (only a selftest did). The one identity acceptance authority is `fn_product_decision_customer`, which computes the `exact_identity` gate (`p_identity_ok` → `fn_high_potential_eligibility`) as `identity_basis NOT IN ('','name','title','heuristic','inferred','guess','unknown')`. **'normalized_name' (category-level) was not excluded**, so a category product passed the exact-identity gate. `mig_449` adds `'normalized_name','canonical_url'` to that list via a **server-side surgical replace** (no competing authority, no hand-copy of the 9.3KB keystone). Verified: humidifier GB & frame US exact_identity gate `true→false`; lens clip (platform_id, specific product) stays `true` (not over-corrected). Category-level demand can no longer qualify as exact-product demand; supplier-native is surfaced as non-independent by the classifier. Regression: high_potential_gate, autonomous, generic_only, multi_lane, ecom_projection all pass.
+
+## §3 Provider-independent AWD.01 execution — VERIFIED (no fix needed)
+`discovery_lane_registry` governs each lane independently (availability · capability_class · discovery_mode): **KALODATA/COMMERCE = AVAILABLE·AUTONOMOUS·DISCOVERY_CAPABLE** (an independent autonomous lane), DATAFORSEO/SEARCH = AVAILABLE·AUTONOMOUS (pinned; runtime credential gate fail-closes), TIKTOK=BLOCKED_EXTERNAL_APPROVAL, META_AD_LIBRARY=RESEARCH_ONLY/SEEDED, PROBLEM=SEEDED_AVAILABLE. `multi_lane` selftest proves UNAVAILABLE_LANE_EXPLICIT + ZERO_RESULT_LANE_NOT_FATAL + MULTIPLE_LANES_COEXIST → an unavailable DataForSEO lane does NOT block Kalodata. **DataForSEO is not a universal AWD.01 dependency.** No provider is assigned capabilities it lacks (TikTok/Meta correctly RESEARCH_ONLY). PricesAPI trial untouched.
+
+## §6 demo-render B3 — investigated with evidence; corrected to the true invariant
+NOT a country-isolation defect: the synthetic ingest returns a candidate BATCH (SUCCESS_WITH_CANDIDATES; projected=N), `B6_country_isolation_DE_unchanged` **passes** (US ingest left DE at 48), `B7` tenant-isolation passes. The `+1` assertion wrongly assumed a single-product ingest. `mig_450` corrects B3 to assert the US delta == the **projected count** (stricter; DE isolation still guarded by B6) — not a weakening. Suite now **13/13**.
+
+## §4 Provider-specific operating-cost table (CONFIRMED vs ESTIMATE)
+| Lane / provider | Purpose | Markets | Cost per unit | Proposed daily vol | Est. daily / monthly | Output | Free allowance | Activation control |
+|---|---|---|---|---|---|---|---|---|
+| DATAFORSEO SEARCH | Search-demand discovery/validation | 18 configured | **$0.09 / keyword-market (CONFIRMED, edge probe)** | founder-capped N scopes | ~N×$0.09 (20→$1.80/day≈$54/mo) **EST** | keyword-derived candidates | none | edge budget authoriser + master switch (PINNED on email migration) |
+| KALODATA COMMERCE | Autonomous TikTok-Shop product discovery | 9 enabled (DE/ES/FR/GB/IT/MY/PH/SG/US) | Kalodata account credits/points per rank call **(ESTIMATE — per Kalodata plan; not a fixed USD)** | founder-capped | **EST, per wave** | product-native candidates | per Kalodata account | provider_call budget + emergency stop |
+| CJ | Supplier verification (NOT discovery) | n/a | $0 cash within **1000 req/endpoint/day free quota (CONFIRMED)** + point pool for detail | bounded per approval | $0 cash | supplier identity/variant/stock/freight | 1000/endpoint/day (CONFIRMED) | master switch + fn_cj_execute_gate + budget |
+| PRICESAPI | Retail price evidence / monitoring | trial markets | Trial free to 18 Dec (CONFIRMED); **$49/mo plan EST (PAF recommendation)** | trial cadence | trial = $0 | comparable retail + monitoring | 7-day trial (active) | monitoring trial (preserve; do not alter) |
+| Internal subscriber metering | manual-refresh unit | GB/US/IT/SG active | **1 credit / refresh (CONFIRMED, discovery_credit_price; founder-trial, NOT final subscription price)** | subscriber-initiated | per entitlement | refreshed research | discovery_credit_allowance | fn_discovery_refresh_authorize |
+
+Confirmed: DataForSEO $0.09/call; CJ 1000/endpoint/day; internal 1 credit/refresh; PricesAPI trial active. Estimates: per-day scope volume, Kalodata USD-equivalent, PricesAPI $49 plan.
+
+## §5 Consolidated FRONTEND handoff (pin for separate Lovable authorization — credits NOT consumed here)
+Inspect-first: the backend contracts exist (`fn_ecommerce_product_intelligence` now returns `product_identity.awd_identity_class`; `get_own_discovery_intelligence`; `fn_catalogue_browse_markets`; `fn_discovery_refresh_quote/authorize`; `get_own_saved_product_monitoring`; freshness block). Outstanding FE wiring (exclude already-built Product Research/Workspace surfaces):
+1. **Identity classification badge** — render `awd_identity_class.identity_class` + `is_exact_product_identity`/`is_supplier_native_verified`; never present GENERIC_PRODUCT_SPECIFICATION/CATEGORY_RESEARCH/SUPPLIER_NATIVE_VERIFIED as exact/independent.
+2. **Latest research after login** — load from `get_own_discovery_intelligence` (no refresh/provider call on load).
+3. **Evidence freshness** — surface the reader's freshness (hours/stale) + honest UNKNOWN/PENDING/NOT_AUTHORISED states.
+4. **Country selection + personalization** — `fn_catalogue_browse_markets` (subscriber's enabled markets).
+5. **Manual refresh** — `fn_discovery_refresh_quote` → credit/entitlement confirm → `fn_discovery_refresh_authorize`; show balance before spend.
+6. **Monitoring** — `get_own_saved_product_monitoring` change badges.
+**Estimated Lovable credit requirement: ~1 coordinated medium build (≈ the prior single-build envelope; one assignment, not per-screen).** Pinned for founder authorization; 0 credits spent this turn.
+
+## Files / migrations
+- `supabase/migrations/mig_449_awd_identity_integrity_correction.sql` (applied awd01_identity_integrity_correction)
+- `supabase/migrations/mig_450_awd_demo_b3_true_invariant.sql` (applied awd01_demo_b3_true_invariant)
+
+## Outcome
+GOLD **11/22 preserved (no flip)**; AWD.01 stays OPEN (frontend + live automated acquisition unverified). GPD.16/17/19, DataForSEO binding/acquisition, live browser acceptance, Package 5 outstanding commercial evidence, PIA.01–11, Package 6 — all pinned. $0 cash, 0 Lovable; isolation + provider permissions + PricesAPI trial preserved.
