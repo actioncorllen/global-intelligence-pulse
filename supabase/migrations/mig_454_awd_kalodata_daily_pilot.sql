@@ -1,4 +1,6 @@
--- mig_454 — AWD.01 Final Activation Readiness §1: bounded GB/US/SG daily Kalodata discovery pilot.
+-- mig_454 — AWD.01 Final Activation Readiness §1: bounded GB/US/DE daily Kalodata discovery pilot.
+-- (Markets corrected 2026-12-12: SG replaced with DE per founder; SG stays a supported Kalodata market,
+--  removed from the PILOT only. 1 rank page/market/day · 0.3 cr/day · 14-day · 4.2-cr ceiling unchanged.)
 -- PREPARED, NOT ACTIVATED: the state row defaults active=false and NO cron is scheduled here, so defining
 -- these objects dispatches nothing and spends nothing. Founder activation = set active=true + pilot dates +
 -- pilot_start_balance (from a free balance read) and schedule the cron (see runbook in doc §AWD.01-ACT).
@@ -16,7 +18,7 @@
 create table if not exists public.kalodata_pilot_state (
   singleton            boolean primary key default true check (singleton),
   active               boolean not null default false,
-  pilot_markets        text[]  not null default array['GB','US','SG'],
+  pilot_markets        text[]  not null default array['GB','US','DE'],  -- SG replaced with DE per founder (2026-12-12); SG remains a supported Kalodata market, removed from the PILOT only
   pages_per_market     int     not null default 1,
   candidate_limit      int     not null default 10,
   credit_per_page      numeric not null default 0.1,
@@ -32,7 +34,7 @@ create table if not exists public.kalodata_pilot_state (
   updated_at           timestamptz not null default now()
 );
 insert into public.kalodata_pilot_state(singleton, note)
-  values (true, 'prepared 2026-12-12; inactive until founder activation')
+  values (true, 'prepared 2026-12-12; markets GB/US/DE (SG replaced with DE per founder); inactive until founder activation')
   on conflict (singleton) do nothing;
 alter table public.kalodata_pilot_state enable row level security;
 revoke all on public.kalodata_pilot_state from public;
