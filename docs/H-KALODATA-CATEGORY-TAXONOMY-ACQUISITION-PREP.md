@@ -41,3 +41,17 @@
 3. On receipt of the validated ID→name map, enable `mig_456` `category_ids` overrides for generic-friendly branches (default-OFF until then).
 
 Andrew Lin (andrew.lin@kalodata.com) has already been contacted on category/brand-exclusion questions — **no duplicate correspondence**.
+
+---
+
+## I7 refinement (2026-12-13) — minimum validated-ID sequence + prepared adapter
+
+**L1-only is insufficient for validated overrides.** L1 names (e.g. "Home Supplies") are too broad to safely select generic-sourceable branches; the mig_456 overrides need L2/L3 specificity (e.g. L2 "Humidifiers & Purifiers"). But acquiring the full L2/L3 tree for every branch over-spends. The minimum validated-ID sequence is therefore **staged and branch-gated**:
+
+- **Stage 1 — L1 map (3 calls, GB/US/DE, `category_level:1`).** Builds the top-level `category_id → category_name` map per country. Immediately validates whether our **9 stored numeric IDs** (the Product Detail `pri/sec/ter_cate_id` values: DE 604579/871560/881928, DE 951432/810000/823952, US 600942/845064/600852) resolve to names, and — critically — **whether the same numeric id means the same thing in each country** (IDs are NOT assumed identical across markets; confirm per region).
+- **Stage 2 — targeted L2/L3 (branch-gated).** ONLY for the L1 branches that are *generic-sourceable and launch-relevant* (e.g. Home/Kitchen/Pet/Sports — never branded/regulated branches). For each selected L1 id: `category/rank {category_ids:[<L1 id>], category_level:2}` (and level 3 only if L2 is still too broad to separate generic from branded sub-categories). **Cap: ≤3 L1 branches per country** → ≤3 L2 calls/country; L3 only on demonstrated need. This keeps total taxonomy spend to ~3 (L1) + ≤9 (L2) calls, each hard-capped by a per-market max-calls budget.
+- **L1 vs L2/L3 distinction (for the overrides):** an override `category_id` is only useful if its *level* is known — a mig_456 override must store the id **with** its level and country, because `product/rank`'s `pri/sec/ter_cate_id` filter params are level-specific. Enabling a bare id without its level/country is exactly the ambiguity to avoid.
+
+**Validation gate before ANY mig_456 enablement — all three per id:** (1) confirmed `category_name`; (2) confirmed `category_level` (1/2/3); (3) confirmed applicability **in that specific country** (the id appears in that country's `category/rank`). Until all three hold for an id, its override stays DISABLED.
+
+**Prepared adapter (smallest necessary; NOT deployed):** `supabase/functions/kalodata-category/index.ts` — a standalone `category/rank` adapter that mirrors `kalodata-discovery`'s canonical X-API-Key auth + trusted-server/single-use-nonce gate exactly, adds only the `category/rank` method and a free `balance_probe` pre-flight, and is deliberately **inert**: it makes NO database writes, performs NO product ingestion, and NEVER mutates mig_456 — it returns provider rows (id + name + level + region) for human validation only. It is version-controlled but **not deployed**; it cannot run until the founder deploys it AND opens a separate `KALODATA` budget + master switch + mints a nonce. A standalone file (not a change to the live `kalodata-discovery` pilot edge) was chosen so the active GB/US/DE pilot is untouched. **No chargeable taxonomy request was executed; the reserved daily discovery allowance was not consumed; mig_456 overrides remain DISABLED.**
