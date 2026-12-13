@@ -80,7 +80,7 @@ function extractCategoryRows(b: any): any[] {
   return [];
 }
 function extractBalance(b: any): number | null {
-  for (const c of [b?.data?.balance, b?.data?.credit, b?.data?.credits, b?.balance, b?.credit]) {
+  for (const c of [b?.data?.totalRemain, b?.data?.mainRemain, b?.data?.balance, b?.data?.credit, b?.data?.credits, b?.balance, b?.credit]) {
     if (c !== undefined && c !== null) { const n = Number(c); if (Number.isFinite(n)) return n; }
   }
   return null;
