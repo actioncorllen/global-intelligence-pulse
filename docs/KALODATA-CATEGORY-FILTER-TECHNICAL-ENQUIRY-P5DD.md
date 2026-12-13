@@ -1,0 +1,14 @@
+# Kalodata — Product Rank category-filter technical enquiry (draft for founder to send)
+
+**Prepared:** 2026-12-13 (Assignment D §6). **Status:** DRAFT — founder review + send. **No duplicate:** no prior Kalodata *category-filter* technical enquiry exists in `docs/` or correspondence (existing Kalodata docs cover auth/X-API-Key, rights/permissions, and discovery execution — not the Product Rank category parameter).
+
+**Why:** Strateloq's daily Kalodata discovery calls `POST https://www.kalodata.com/openapi/v1/tiktok/product/rank` with region/language/currency/date_range/sort/page only. The product-discovery model is **generic-only** (branded/IP products are founder-only, excluded from the subscriber catalogue), so we want to bias the Open API product leaderboard toward generic-friendly categories and, ideally, exclude branded results at source. Public docs and the Open Center example body do not document a category-filter field for `product/rank`; a separate `/tiktok/category/rank` endpoint exists but its parameters are not documented, and third-party category IDs come only from the session-cookie web app (region-specific, unofficial, unstable). We will not guess parameters.
+
+**Please confirm, for the official Open API (`/openapi/v1/...`), the following:**
+1. **Category filter on `product/rank`:** Is there a supported request-body field to restrict the product leaderboard to one or more categories (e.g. `category_id`, `categoryId`, `cate_ids`)? If so, please give the exact field name, type, and whether it accepts multiple values.
+2. **Valid category identifiers per market:** The authoritative list of category IDs (and names) valid for each of our active markets — **GB, US, DE** (and, for later, IE, IT, FR, ES, SG, MY, PH). Or the endpoint that returns the category taxonomy per region (e.g. does `/tiktok/category/rank` or a category-list endpoint expose the IDs, and what is its request contract?).
+3. **Brand exclusion:** Any supported option to exclude branded/trademarked products from `product/rank` results (e.g. a `exclude_branded` / seller-type / product-type filter), or guidance on how to identify branded results from the response fields.
+
+**Our use:** one `product/rank` page per market per day (early/emerging bias: `sort=revenue_growth_rate DESC`, `launch_date<30`), well within plan limits. A validated category field + IDs would let us raise the generic/sourceable share without extra spend, markets, or schedule change.
+
+**Config note (internal):** once Kalodata confirms the exact field + validated IDs, they drop into the existing default-OFF per-market `discovery_provider_market_config.kalodata_request_overrides` (migration 456), which merges into the request body (NULL today = byte-for-byte unchanged). No code change is needed to adopt a validated parameter; it stays disabled until validated.
