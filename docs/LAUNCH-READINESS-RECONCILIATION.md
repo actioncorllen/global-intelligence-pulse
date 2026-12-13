@@ -1356,3 +1356,43 @@ Full model in **`docs/E-OPERATING-COST-SCENARIOS-P5E.md`**. Only subscriber-vari
 
 ## E§9 — safeguards & preserved state
 `mig_464` applied (PricesAPI targeted research dispatch; founder-only; reuses edge+ingestion). All temporary switches restored: DFS `research_budget_config` enabled=false/SG/75000/526000, DFS budgets `6732928f`+`a570b1a8` inactive; CJ switch OFF + budget `f57ffd12` inactive; emergency_stop false. Kalodata GB/US/DE pilot untouched (164 persisted, balance 12.4, no manual trigger, no duplicate schedule). PricesAPI trial preserved (monitoring loop untouched; 1 targeted research credit-6 spend within the prepaid trial). **$0 cash beyond the prepaid-trial PricesAPI credits; 0 Lovable; no new integrations/subscriptions/credit purchases.** Preserved: 18 markets + country isolation, founder-only restrictions, Product Asset Lock, billing/membership, invitation-only access, provider rights (DataForSEO/PricesAPI/CJ/Kalodata), GOLD 11/22, Package 5/6, PIA.01–11, service extensions. **Package 5 stays OPEN** — commercial acceptance (E§7 9-area) + publication approval (E§2) remain outstanding.
+
+---
+
+# §P5F — Official Kalodata API Documentation Reconciliation (Assignment F, 2026-12-13)
+
+Full detail: `docs/KALODATA-OFFICIAL-DOCS-RECONCILIATION-P5F.md`. Non-chargeable reconciliation + inspection +
+prepared config. (`www.kalodata.com` not allowlisted here; official params taken from the founder's research,
+corroborated against Strateloq's own stored Product Detail blobs.)
+
+- **§1 CORRECTION:** the earlier "category filtering undocumented" conclusion is **wrong** — `product/rank` documents
+  `category_ids` (+ keyword/unit_price_range/revenue_range/launch_date/delivery_type/need_all/need_image 0|1|2/
+  need_extra/page_size≤100), and `category/rank` returns the taxonomy (`category_id`/`category_name`/`category_level`
+  1/2/3). The category filter is no longer an external enquiry blocker; the P5DD enquiry is marked SUPERSEDED (residual
+  item = validated category-ID→name list only).
+- **§2 reuse:** fn_kalodata_discovery_request, fn_kalodata_ingest_candidates, fn_persist_reference_image/
+  fn_extract_cover_url, mig_456 overrides. No new integration.
+- **§3–4 category evidence + DEFECT:** Kalodata hierarchy field names = **pri_cate_id/sec_cate_id/ter_cate_id** (L1/L2/
+  L3; confirmed from stored kalodata_detail). Ingestion **hardcoded category='tiktok_shop' and discarded the hierarchy**
+  → all 164 persisted discoveries lack a real category id; raw product/rank responses pruned. Stored evidence yields
+  only **3 nameless category-ID rows** (DE 604579/871560/881928 Shark; DE 951432/810000/823952; US 600942/845064/600852
+  Insignia), 2 on branded products → insufficient + nameless to build a validated generic map.
+- **§5–6 image:** need_image=1 already set (official URL, not paid); fn_extract_cover_url already covers master_image_url;
+  fn_persist_reference_image caches REFERENCE_ONLY. **145/164 (88%) already imaged** → pipeline sound, no image defect.
+- **FIX (prepared, mig_465, NOT yet deployed — production apply gated for live-pilot functions):** additive capture of
+  `extended.kalodata_category_hierarchy` {pri/sec/ter_cate_id + delivery_type + product_region} in ingestion (empty when
+  absent; validated non-destructively), + base `page_size` 10→25. After founder deploy, every future **free** daily
+  pilot page populates category IDs at $0.
+- **§7 validated config (prepared, default-OFF):** mig_456 `kalodata_request_overrides` template with official param
+  names (`category_ids`[], `delivery_type`, `need_all`, `page_size`); category_ids left empty pending validated IDs (not
+  guessed). **§8 brand/IP screening PRESERVED** — no native brand-exclusion param exists; fn_is_branded_or_ip_sensitive
+  at publish remains the control.
+- **§9 estimates:** Kalodata sales/GMV reaffirmed as PLATFORM_REPORTED provider estimates, not verified transactions.
+- **§10 page_size/yield:** credits are **per page** (credit_per_page 0.1), independent of page_size → larger page_size =
+  free yield; 4.2 ceiling + schedule unaffected. page_size→25 applied in mig_465; candidate_limit 10→25 left as a
+  founder-approvable, credit-neutral lever (auto-research budget-gated fail-closed).
+- **Additional acquisition required (reported, not taken):** validated category-ID→name list via (a) $0 accumulation
+  from the fixed free pilot, (b) one `category/rank` taxonomy call per market — **undetermined credit cost → needs
+  founder spend authorization + pre-call /account/limits check**, or (c) founder-supplied IDs from the docs; plus
+  **deploy authorization for mig_465**. No chargeable call, no hosted-image purchase, no new integration.
+- **Preserved:** GB/US/DE pilot (bal 12.4, 0.3 spent, 4.2 ceiling, schedule), country isolation, GOLD 11/22, all prior.

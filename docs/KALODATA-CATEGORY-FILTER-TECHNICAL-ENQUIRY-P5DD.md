@@ -1,5 +1,13 @@
 # Kalodata — Product Rank category-filter technical enquiry (draft for founder to send)
 
+> **SUPERSEDED (2026-12-13, Assignment F):** the official Kalodata Open API docs (found by the founder) confirm the
+> `product/rank` category filter is **documented** — `category_ids` (array), plus a `category/rank` taxonomy endpoint
+> returning `category_id`/`category_name`/`category_level`. **Question 1 (category-filter field) and Question 3's
+> mechanism are answered by the docs; the field is `category_ids`.** The only residual external item is the validated
+> **category-ID → name list per market** (Question 2) if the founder prefers it over deriving IDs from the now-fixed
+> free daily pilot (see `docs/KALODATA-OFFICIAL-DOCS-RECONCILIATION-P5F.md`). Keep this draft only if sending the
+> category-ID-list request to the verified recipient below; otherwise it is informational.
+
 **Prepared:** 2026-12-13 (Assignment D §6; recipient verified Assignment E §6). **Status:** READY FOR FOUNDER TO SEND — complete text + verified recipient below. **No duplicate:** no prior Kalodata *category-filter* technical enquiry exists in `docs/` or correspondence (existing Kalodata docs cover auth/X-API-Key, rights/permissions, and discovery execution — not the Product Rank category parameter).
 
 **Verified recipient:** **Andrew Lin — `andrew.lin@kalodata.com`** (Kalodata provider contact of record). Verified from the founder's recovered Kalodata provider email of **2026-11-11** (the same correspondence that supplied the API-authentication and display-rights terms), reconciled into the provider register in BE231/BE233 and the Active-Source Rights Matrix (`docs/legal/STRATELOQ-ACTIVE-SOURCE-RIGHTS-MATRIX-BE231.md`) and audit-correction record (`docs/STRATELOQ-AUDIT-CORRECTION-2-COMMERCIAL-RIGHTS.md`). Reply to that existing thread if still open, otherwise a fresh email to the same address.
