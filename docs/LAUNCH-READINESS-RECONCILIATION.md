@@ -2036,3 +2036,24 @@ Proposed subscription tiers (€29/€59/€119) **preserved pending** actual op
 - Build Evidence row **575** appended. CLI.01 (closed-loop prediction→realized reconciliation) preserved, pinned to post-launch P04, NOT a pre-launch blocker — not re-inspected. PricesAPI Developer plan recorded as a SEPARATE activation decision (no purchase). €29/€59/€119 tiers preserved pending cost validation. `PREPARED_mig_486` removed (superseded by applied mig_486).
 - **Spending/controls preserved:** CJ live switch OFF, emergency_stop unchanged, both reserved CJ calls used ($0, both delisted), 50,000 CJ free points intact; PricesAPI monitoring trial unchanged; DataForSEO/BrightData/Kalodata/Lovable untouched; no new provider enquiries; no Stripe activation.
 - **GOLD: 11/22 ACCEPTED, unchanged.** Commit on `claude/sharp-archimedes-n0l0tl`.
+
+---
+
+# §P5-WR — Workspace Deep Ocean Digital Wave redesign (spec complete, build pending authorization; 2026-12-14)
+
+**Assignment:** founder workspace-wide "Deep Ocean Digital Wave" premium visual redesign of the authenticated workspace. Design direction + source-level implementation approved; **Lovable credit spend explicitly gated** ("consolidate the complete frontend deployment package and report the exact estimated credit requirement"). BE575 confirmed finished first.
+
+**Where the frontend lives:** entirely in the Lovable project `12db6c84-161b-4c23-aac4-e19e8cd24ab1` ("Pulse Implementation", @ `cd2de115`). This git repo holds only Supabase migrations + docs. The only way to change Lovable source is `send_message` (credits), so all work here is $0 read-only inspection + a complete source-level spec; the one cohesive build awaits authorization.
+
+**Inspection (read-only, $0):**
+- Token-driven **dark-first** design system in `src/styles.css` (OKLCH semantic tokens; "components consume tokens, never hard-coded hexes").
+- **One shared shell** `DashboardShell` (`src/components/layout/dashboard-shell.tsx`) wraps all **14 authenticated routes** (sidebar `app-sidebar` + `top-nav` + `mobile-nav` + `app-footer` + `main z-10`). It is the single wiring point for the shared background — covering every workspace route with zero per-page duplication, and never touching `__root.tsx` (which also wraps the out-of-scope public landing page).
+- Reusable premium **foundation already built** (B2-R): `MetricTile`, `GlassCard`, `GradientSectionHeader`, `premium-empty-state`/`error-state`, `StatusIndicator`, `SupplierStatusBadge`, `PageHeader`/`FilterBar`/`WidgetGrid`.
+- **Honest finding:** the workspace is **already a dark premium theme** (deep navy canvas, electric-cyan primary, **dark glass cards**) — *not* "plain white" (that is the public landing page, out of scope). The brief's **light cards `#F5FAFF`/`#10243A`** are therefore a deliberate change to the existing dark-glass cards — flagged as a direction decision (Option A light cards default vs Option B keep dark glass).
+- **No prior Deep Ocean palette** in source → net-new, no duplication. Continues the existing pinned B2-R/B3/B4 redesign; not a parallel workstream.
+
+**Deliverable:** `docs/WORKSPACE-DEEP-OCEAN-REDESIGN-SPEC.md` — complete reuse-first source-level spec: re-skin base `:root` tokens to the ocean palette (navy/ocean/deep-teal/electric-cyan/royal-blue/violet, gradients, charts); ONE `WorkspaceBackground` component (CSS/SVG digital-wave — no third-party images, optimized, seamless on long scroll, `prefers-reduced-motion`-aware, responsive) wired into `DashboardShell`; light blue-tinted cards + panels that preserve every evidence field (images, attribution, titles, country prices, estimated revenue/sales, growth, supplier verification, opportunity classification, evidence confidence, freshness, **estimated profitability**, research-only/copyright notices); cyan active nav; a11y (contrast, focus, dialog layering, no horizontal overflow, mobile nav, reduced motion). Preserve founder-only gating (Store/Creative/Campaigns), all routes, the Strateloq logo, and all authorized data pipelines; no backend change; do not alter public landing/auth/legal pages.
+
+**Credit estimate / authorization:** one cohesive build **~10–18 Lovable credits** (ceiling 25); Option B (keep dark glass, background+accents only) **~6–10**. **No credits spent until the founder authorizes and confirms the card direction.** Verification (npm tests/typecheck/prod build + founder visual sighting desktop/tablet/mobile across 9 surfaces) runs in the authorized build; **no authenticated browser verification is claimed from this cloud session.**
+
+**Tracker:** pinned as **WR.01** in "📌 PINNED — Product Discovery" (continues B2-R/B3/B4; not a duplicate). Build Evidence row **576**. **GOLD 11/22 ACCEPTED — unchanged** (a visual redesign advances no GPD unit). CLI.01 and all unrelated pins preserved. Spending controls preserved (no provider calls, no paid generation, no billing activation, no Lovable spend).
