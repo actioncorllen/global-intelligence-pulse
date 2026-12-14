@@ -1,10 +1,16 @@
 -- =====================================================================================
--- PREPARED (NOT APPLIED) — mig_490 / BE585 / L05 Internal Evidence Integrity
+-- mig_490 / BE585 / L05 Internal Evidence Integrity
 -- Assembler market-price lookup: case-normalization correction
 -- =====================================================================================
 --
--- STATUS: PREPARED — awaiting explicit founder production authorization.
---         Do NOT apply without an explicit "Deploy mig_490" instruction.
+-- STATUS: APPLIED 2026-12-14 on explicit founder authorization ("Deploy mig_490").
+--         Post-apply: fn_be585_assembler_case_selftest() => passed:true. A targeted
+--         re-evaluation refresh of the 7 affected existing evaluations was then run
+--         (observed_market_price now surfaces the cleared PricesAPI price; all 7 stay
+--         WATCH). Two products that carried eBay MARKETPLACE_ACTIVITY signals
+--         (cda3f71a GB cool-mist, e453eed4 GB star-projector) were re-evaluated from a
+--         PricesAPI-only band so eBay drives neither their display nor their scoring.
+--         The delisted 550ml diffuser (701df597 DE) was NOT re-created.
 --
 -- WHY (demonstrated internal evidence-integrity defect)
 -- -----------------------------------------------------------------------------
