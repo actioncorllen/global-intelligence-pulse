@@ -1,6 +1,12 @@
 -- PREPARED_mig_488 — BE581 / EB.01 — Competitor-intelligence rights-enforcement reader gate.
--- STATUS: PREPARED, NOT APPLIED. Production deployment requires explicit founder authorization
---         (BE581 §5/§7: dev-prepare only; no unauthorized production deployment).
+-- STATUS: APPLIED to production (Strateloq Technologies, nxaunmyihhjixxxljcqt) 2026-12-14 on explicit
+--         founder authorization ("Deploy mig_488"). Deploy verified: fn_eb01_competitor_rights_selftest
+--         4/4 (net-zero); regression fn_product_competitor_evidence_selftest 6/6 (eBay excluded:
+--         excluded_uncleared_offers=157; DataForSEO GB positive control OBSERVED 5 offers £33.99–£39.99
+--         intact), fn_ecommerce_intelligence_contracts_selftest 6/6, fn_dataforseo_demand_sellers_selftest
+--         12/12, fn_brightdata_integration_selftest 10/10, fn_pricesapi_canonical_integration_selftest 7/7;
+--         live fn_pmc_summary: eBay-only product -> direct 0 / price UNKNOWN; BrightData product ->
+--         direct 40 / VERY_HIGH (authorized evidence preserved). GOLD 11/22 unchanged.
 --
 -- ── Demonstrated defect (founder authenticated-workspace screenshots) ────────────────────────────
 -- Restricted eBay marketplace observations were reaching subscriber-facing competitor intelligence.
