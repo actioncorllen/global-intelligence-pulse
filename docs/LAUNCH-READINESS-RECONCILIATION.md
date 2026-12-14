@@ -2221,3 +2221,78 @@ Founder authorized ("Deploy mig_490"). **`mig_490` applied to production** (`nxa
 **Profitability unchanged and honest:** surfacing the price did not and cannot force a profitable verdict — Rain Cloud stays `PROFITABILITY_UNKNOWN` (NO_SUPPLIER_BINDING; no landed/freight, no exact binding). No independent GB shipping estimate exists; no fabrication.
 
 **L05 internal evidence integrity is COMPLETE and technically CLOSED.** The PREPARED file was renamed to `mig_490_be585_l05_assembler_market_case_normalization.sql`. Build Evidence row **586**; L05 row set to DEPLOYED/technically-closed. **GOLD 11/22 ACCEPTED — unchanged.** Zero Lovable credits, zero provider calls, WR.01 ON HOLD, CLI.01 pinned. Outstanding items are external/founder only: exact supplier identity / official URL / variant verification (GPD.16/19), a landed-cost input for Rain Cloud GPD.17, and the commercial GOLD acceptance decision. **L06 is the next launch-execution step.**
+
+# §P5-L06 — BE586: subscriber QA + commercial readiness without Lovable expenditure (2026-12-14)
+
+Founder directed L06 ("Subscriber QA and commercial benchmark") be advanced using existing authorization only. **Zero Lovable expenditure, zero external provider calls, no live billing activation, no real customer charges, no unauthorized production deployment, no unrestricted public signup, no workspace redesign.** L07-B Lovable build pinned until founder authorization following credit renewal; WR.01 separately ON HOLD; GOLD 11/22 unchanged.
+
+## §1 — BE585 / mig_490 closure confirmed from production (not memory)
+Production migration history contains mig_488 (`be581_eb01_competitor_rights_reader_gate`), mig_489 (`be581_eb01_assembler_market_price_rights_gate`) and **mig_490 (`be585…assembler_market_case_normalization`) — APPLIED; not re-run.** Verified live: the assembler compares `lower(mpo.market)=lower(p_country)` (country-case normalization in place); the 7 affected PricesAPI evaluations carry `observed_market_price` source **PRICESAPI** (Rain Cloud GB £40.16 retrievable); invariant **0** eBay-sourced `observed_market_price`, **7** PricesAPI; `fn_eb01_competitor_rights_selftest` 4/4 and `fn_be585_assembler_case_selftest` passed (mig_488/489 rights enforcement preserved). Isolation fail-closed (panel `forbidden_reference`, readers `unauthenticated`/cross-tenant rejected). **L05 technical completion is confirmed and is reconciled separately from the still-outstanding external commercial evidence** (exact supplier identity / official URL / variant verification for GPD.16/19, and a landed-cost input for GPD.17) — those remain external/founder dependencies and do not reopen L05's technical closure.
+
+## §2 — Subscriber QA (backend selftests + harness; all green)
+Every executable check passed, reusing the existing `fn_*_selftest` harness + `fn_research_orchestrator_selftest`:
+
+| Requirement | Evidence | Result |
+|---|---|---|
+| Approved founding-member access | `fn_founding_access_control_selftest` | 12/12 |
+| Tenant + country isolation | `fn_product_competitor_evidence_selftest` (cross-tenant rejected) · `fn_research_orchestrator_selftest` (foreign_tenant_not_authorized, unsupported_market_rejected) · `fn_workspace_search_selftest` 8/8 · `fn_pricesapi_canonical_integration_selftest` (country isolation) | PASS |
+| Product discovery + evidence retrieval | `fn_product_explorer_selftest` 10/10 · `fn_research_orchestrator` (6-category attempts) · `fn_product_competitor_evidence_selftest` 6/6 | PASS |
+| Supplier + profitability UNKNOWN handling | `fn_product_profitability_assessment_selftest` 6/6 · `fn_net_profit_vs_screening_selftest` 6/6 · `fn_product_supplier_state_selftest` 5/5 | PASS |
+| Research allowance reservation / settlement / refunds | `fn_feature_allowance_selftest` 29/29 · `fn_research_budget_selftest` 14/14 · `fn_metering_integrity_selftest` 7/7 · `fn_research_orchestrator` (metering fail-closed; cache-reused unmetered) | PASS |
+| Cache reuse + duplicate request prevention | `fn_research_orchestrator_selftest` → `cache_reused_default_freshness_unmetered` + `own_wrapper_is_metered` | PASS |
+| Subscriber denial of founder-only store / campaign / creative | `fn_founder_only_access_matrix_selftest` · `fn_creative_studio_founder_only_selftest` 8/8 · `fn_paid_access_selftest` 17/17 | PASS |
+| Versioned terms acceptance enforcement (backend) | `fn_terms_acceptance_selftest` 7/7; in-force version `2026-12` (record/stale-reject/idempotent/unauth) | PASS |
+| Subscription entitlement boundaries | `fn_billing_selftest` 36/36 · `fn_billing_checkout_gate_selftest` PASS · `fn_paid_access_selftest` 17/17 · `fn_feature_allowance_selftest` 29/29 | PASS |
+
+**Genuine remaining AUTHENTICATED QA requirements (NOT coverable by backend selftests; not treated as browser acceptance):**
+1. **Save → reopen → compare → monitor** positive journey — the readers (`get_own_saved_products`, `fn_monitor_saved_products`, `fn_saved_product_evidence_snapshot`, `fn_saved_product_monitor_changes`, `get_own_saved_product_monitoring`) are `auth.uid()`-gated; mechanisms exist and are fail-closed, but positive acceptance needs a signed-in founding-member session (no backend selftest exists for this journey).
+2. **Terms acceptance + pricing-tier + estimated-net disclaimer UI** — the backend is verified (above), but the subscriber-facing surfaces are the pinned L07-B build (§5), not yet shipped, so the signed-in confirm-blocked-until-accepted / re-acceptance-banner / pricing / disclaimer flows cannot yet be browser-accepted.
+Both require an authenticated QA/founding-member session (and, for item 2, the L07-B build after credit renewal) — they are the only L06 QA items the backend cannot close.
+
+## §3 — Stripe readiness and test sequencing (reconciliation; nothing activated)
+Plan config (verified `billing_plan`): Starter €29 — **no Stripe price (test/live)**; Growth €59 — **test + live present**; Pro €119 — **no Stripe price**; legacy `ecommerce_monthly` €0 inactive. All `active=false, pilot_only=true`. Entitlements: 4 COMP, 0 paid.
+
+Deployed Stripe integration (edge functions, not in this repo — Lovable/Supabase-managed): canonical **`stripe-webhook`** (v32, signature-verified HMAC-SHA256 + 300s tolerance, fail-closed without a secret), plus `billing-checkout`, `billing-portal`, `billing-availability`, `billing-admin-setup`, `stripe-card-setup`. (`billing-webhook` is a retired 410 stub — subscription events consolidated into `stripe-webhook`.) The webhook handles the full lifecycle — `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed` (→ PAST_DUE), `checkout.session.completed` (mode=subscription) — via `fn_billing_apply_event` → `account_entitlement` (status / current_period_end / cancel_at_period_end / trial_end). **Idempotency** via `billing_event.provider_event_id`. **Server-side price matching requires `billing_plan.active=true` + `provider='stripe'` + exact price-id match**, and `auth_user_id` is taken only from server-set subscription metadata. **Live subscription charges are OFF by default** behind a dedicated dormant flag `STRIPE_SUB_LIVE_ALLOWED` (independent of the wallet's live flag); test events use the TEST key + `provider_price_id`.
+
+**Exact founder actions to create the missing Starter & Pro Stripe prices (reuse the existing Stripe product used for Growth — do NOT create duplicate products):**
+1. In Stripe (test mode) open the existing Strateloq product (the one carrying Growth's price). Add a recurring price €29.00/month → copy its `price_…` id → set `billing_plan.provider_price_id` for `strateloq_starter`. Repeat €119.00/month → `strateloq_pro`.
+2. Repeat the two prices in **live** mode → set `provider_price_id_live` for Starter and Pro. (Growth already has both.)
+3. Do NOT flip `active`/`pilot_only` or set `STRIPE_SUB_LIVE_ALLOWED` yet — those are the go-live steps (§ below).
+
+**End-to-end TEST-MODE validation sequence (no live charges; `STRIPE_SUB_LIVE_ALLOWED` stays unset):**
+a. Temporarily set the tier's `active=true` (test) so the webhook's price-match passes. b. Create a test subscription via `billing-checkout` with a Stripe test card → `checkout.session.completed` → confirm `account_entitlement` row ACTIVE for the auth user. c. Trigger `invoice.paid` (renewal) → entitlement period extended. d. Trigger `invoice.payment_failed` → status PAST_DUE. e. Cancel → `customer.subscription.deleted` → entitlement revoked/cancel_at_period_end. f. Re-deliver a processed event → confirm `billing_event` idempotency (no duplicate apply). g. Confirm allowance reset on renewal via `feature_allowance_period`. h. Revert `active=false` after the test. Reuse `fn_billing_selftest` / `fn_billing_checkout_gate_selftest` for assertions. **Invitation-only founding-member registration and founder-approved access are preserved throughout.**
+
+## §4 — Commercial cost validation (verified vs assumption vs NEEDS INVOICE; variable cost NOT dismissed)
+Verified unit inputs: prices €29/€59/€119 (billing_plan); research-action allowances 30/100/250 (plan_feature_allowance); DataForSEO per-run cap **$0.075** (`research_budget_config`, currently `enabled=false`); PricesAPI monitoring **~$49/mo flat** post-trial (trial ends 2026-12-18); Stripe EEA ≈1.5%+€0.25. **NEEDS INVOICE:** Kalodata $/credit, Supabase, Lovable, domain/email, Kalodata plan $/mo. Assumption (flagged): USD→EUR ≈0.92; Kalodata detail ≤0.1 cr/research-action worst-case.
+
+Per-subscriber **variable** provider cost scales with research actions (NOT ~zero — the first requester of any fresh product/market pays even though cache reuse lowers the average; `research_orchestrator` confirms cache hits are unmetered but misses are metered). Worst-case (DataForSEO search-demand enabled, no cache) + Stripe fee, EEA net:
+
+| Plan (net after Stripe) | 25% util | 50% util | 100% util | Verified variable (DataForSEO) | Unpriced variable |
+|---|---|---|---|---|---|
+| Starter €29 → €28.32 | 7.5 actions → ~€0.52 | 15 → ~€1.04 | 30 → ~€2.07 | $0.075/action | +0.1 cr/action Kalodata (NEEDS INVOICE) |
+| Growth €59 → €57.87 | 25 → ~€1.73 | 50 → ~€3.45 | 100 → ~€6.90 | $0.075/action | +0.1 cr/action Kalodata (NEEDS INVOICE) |
+| Pro €119 → €116.97 | 62.5 → ~€4.31 | 125 → ~€8.63 | 250 → ~€17.25 | $0.075/action | +0.1 cr/action Kalodata (NEEDS INVOICE) |
+
+Gross contribution after Stripe + the **verified** DataForSEO variable stays positive at every utilization (Starter ≥€26.25, Growth ≥€50.97, Pro ≥€99.72 at 100%). **Shared discovery + the PricesAPI ~$49/mo monitoring + Kalodata pilot are FIXED monthly costs amortised across all subscribers, not per-subscriber variable.** **Verdict: pricing CANNOT yet be declared commercially sustainable** — it is contribution-positive on the verified variable, but true net margin and break-even require the two missing numbers: (i) Kalodata $/credit (the only per-subscriber variable not yet priced) and (ii) the fixed-infra invoices (Supabase + Lovable + domain/email + Kalodata plan; PricesAPI alone ~$49/mo is known). Break-even ≈ Fixed monthly F ÷ net price per subscriber; F is unquantified pending invoices.
+
+## §5 — L07-B prepared (no credits spent); confirmed entirely outstanding
+Lovable source inspected read-only (grep, zero credits): **all four L07-B items are absent from the deployed frontend** — Terms "Licensed Content and Third-Party Data" (§9A) 0 hits; `fn_record_terms_acceptance` wire-in 0 hits; `estimated_net_profit_state` disclaimer 0 hits; pricing still renders **"Plans coming soon"** (`src/components/onboarding/membership-steps.tsx:81`). The applied backend is preserved (`mig_487` terms-acceptance, `fn_terms_acceptance_selftest` 7/7; profitability-panel v2 contract). **Consolidated outstanding L07-B frontend package (exact, for execution after credit renewal — do NOT build now):**
+1. Terms §9A–9D licensed-content / research-only-images / account-security / infringement provisions in the Terms page component (text drafted in docs/L07A §1.1).
+2. Server-enforced acceptance at membership confirm: read `terms_policy_version.current_version`, call `fn_record_terms_acceptance(version)`, block activation on `ok=false`.
+3. Founding-member re-acceptance banner (reuse `membership-banners.tsx`) when `fn_terms_acceptance_current()=false` (covers the 4 COMP members).
+4. Estimated-net-profit disclaimer surfacing in the profitability panel (render only for `ESTIMATE_*` states, never `PROFITABILITY_UNKNOWN`, always with the disclaimer + "not a guaranteed/realized result").
+5. Subscription-tier presentation: replace "Plans coming soon" with the €29/€59/€119 tiers (reuse `subscription-plans-view.tsx`).
+Estimated ≈8–12 Lovable credits (one consolidated build). Acceptance after build: re-run `fn_terms_acceptance_selftest` + signed-in walkthrough (confirm blocked-until-accepted; banner clears once; disclaimer shows for evidence-backed and withholds for UNKNOWN; pricing visible).
+
+## §6 — L06 reconciliation
+L06 recorded as **verified-by-requirement** on the backend (all nine QA areas green) with the two authenticated-session items and the L07-B FE explicitly outstanding. **L07-B frontend execution pinned separately from WR.01** (both ON HOLD: L07-B until credit renewal + founder authorization; WR.01 until separate founder authorization). CLI.01 preserved as founder-only commercial-feedback, pinned post-launch. No duplicate assignment created; no unverified requirement marked complete; GOLD 11/22 unchanged.
+
+**Sequential founder action list (commercial activation — all founder/external; none executable here):**
+1. Create Starter + Pro Stripe prices (test + live) reusing the existing product; record `provider_price_id(_live)` (§3).
+2. Run the test-mode subscription validation sequence (§3 a–h); confirm entitlement grant/revoke + idempotency + allowance reset.
+3. Supply invoices — Kalodata $/credit, Supabase, Lovable, domain/email, Kalodata plan $/mo — to finalise variable cost, fixed F and break-even (§4); confirm pricing sustainability before go-live.
+4. Authorize the consolidated L07-B Lovable build (≈8–12 credits) after credit renewal (§5); then run the two authenticated-session QA items (§2).
+5. At go-live: set the public tiers `active=true` + resolve `pilot_only`; set `STRIPE_SUB_LIVE_ALLOWED='true'` for live subscription processing; confirm `card_enforcement`/`require_live_card`.
+6. Founder GPD.01 launch-scope acceptance (display-cleared providers only; DataForSEO/Google display stays OFF).
+
+Build Evidence row **587**. Zero Lovable credits, zero provider calls, no billing change, no deployment in BE586. GOLD 11/22 ACCEPTED — unchanged.
