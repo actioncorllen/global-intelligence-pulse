@@ -2093,3 +2093,12 @@ Founder reported BE578 was *technically* successful but **not visually accepted*
 - **eBay (§8):** recorded as a **separate rights-enforcement pinned item (EB.01)** — eBay competitor/seller observations stay retained-but-display-gated per BE380/BE381/BE383 until display rights are confirmed; **no competitor-logic/provider-permission/backend change was made during WR.01.**
 - **Scope verified (diff):** **8 files** — `styles.css`, `workspace-background.tsx`, `app-sidebar.tsx`, `product-explorer.tsx` (+ its image tests), the `workspace-ocean-bg.webp` asset pointer, a layout `AGENTS.md` note, `roadmap.md`. **No backend/`supabase`/route/`__root`/public-page/auth change.** 1,249/1,249 tests + typecheck + production build pass.
 - **State:** **preview only** (`id-preview--12db6c84…lovable.app`), **NOT published/deployed.** Pending founder visual sighting (desktop/tablet/mobile; authenticated Opportunities + the actual "verit" Overview value), then the publish decision. Build Evidence row **579**; WR.01 pinned status updated; EB.01 pinned. **GOLD 11/22 ACCEPTED — unchanged.**
+
+## §P5-WR UPDATE — BE580: WR.01 placed ON HOLD (founder directive; 2026-12-14)
+
+Founder directive (2026-12-14): **put the WR.01 workspace redesign on hold until further founder authorization.** Pinned as **BE580** in the **LIVE MASTER — GOLD** tracker (P02 "Workspace redesigns" status + a dedicated BE580 row in the launch-execution register) and in the **📌 PINNED — Product Discovery** register.
+
+- **All BE577–BE579 completed work preserved:** the Lovable commits (`5ac7eea` / `8f12826` / `c83fcc3`+`c5fba00`), the original ocean-wave WebP asset, and the approved design references remain intact on the **preview**. WR.01 total spend **19.591 / 25 credits**.
+- **Hold terms:** **do not publish** the redesigned workspace; **no further Lovable credit spend** on it; **no new build initiated.** Resume only on explicit founder authorization.
+- **GOLD 11/22 ACCEPTED — unchanged** (a visual redesign advances no GPD unit). EB.01 (eBay rights-enforcement) and all other pins preserved.
+- Build Evidence row **580**; WR.01 pinned status set to ON HOLD.
