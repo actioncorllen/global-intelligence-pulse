@@ -3435,3 +3435,36 @@ The three gaps share one root: the **versioned-terms / copyright legal layer is 
 - **L07-B is NOT closed.** 6/9 verified PASS at the deployed/enforcement layer; 3 GAPs (items 2, 3, 4) in the versioned-terms/copyright legal layer remain.
 - **No Lovable credits consumed. No build performed.** Per directive, the specific missing changes are identified and consolidated above; **authorization is required before any Lovable credit is spent** (and before any early terms-enforcement that would touch existing founding members).
 - Preserved: all rights restrictions, tenant/country isolation, founder-only features (matrix selftest green), founding-member access (4 COMP active), live billing disabled, PricesAPI withhold enforced (flag false), CRO pending, PricesAPI purchase pinned 7 Jan, WR.01 on hold, CLI.01 post-launch. BE586, mig_491, live Stripe config, financial sustainability, GOLD disposition reconciliation remain CLOSED. Build Evidence row 619.
+
+---
+
+# §L07-B-LEGAL-BACKEND-PREP — versioned-acceptance backend prepared (mig_492; zero-Lovable) — 2026-12-15
+> AUTHORIZED zero-Lovable backend preparation for versioned legal acceptance (addresses the GAP-2/3/4 backend half of §L07-B-FE-VERIFICATION). Reuses existing functions/architecture; no recreation. No Lovable credits, no provider calls, no live billing. Applied to prod (nxaunmyihhjixxxljcqt) via execute_sql; file `supabase/migrations/mig_492_l07b_versioned_acceptance_prep.sql`.
+
+## What was done (backend only)
+- **Reconciled the presented version (fixes the premature mig_487 bump).** `terms_policy_version.current_version` was '2026-12' while the deployed `/terms` is the **July 2026** Terms. Set `current_version='2026-07'`, `current_policy_set='terms+privacy'` (July has no Copyright/§9A–9D). The December revision is **staged as pending**: `pending_version='2026-12'`, `pending_policy_set='terms+privacy+copyright'`. → Acceptance now records against the **exact version presented**; the December Terms are **not** recorded while July is displayed (founder constraint 2).
+- **Membership acceptance pathway persists explicit consent (constraint 1).** `confirm_membership()` now `PERFORM`s `fn_record_terms_acceptance(current_version)` on **new** confirmations, before setting `membership_confirmed_at`. Already-confirmed members early-return, so the **four complimentary founding members are never auto-recorded or backdated** (constraint 4). Idempotent (`user_terms_acceptance` PK = `user_id,terms_version`); never blocks confirmation.
+- **Accurate consent record.** `fn_record_terms_acceptance(p_version)` now records the version's `current_policy_set` (so July records `terms+privacy`, December will record `terms+privacy+copyright`) with version + timestamp; still rejects `stale_version` and `unauthenticated`.
+- **Server-side enforcement prepared, INACTIVE (constraints 3, 6).** New `fn_terms_reacceptance_required()` = `enforcement_active AND NOT fn_terms_acceptance_current()`. While `enforcement_active=false` it returns false for everyone → nothing enforced, no founding member disrupted. Granted to `authenticated` (inert now); the FE re-accept banner and any future server gate consult it. **Not** attached to any hard access gate (that stays a later coordinated step).
+- **Safe activation mechanism (constraint 3).** Activation is a single statement, stored in `pending_notes`, to run only after the FE December legal pages publish and verify: `UPDATE public.terms_policy_version SET current_version=pending_version, current_policy_set=pending_policy_set, effective_at=now(), enforcement_active=true WHERE id;` (this will require all members, including the four complimentary founding members, to re-accept the December Terms via the banner — expected; coordinate with the FE).
+
+## Tests (constraint 5) — `fn_terms_acceptance_selftest` v2 = 13/13 PASS, 0 fail
+CURRENT_FALSE_BEFORE; ACCEPT_CURRENT_OK (records version `2026-07` + policy_set `terms+privacy` + timestamp); CURRENT_TRUE_AFTER; **STALE_REJECTED** (`stale_version`, expected `2026-07`); **IDEMPOTENT_NO_DUP** (duplicate submission); REACCEPT_FALSE_WHEN_FLAG_INACTIVE; REACCEPT_FALSE_WHEN_ACCEPTED_AND_ACTIVE; **REACCEPT_REQUIRED_WHEN_ACTIVE_AND_NOT_ACCEPTED** (enforcement works once activated); REACCEPT_FALSE_AFTER_RESTORE; **UNAUTHENTICATED_REJECTED**; CURRENT_FALSE_WHEN_UNAUTH; **NO_RESIDUE** (fixture rollback leaves 0 rows — no fabricated consent); **ENFORCEMENT_RESTORED_INACTIVE**. All fixture writes and the temporary enforcement flip are rolled back (EXCEPTION-guarded so an error can never leave enforcement on).
+
+## Final production state (verified)
+`current_version=2026-07`, `current_policy_set=terms+privacy`, `pending_version=2026-12`, `pending_policy_set=terms+privacy+copyright`, **`enforcement_active=false`**; `fn_terms_reacceptance_required()=false`; `user_terms_acceptance=0 rows`; members active=5; **4 COMP entitlements preserved**; nothing suspended.
+
+## Minimum remaining FRONTEND scope (constraint 7 — not built; separate Lovable authorization)
+One consolidated December legal-revision FE package, to publish together with the one-statement backend activation:
+1. **Copyright & Licensed Content route** (reuse the existing saved copyright policy doc from L02; do not recreate) — e.g. `/copyright` via the existing `LegalLayout`.
+2. **Terms §9A–9D + correct version/date** — add the Copyright & Licensed Content clauses to `/terms`; set the displayed version/date to match `pending_version` (December), replacing the stale "July 2026" label.
+3. **Explicit versioned acceptance wiring** — onboarding confirm calls `fn_record_terms_acceptance(<displayed version>)` (backend pathway ready; `confirm_membership` already records the presented version as a server-side safety net).
+4. **Copyright policy links** — add the copyright link alongside Terms + Privacy in the `ob-terms` acceptance checkbox and the footers.
+5. **Terms re-acceptance banner** — consult `fn_terms_reacceptance_required()`; on confirm call `fn_record_terms_acceptance(current_version)`.
+Estimate ~5–10 Lovable credits. Backend activation = the one `pending_notes` statement, run WITH the FE publish.
+
+## Launch-date assessment (constraint — do NOT auto-move to 7 Jan)
+The commercial launch date is **not** moved to 7 January and is **not** bound to the PricesAPI purchase. The reduced-scope launch (PricesAPI dormant; comparable pricing withheld/UNKNOWN via the mig_491 gate — verified honoured live) remains **viable independently**. The launch legal gate is the December legal-revision FE publication above (+ the backend activation statement), plus the separately-tracked CRO certificate and the L08 billing activation — none of which depend on the 7 Jan PricesAPI date. PricesAPI commercial display turns on at paid activation (pinned 7 Jan) via `commercial_display_active=true`, independently of launch. Build Evidence row 620.
+
+## Preserved
+Four complimentary founding-member accounts; tenant/country isolation + founder-only (unchanged); PricesAPI withhold (flag false); live billing disabled; CRO pending; WR.01 on hold; CLI.01 post-launch. BE586, mig_491, live Stripe configuration, financial sustainability remain CLOSED.
