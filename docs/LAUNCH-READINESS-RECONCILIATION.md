@@ -2559,3 +2559,19 @@ No backend/Stripe/security change; no live charges; no Lovable spend. Awaiting f
 - **Founder steps:** in the running simulation, open the customer → set default payment method to **4000 0000 0000 0341** → **Advance time** to **16 Feb 2027** → renewal payment fails. Then Claude verifies `invoice.payment_failed` applied + entitlement PAST_DUE + access suspended.
 
 No backend/Stripe/security change; no live charges; no Lovable spend. Build Evidence row **599**. Awaiting founder execution of the failed-payment step.
+
+---
+
+## §P5-L06 FINAL-13 — Failed-payment simulation VERIFIED (2026-12-15)
+
+Founder set the failing card (…0341) as default and advanced the clock to 17 Feb 2027; dashboard showed Pro status Active→**Overdue**, period 15 Feb–15 Mar 2027. Independent backend verification of all 7 requested points:
+
+1. **invoice.payment_failed received + HMAC-verified** — present in `billing_event` (sole writer `fn_billing_apply_event`, behind the edge's 400-on-bad-signature gate). Stripe dunning produced **two** failed attempts: `evt_1UmwTsLJ39O6Uk8Cg9r51tID` (14:13:27) and `evt_1UmwTwLJ39O6Uk8CW7nhyKq7` (14:13:31), interleaved with `customer.subscription.updated` — all `applied=true, status=processed`. ✓
+2. **Applied to the correct subscription + tester** — every event bound to `provider_subscription_id=sub_1Umvy0LJ39O6Uk8CrhMeSDtN` and `auth_user_id=1b0fa0a6-c842-4b95-bf1e-4406807cb727`. (The earlier `count=1` self-check read false only because there are two failed attempts, not one — not a defect.) ✓
+3. **Entitlement → PAST_DUE** — `account_entitlement` status **PAST_DUE**, plan still `strateloq_pro`, amount 11900, period_end advanced to 2027-03-15, `updated_at 14:13:33` = last event (webhook-driven). ✓
+4. **Paid access suspended** — `fn_entitlement_active('PAST_DUE', 2027-03-15)=false`. ✓
+5. **Onboarding → ENTITLEMENT_INACTIVE** — `fn_member_onboarding_state.access_state=ENTITLEMENT_INACTIVE`, `entitlement_active=false`. ✓
+6. **Idempotency + isolation** — all subscription event ids unique (`unique(provider,provider_event_id)`); 0 other tenants bound to the sub/customer. ✓
+7. **No unauthorized grants / other changes** — allowances unchanged at the Pro tier (research 250/images 250/video 120/journeys 20/tracked 200); no COMP, no ACTIVE re-grant, no escalation; only the designed PAST_DUE transition occurred. ✓
+
+**Failed-payment: PASS.** The full subscription lifecycle — checkout → active → renewal → failed-payment/PAST_DUE — is now validated genuine end-to-end for all three tiers' webhook handling. Per founder: proceed to **final Pro cancellation** (founder: Finish simulation / cancel `sub_1Umvy0…` in the sandbox) + **§4 restore** (remove the actionncube67 allowlist row; set strateloq_starter/growth/pro `active=false`; `STRIPE_SUB_TEST_ALLOWED=false` (founder edge secret); clear the test entitlement/allowance rows; preserve the 4 COMP accounts). No duplicate tests, builds, live charges or Lovable spend. Build Evidence row **600**.
