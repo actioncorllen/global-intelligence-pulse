@@ -3607,3 +3607,36 @@ Usage API 2026-12-15 day total = 4.24006375 (build 4.20 + functions 0.04); has_m
 
 ## Preserved / closed
 Invitation-only; 4 COMP members + access; tenant/country isolation; founder-only; provider rights; PricesAPI display OFF (dormant to 7 Jan); live/test billing OFF (L08 separate). BE586/mig_491–494/Stripe/financial sustainability CLOSED. 18 Dec conditional launch kept. Build Evidence row 624.
+
+---
+
+# §L07-B-FE-AUTHENTICATED-ACCEPTANCE-VERIFIED — Final authenticated verification (reused BE586 test account; zero Lovable; zero chargeable) — 2026-12-15
+> AUTHORIZED "Final L07-B Authenticated Acceptance." Founder accepts the operational wording subject to professional legal review; deployed wording retained; no new build. All verification read-only / isolated-fixture; no global enforcement activation; 4 COMP members untouched.
+
+## 1. Test account reuse (no new accounts)
+BE586 isolated non-COMP tester reused: **actionncube67@gmail.com**, uid 1b0fa0a6-c842-4b95-bf1e-4406807cb727. Confirmed NOT a COMP member, entitlement_rows=0, acceptance_rows=0. Current onboarding state = ENTITLEMENT_REQUIRED (lands at an early gate; the consent checkbox renders only at MEMBERSHIP_CONFIRMATION_REQUIRED, i.e. after entitlement+business+billing).
+
+## 2. Safe authenticated test pathway
+Existing authorized mechanism: the real RPC fn_record_terms_acceptance(p_version) under an authenticated session (auth.uid()). The explicit-consent recorder is the sole writer (confirm_membership writes no acceptance — mig_494). Two equivalent ways to produce the actual record: (a) founder signed-in checkbox at MEMBERSHIP_CONFIRMATION_REQUIRED (browser); (b) a controlled set-auth-context test as the reused test account (service-role test harness). No direct-insert fabrication is used in either.
+
+## 3. Consent record fields — mechanism proven (isolated-fixture self-test, fresh run)
+fn_terms_acceptance_selftest v2 = 13/13 PASS. ACCEPT_CURRENT_OK detail = {version:"2026-12", policy_set:"terms+privacy+copyright", accepted_at:<timestamp>} under the authenticated fixture identity (auth.uid()); CURRENT_TRUE_AFTER. Ledger columns: terms_version, policy_set (default 'terms+privacy+copyright'), accepted_at (timestamptz default now()), source (default 'membership_confirm'), user_id. So all four required fields (version / policy_set / actual timestamp / authenticated user identity) are recorded by the real pathway. The ACTUAL persisted record with the real test-account identity awaits a controlled test acceptance or the next genuine member onboarding (presented to founder).
+
+## 4. Stale-version rejection + no fabrication via confirm
+- STALE_REJECTED (selftest): fn_record_terms_acceptance('2026-07') -> {ok:false, reason:'stale_version', expected:'2026-12'}; UNAUTHENTICATED_REJECTED -> {ok:false, reason:'unauthenticated'}; IDEMPOTENT_NO_DUP.
+- confirm_membership() body inspected (live): contains NO insert into user_terms_acceptance; it only sets membership_confirmed_at after entitlement/business/billing gates and early-returns 'already_confirmed'. => direct membership confirmation CANNOT fabricate terms acceptance.
+- total user_terms_acceptance rows across the system = 0 (no fabricated/auto consent anywhere; 4 COMP never auto-recorded).
+
+## 5. Re-acceptance banner + server-side enforcement (isolated fixtures; NO global activation)
+- Predicate fn_terms_reacceptance_required = enforcement_active AND NOT fn_terms_acceptance_current(). Selftest fixtures: REACCEPT_FALSE_WHEN_FLAG_INACTIVE; REACCEPT_REQUIRED_WHEN_ACTIVE_AND_NOT_ACCEPTED (banner would show); REACCEPT_FALSE_WHEN_ACCEPTED_AND_ACTIVE (accepted user never banner-blocked); REACCEPT_FALSE_AFTER_RESTORE; ENFORCEMENT_RESTORED_INACTIVE (global flag never left active). Selftest flips enforcement only inside its own atomic, EXCEPTION-guarded fixture and restores it OFF.
+- Gate wiring: fn_member_onboarding_state references fn_terms_reacceptance_required and emits TERMS_REACCEPTANCE_REQUIRED (verified by definition inspection; gate_wires_predicate=true), positioned as the last state before READY.
+- Global state left untouched: terms_policy_version.enforcement_active=false. The 4 COMP members evaluated live: READY/READY/BUSINESS_PROFILE_REQUIRED(pre-existing)/READY, all terms_reacceptance_required=false. None disrupted.
+
+## 6. Authenticated desktop + mobile verification
+- Server/content (verified now, read-only, zero chargeable): /copyright, /terms (9A-9D, Dec 2026), /privacy, footer+sitemap links (production, desktop+mobile UA, BE623); PricesAPI commercial display withheld (fn_pricesapi_display_active()=false); founder-only access matrix all_pass=true; terms enforcement off; 4 COMP preserved.
+- Signed-in RENDERED verification (legal consent interface, Product Discovery workspace, profitability panel + disclaimer, PricesAPI withholding surface, subscription plan presentation, founder-only restrictions, country/tenant isolation): delegated to the founder browser pass (§7). Six of seven are checkable now by signing in as a COMP (READY) account; the consent CHECKBOX specifically requires an account at MEMBERSHIP_CONFIRMATION_REQUIRED.
+
+## 7. Founder browser instructions — see report. 8. Lovable balance: day total 4.24 (build 4.20 + functions 0.04); 0 spent in this verification; ~8.43 reserved for demonstrated launch-critical defects only.
+
+## Tracker
+DEPLOYED+VERIFIED+ACCEPTED (server+content + backend authenticated pathway). PENDING FINAL ACCEPTANCE: the signed-in rendered pass + the actual persisted acceptance record (controlled test or real member). GOLD 11/22 preserved. Build Evidence row 625.
