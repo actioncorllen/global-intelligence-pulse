@@ -3205,3 +3205,60 @@ Both function bodies inspected read-only (no provider call):
 - **`fn_product_profitability_panel(p_product, p_market, …)`** is the **SECURITY DEFINER subscriber-facing contract**. It (i) enforces tenant isolation (`auth.uid()` owner or GLOBAL_SAFE baseline), (ii) runs the full `fn_product_decision_customer` engine, and (iii) **withholds every profitability figure** (`estimated_net_profit/margin/cogs` → null; `estimated_net_profit_state` defaults `PROFITABILITY_UNKNOWN`; `is_net_profit:false`) unless the complete evidence chain verifies **in the viewing tenant**: resolved supplier binding + demand + competition + conservative-profit-positive + base-margin ≥ target. In the service/non-authenticated context the clip's supplier binding was not resolvable (`NO_SUPPLIER_BINDING`), and demand/competitor gates were unmet, so the panel returned `PROFITABILITY_UNKNOWN / WATCH / INSUFFICIENT_EVIDENCE` and surfaced **no number**.
 
 **Reconciliation:** the two are **different contracts on different inputs**, and they are **consistent, not contradictory**. The −$3.99 is a hypothetical "if this cost is real at this price" arithmetic from a primitive; the panel is a fail-closed customer contract that refuses to show *any* profitability figure until the evidence is verified in the subscriber's own tenant. Both independently steer **away** from a positive verdict (AVOID vs INSUFFICIENT_EVIDENCE/WATCH); neither fabricates a winner. Notably, even had the binding resolved in-tenant, the panel's eligibility chain still would not emit a positive verdict — `conservative_profit_not_positive` (the −$3.99) and `base_margin_below_configured_target` are among its unmet gates. **Verdict: intentional confidence gate; no defect.** GPD.17 final acceptance remains pending the L07-B authenticated-session FE presentation.
+
+---
+
+# §L07-PRICESAPI-PLAN-CONFIRMED — founder purchase decision, verified Developer-plan specs, suspension + reduced-scope reconciliation — 2026-12-15
+
+> Founder approved the $49/mo Developer plan **in principle**, **purchase PINNED for 7 January 2027**. Founder-verified plan specs below (correcting the 600 figure). PricesAPI chargeable acquisition + monitoring **suspended 18 Dec → 7 Jan** (DB-verified). **No purchase before 7 Jan; no automatic overages; no replacement integration; no duplicate development; `candidate_source_enabled=false` preserved.** GPD/financial reconciliation + reduced-scope-launch viability below. GOLD 11/22 + 3 + 1 + 7 unchanged; no tick flipped; GPD.17 final acceptance stays pending L07-B FE.
+
+## 1. Founder-verified Developer-plan specs (authoritative; supersedes prior estimates)
+| Spec | Value |
+|---|---|
+| Price | **$49 / month** (≈ **€45/mo** at €0.92/$) |
+| Monthly API credits | **30,000** |
+| Live products / lookups | **15,000 live products** *or* **30,000 lookups** |
+| Scheduled refreshes / month | **9,000** |
+| Live searches / minute | **20** |
+| Product lookups / minute | **300** |
+| Max products / search | **10** |
+| Cancellation | **Cancel anytime** |
+
+**Correction (recorded):** the earlier **600-refresh** figure was the **FREE plan**, not the Developer plan. The Developer plan provides **9,000 scheduled refreshes/month** (15× higher). The §L07-PRICESAPI-VERIFY item-2 figure is superseded by this.
+
+## 2. Capacity (corrected UP; not a launch constraint)
+Subscribers never consume PricesAPI credits (acquisition is founder/automation-only; reads are $0). The plan's 30,000 credits / 15,000 live products / **9,000 scheduled refreshes/month** vastly exceed Strateloq's near-term catalogue (a few hundred products) + monitoring watchlist. At the empirical ~6 cr/search-with-offers, 30,000 cr ≈ ~5,000 product-searches/month. Throughput limits (20 searches/min, 300 lookups/min, 10 products/search) far exceed our governed low-volume cadence. **PricesAPI capacity is not a launch constraint at expected scale.**
+
+## 3. Suspension 18 Dec → 7 Jan — GUARANTEED at the DB level (verified; no action taken now, trial not cut short)
+Verified read-only:
+- **Only active PRICESAPI budget** = `AUTOMATION` (`55d210c3…`), `expires_at = 2026-12-18 14:30 UTC`, consumed 144/168. After expiry the adapter's budget gate **fails closed** for every chargeable call — no active budget remains (all ALL-market budgets already inactive).
+- **Monitor-trial tick** (`fn_pricesapi_monitor_trial_tick`, cron job 4, daily 03:07 UTC) self-terminates via `_pricesapi_trial_terminate(…)` on `now() > ends_at`, budget inactive/expired, or budget exhausted. After 18 Dec it fires, immediately self-terminates, and does **no chargeable work** ($0).
+- **Saved-products sweep** (`fn_monitor_saved_products_sweep`, cron job 3) is **non-chargeable** — re-checks stored evidence, **no provider call** (verified in body).
+- `emergency_stop` global kill-switch available.
+- **No path to a chargeable PricesAPI call exists after 18 Dec 14:30** without a *new* active budget with a future expiry — which is precisely the 7 Jan paid activation under founder authorization. The authorized trial runs to 18 Dec unchanged (not ended early).
+- Optional belt-and-braces (not required): cron job 4 may be unscheduled on/after 18 Dec; the budget-expiry gate already makes it inert.
+
+## 4. Data preservation + honest historical labelling (PA.02 retention; never imply current)
+- Existing PricesAPI-derived evidence is preserved under PA.02 (**retention of independently-derived intelligence** + historical storage granted). No deletion.
+- `fn_pricesapi_research_read` **already exposes** `comparable_observed_at` / `exact_observed_at` + a `coverage` note ("current snapshot only, not a 30-day census") and an `observation` block. ⇒ the honest "**Historical — as of [date], not current**" labelling is a **FE rule within the pinned L07-B build** (render observed_at + a staleness indicator once the data is older than a freshness horizon). **No backend change / no new development** needed — the contract already carries the timestamp. During the 18 Dec → 7 Jan dormancy the last observed_at is frozen ≤18 Dec; the FE must label it historical and never present it as current.
+
+## 5. GPD reconciliation under the dormancy window + reduced-scope launch viability
+| Unit | PricesAPI dependency | Behaviour during 18 Dec → 7 Jan dormancy | Reduced-scope launch |
+|---|---|---|---|
+| **GPD.01** | **None** (depends on DataForSEO-Merchant/Google upstream rights) | Unaffected | The one hard blocker — unrelated to PricesAPI; a founder/legal decision |
+| **GPD.08** competitor/distinct-sellers | Comparable retail-competition input | HISTORICAL-labelled (≤18 Dec) + honest UNKNOWN where no fresh data; other sources (Kalodata) unaffected | **Viable** (labelled historical + UNKNOWN; fresh resumes ~7 Jan) |
+| **GPD.10** country-isolated pricing | Comparable price ranges | HISTORICAL-labelled comparable ranges per country; FE render pinned (L07-B) | **Viable** (comparable-labelled; honest staleness) |
+| **GPD.11** saturation | None (UNKNOWN by design) | Unaffected — stays UNKNOWN | **Viable** (correct guardrail) |
+| **GPD.17** profitability | Market-price input | Panel uses last stored (historical, labelled) observation or returns PROFITABILITY_UNKNOWN when stale/absent (fail-closed; no fabrication) | **Viable**; GPD.17 final acceptance stays pending L07-B FE regardless |
+
+**Verdict: a compliant reduced-scope launch remains VIABLE** in the PricesAPI-dormant window. Product Discovery core (Kalodata discovery, DataForSEO search-demand, CJ supplier, profitability engine) does not depend on PricesAPI being live; PricesAPI-derived surfaces degrade gracefully to historical-labelled + UNKNOWN (fail-closed, within PA.02 rights); the only hard blocker (GPD.01) is unrelated to PricesAPI. Requirement: FE labels PricesAPI evidence with its observation date + "not current" when stale (pinned L07-B; backend already supports).
+
+## 6. Financial model update (existing model; PricesAPI becomes a Jan-onward fixed lane)
+- **PricesAPI $49/mo = €45/mo** (€0.92/$) — a **fixed founder/automation operating lane**, NOT a per-subscriber cost. Starts **~7 Jan 2027** (not at a Dec launch).
+- **Operating baseline:** Dec (planned infra, **no PricesAPI**) = **€347/mo**; from ~7 Jan (PricesAPI added) = **€392/mo**.
+- **Per-subscriber contribution margins UNCHANGED** (PricesAPI is fixed, not per-sub): Starter **95.4%** / Growth **94.3%** / Pro **93.5%** (gross revenue net of Stripe + max Kalodata).
+- **Break-even:** fixed base rises €45/mo from Jan ≈ **1–2 additional Starter subscribers** to cover PricesAPI — negligible. Planned-baseline break-even (~13 Starter / 7 Growth / 4 Pro at €347) rises marginally to the €392 base from Jan.
+- Financial sustainability remains **ACCEPTED** within the modelled scope (unchanged).
+
+## 7. Controls / constraints honoured
+No purchase before 7 Jan (and I do not transact — founder purchases on the PricesAPI billing page); no automatic overages (recommend auto-recharge OFF at checkout); no replacement integration; no duplicate development; `candidate_source_enabled=false`; all budget/nonce/emergency-stop controls intact; GOLD 11/22+3+1+7 unchanged; L07-B FE pinned; BE586 closed; CRO pending. Build Evidence row 612.
