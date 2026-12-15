@@ -3497,3 +3497,36 @@ Four complimentary founding-member accounts; tenant/country isolation + founder-
 
 ## Preserved / closed
 Four complimentary founding members + access preserved; tenant/country isolation + founder-only unchanged; live billing disabled; CRO pending; WR.01 on hold; CLI.01 post-launch. BE586, mig_491, mig_492, live Stripe configuration, financial sustainability remain CLOSED. No Lovable credits, provider calls or live billing this assignment. Build Evidence row 621.
+
+---
+
+# §L07-B-FE-LEGAL-BUILD-EXECUTED — consolidated legal-FE build run (Lovable 4.24 cr; preview only) — 2026-12-15
+> AUTHORIZED final build (≤10 Lovable cr). Executed the consolidated spec (docs/L07-B-FE-LEGAL-REVISION-PROMPT.md) in ONE coordinated Lovable build (commit a55af10). Plus a backend safeguard mig_494 (commit 73db7c7). **Build saved to PREVIEW only — NOT published to production; version NOT activated; enforcement OFF. L07-B NOT closed** (pending founder confirmation of §9A–9D wording + production publish + rendered verification).
+
+## Backend safeguard (mig_494, zero-Lovable, applied + committed 73db7c7)
+`confirm_membership()` no longer auto-records acceptance — a direct confirmation RPC can no longer record consent. Acceptance is recorded ONLY by the explicit, checkbox-gated `fn_record_terms_acceptance(<displayed version>)` (satisfies "no acceptance recorded solely through a direct membership confirmation request without explicit consent"). mig_492 reconciliation/recorder/predicate and mig_493 gate preserved.
+
+## Build result (Lovable, commit a55af10)
+- **Credits: build 4.20 + functions 0.04 = 4.24 total** (baseline today was 0; cap 10). All 1,254 tests pass; build clean.
+- **19 files** (verified via diff): NEW `src/routes/copyright.tsx`, NEW `terms-reacceptance-gate.tsx`, NEW `terms-consent.test.tsx` (+AGENTS.md); edited `terms.tsx` (§9A–9D + "December 2026" + §10/§14 incorporation), `membership-steps.tsx` (explicit versioned consent + copyright checkbox link), `onboarding-api.ts` (recordTermsAcceptance), `workspace-access-contract.ts` (+ state/fields), `onboarding-routing.ts`, `onboarding-guard.tsx`, `workspace.tsx`, `billing-return-state.ts`, `site-footer.tsx`, `auth-layout.tsx`, `security.tsx`, `sitemap[.]xml.ts`, `sitemap.test.ts`, `onboarding-flow.test.tsx`, `routeTree.gen.ts`.
+- **Four sound, stricter-than-spec decisions** (all correct): recordTermsAcceptance returns ok only on server `ok:true` (a `stale_version` reply is NOT acceptance); confirm fails closed and shows an error if the server reports no current version (never confirms without a recorded acceptance); the re-accept gate was also wired into `/workspace` (which does not use OnboardingGuard) so that page cannot hang in the re-accept state; the billing-return path treats the re-accept state as active so the member reaches the workspace gate.
+- **Targeted tests added** prove: the presented (server-current) version is recorded BEFORE confirm_membership; no confirm on `stale_version`; no confirm when no version; the re-accept gate submits the presented version and re-reads access; the decoder decodes the new fields; `onboardingStepFor` returns null for the new state.
+
+## Verification done + honest limits
+- **Backend (verified live):** `terms_policy_version` unchanged — `current_version=2026-07`, `enforcement_active=false`, `pending_version=2026-12`; `user_terms_acceptance=0 rows` (no fabricated consent); the 4 COMP members return their existing states (3 READY, 1 BUSINESS_PROFILE_REQUIRED), `terms_reacceptance_required=false` — gate inert, nothing activated.
+- **Diff + tests:** 19 files as specified; 1,254 tests pass incl. the new consent/gate tests.
+- **Could NOT independently render the public page from here:** the Lovable preview URL returns HTTP 401 (unpublished previews require a Lovable login), and there is no app login available for an authenticated onboarding/banner sighting. The build agent's in-sandbox render (/copyright + /terms show December 2026 + §9A–9D + withhold + copyright link; sitemap has /copyright) plus the test suite are the current functional evidence; a public rendered sighting needs the production publish below.
+
+## §9A–9D wording — founder confirmation required before production publish
+Only the Copyright & Licensed Content Policy was supplied verbatim (reproduced exactly at `/copyright`). The Terms **§9B–9D are the build agent's phrasing**, faithfully derived from that approved policy (9A = original platform-IP paragraphs; 9B = licensed content + no resale/redistribution/sublicense; 9C = research-image withhold-not-label; 9D = prohibited use + support@strateloq.com reporting). Because these become the live, binding Terms, they need founder/counsel sign-off before publishing. Deployed text read back verbatim this turn for review.
+
+## Remaining steps to close (no further Lovable credits)
+1. Founder confirms (or edits) the §9A–9D Terms wording.
+2. Publish to production (`deploy_project`) — public rendered verification of `/copyright`, `/terms`, links, sitemap.
+3. **Coordinate version activation** (one statement, enforcement stays OFF): `UPDATE public.terms_policy_version SET current_version='2026-12', current_policy_set='terms+privacy+copyright', effective_at=now() WHERE id;` — so the recorded version matches the displayed December Terms (no mismatch). New members then record `2026-12`.
+4. Production verify (routes, explicit-version submission, banner inert while enforcement off).
+5. OPTIONAL later coordinated step: enable enforcement (`enforcement_active=true`) to require existing members — incl. the 4 COMP — to re-accept the December Terms via the banner. Not done unless founder directs (avoids disrupting founding members).
+6. Close L07-B once the above are verified.
+
+## Preserved / unchanged
+Four complimentary founding members + access preserved; enforcement OFF; version still July (not activated); tenant/country isolation + founder-only + invitation-only untouched; PricesAPI commercial display disabled (mig_491); live + test billing disabled; 18 Dec 2026 conditional launch target kept; PricesAPI dormant to 7 Jan. BE586, mig_491, mig_492, mig_493, Stripe config, financial + GOLD reconciliation remain CLOSED; L08 NOT activated. Build Evidence row 622.
