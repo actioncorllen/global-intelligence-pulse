@@ -3724,3 +3724,29 @@ No logic/consent change; explicit checkbox remains the sole recorder; terms enfo
 
 ## Status
 Membership-confirmation defect = CLOSED (browser-verified). The authenticated consent + membership-confirmation journey is now genuinely verified end to end in a real signed-in browser. L07-B REMAINS OPEN pending the remaining authenticated desktop + mobile subscriber checks (Product Discovery workspace; profitability panel + disclaimer; PricesAPI withholding; subscription plan presentation; founder-only restrictions absent; country/tenant isolation). Build Evidence row 630.
+
+---
+
+# §L07-B-FE-EXPLORE-NAV-DEFECT — Subscriber "Explore" sidebar link routed to the public landing page — 2026-12-15
+> Authenticated subscriber testing (~23:19 UTC) as actionncube67: clicking "Explore" in the workspace sidebar went to the PUBLIC Strateloq landing page. Diagnosed; minimal frontend fix dispatched.
+
+## Root cause (demonstrated, reuse-first inspection)
+Both navigation definitions hardcode the "Explore" item target to the public homepage:
+- src/components/layout/app-sidebar.tsx (`baseAccountNav`): `{ label: "Explore", to: "/", icon: Compass }`
+- src/components/layout/mobile-nav.tsx (`items`): `{ label: "Explore", to: "/", icon: Compass }`
+It is a plain TanStack `<Link to="/">`, so it CLIENT-NAVIGATES to the public landing route. It does NOT sign the user out — the Supabase auth session persists (point 2: redirect only, not a session termination). It is also redundant with the sidebar's separate bottom "Back to Strateloq" link (→ "/").
+
+## Correct existing Product Discovery entry (point 3) — no new system, reuse routes
+The subscriber Product Discovery surface is the workspace Products/Opportunities view: `/workspace?view=opportunities` (rendered "Products" for ecommerce), served by the existing `ReadyWorkspace`/`OpportunitiesSection` over `get_own_discovery_intelligence` + `fn_ecommerce_workspace_intelligence`.
+
+## Point 4 — dropshippers reach Product Discovery WITHOUT analysing a website
+APPROVED_BUSINESS_CATEGORIES = marketing_agencies, creators, local_businesses, coaches, ecommerce. There is NO separate "dropshipping" category — dropshippers are classified as ecommerce, and workspaceLandingFor(category==="ecommerce") returns "ecommerce-product-discovery" (website-INDEPENDENT) for every analysis status (incl. not_started). So a dropshipper lands on Product Discovery without a store website. No separate landing defect.
+
+## Point 5 — existing authorized intelligence without new chargeable research
+The Products view reads get_own_discovery_intelligence / fn_ecommerce_workspace_intelligence, which are READ-ONLY (workspace.tsx: "opening/refreshing performs NO scan and NO paid AI; a discovery run starts ONLY on an explicit URL submission"). Existing authorized product intelligence loads with zero new chargeable research.
+
+## Smallest safe correction (point 6) — frontend only, dispatched
+Repoint "Explore" in BOTH nav files from `{ to: "/" }` to `{ to: "/workspace", view: "opportunities" }` (reuses the existing workspace-view link; no new route, no backend, no redesign, nothing else changed). Dispatched as one minimal Lovable build (task k9arlnztm). Pending: build completion -> diff review -> production deploy -> founder desktop + mobile retest (point 7). The actual credit consumption will be recorded on completion.
+
+## Preservation
+mig_495, the verified December legal acceptance record, membership access/READY, tenant + country isolation, founder-only restrictions (Beta Invitations/My Store/My Campaigns gating untouched), provider rights, and the active test trial entitlement are all preserved. No chargeable provider calls, no live billing. Build Evidence row 631.
