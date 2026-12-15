@@ -2842,3 +2842,51 @@ All four L07-B FE items remain genuinely outstanding in current source (unchange
 - Unblocks: the subscriber-terms leg of **GPD.01** (ACCEPT-CONDITIONAL) + the disclaimer-FE leg of **GPD.17** (ACCEPT-CONDITIONAL).
 
 **Preserved:** BE586 CLOSED; existing architecture, provider permissions and all prior acceptance decisions unchanged; no duplicate FE/legal system; no new integration; no commercial activation; GOLD 11/22+3+1+7 unchanged; no founder acceptance recorded. Pinned until founder authorization.
+
+# §L07-COSTVERIFY — Evidence & cost reconciliation (verified, no acceptance recorded) (2026-12-15)
+
+**Type:** zero-spend verification using connected accounts + existing data. No founder GOLD acceptance recorded (all seven remain conditional/revised/deferred/open per founder direction). No Lovable spend, no provider calls, no publish. Updates the existing tracker with verified evidence only. BE586 closure, architecture, provider permissions, tenant/country isolation and prior acceptances preserved. CRO pending; live Stripe unauthorized.
+
+## 1. GPD.07 — production flag disabled (verified independently)
+The `GPD07_SOCIAL_ATTENTION_RELEASED` flag is an edge-function secret (not DB-readable here). Independent DB evidence confirms social attention is NOT exposed to subscribers: `customer_source_release` holds **5 rows, every one `released=false`** (all DataForSEO-merchant pilot products) — i.e. **no provider source is released to customers at all**, social included. The Kalodata social-attention UI remains the BE314 founder preview at the `/dev` route. GPD.07 stays DEFERRED/optional; flag disabled; keep OFF. No change made.
+
+## 2. Per-feature variable cost (item 8 — verified; NOT assumed free)
+provider_call_ledger has no per-feature column, so costs were traced by provider + the feature→edge mapping (grep of `supabase/`):
+| Allowance feature | Hits a paid provider? | Evidence |
+|---|---|---|
+| research_actions | YES | Kalodata product-detail + DataForSEO dispatch; metered via provider_call_ledger + feature reservation |
+| product_images | **YES** | dedicated edge `supabase/functions/kalodata-product-images/index.ts` → Kalodata image delivery (credit) |
+| video_metadata | **YES** | Kalodata video-metadata (product-detail social) → Kalodata credit |
+| problem_journeys | **UNCONFIRMED — not assumed free** | allowance-gated (0/5/20); no provider edge surfaced in this trace; may invoke an AI model. **Must be confirmed before launch; do not treat as free.** |
+| tracked_products (concurrent) | Holding = none; refresh = research_actions | monitoring holds a slot ($0); a refresh consumes a research_action (already metered) |
+
+**Correction to the earlier "variable ≈ €0" framing:** cash variable cost is ≈€0 at launch because Kalodata is **prepaid + cache-shared** and CJ uses free points — but **product_images, video_metadata and research_actions all consume Kalodata credits**, so the Kalodata $/credit invoice (fixed-cost item 5) governs the true marginal cost, and **problem_journeys may carry an unmetered AI cost that is not yet confirmed**. These two are the real sensitivities.
+
+## 3. GPD.17 — estimated-net demonstrated on genuine inputs (no invention)
+Reused the existing engine/data (no new build, no provider call). There are **3 bound CONCRETE_RESOLVED suppliers** (real, not fixtures) with genuine supplier cost:
+| Opportunity (market) | CJ pid | Supplier cost (real) | Shipping | Est-net computable? |
+|---|---|---|---|---|
+| US Phone Camera Clip + Macro Lens | 2053309935553925122 | **$7.00 USD** | free (CN_US/US), 150 g | YES where a cleared US selling price co-exists |
+| GB Leather Patch (sofa repair) | 2608261145001630400 | **$0.95 USD** | CN/CN_US (not free), 680 g | YES where a cleared GB selling price co-exists |
+1,061 supplier products carry a real `supplier_cost` across 98 suppliers. **Finding:** the estimated-net engine (`pulse_product_profitability_panel_v2_estimated_net`) produces a meaningful estimate **only where a bound supplier cost AND a rights-cleared observed market selling price co-exist**; for those it returns `ESTIMATE_*` + disclaimer, and for everything else honest `PROFITABILITY_UNKNOWN`. No supplier price, shipping or margin was invented. **GPD.17 remains OPEN** (founder estimated-net sign-off + the disclaimer FE are still required); the engine is demonstrably real where inputs exist.
+
+## 4. Five operating-cost records — retrieved independently where possible
+| # | Cost line | Independently retrieved now | Still needs billing portal / email |
+|---|---|---|---|
+| 1 | Supabase plan $/mo | — (connector `get_organization` returned permission-denied) | Supabase billing portal / invoice email |
+| 2 | Lovable plan $/mo | **Usage retrieved** (workspace "Strateoq Technologies", 16 Sep–15 Dec): build **1,165.96 cr** (development), run **6.39 cr** (~2.1/mo, all functions) | exact plan $/mo in Lovable billing / email |
+| 3 | Domain + transactional email $/mo | — | registrar / email provider portal / invoice email |
+| 4 | PricesAPI plan $/mo | **Usage retrieved** (ledger): 86 calls, **377 credits used**, **2,994 remaining**; ~6 cr/search; trial free to 2026-12-18 | plan $/mo + credit allotment in PricesAPI account / email (~€45 est) |
+| 5 | Kalodata plan $/mo + credits/cycle | **Usage retrieved** (ledger): 23 budget events, prepaid pilot | plan $/mo + credits/cycle in Kalodata account / email |
+Also verified from the ledger: DataForSEO-Merchant **$0.481** total cash (experiment, not a committed line); CJ **$0** (free points, 4 remaining). **Note:** the Gmail connector is currently disconnected (needs re-authorization in claude.ai connector settings) — that is the independent route to the invoice emails for #1/#3 and the plan prices of #2/#4/#5; until it is re-authorized those plan $ figures sit in the vendor billing portals. No figure was invented; nothing was requested from the founder that a working connector could fetch.
+
+## 5. Recalculated sustainability (actual figures; confirmed vs estimate)
+- **Confirmed actual variable cash (last 90 d, ~0 paid subscribers):** PricesAPI €0 (trial), DataForSEO $0.481, CJ $0, Kalodata prepaid-pilot, Lovable run 6.39 cr. Marginal per-subscriber cash ≈ **€0** at launch — but driven by prepaid Kalodata credits, so it is credit-bounded, not free.
+- **Maximum permitted usage ceiling (worst case, no cache):** research_actions × ≤0.1 Kalodata cr ⇒ Starter ≤3 cr, Growth ≤10 cr, Pro ≤25 cr per subscriber-month, PLUS product_images + video_metadata (also Kalodata credits), PLUS any problem_journeys AI cost (unconfirmed). Cash = credits × Kalodata $/credit ‹NEEDS INVOICE #5›.
+- **Margin holds ≥90% at the ceiling** unless the Kalodata rate exceeds ≈€0.47/cr (Pro) / €0.58 (Growth) / €0.94 (Starter); prepaid credits are normally far below that — **confirm with Kalodata invoice #5**.
+- **Fixed F** still requires invoices #1–#5; only PricesAPI (~€45/mo) and the Lovable/DataForSEO/CJ usage are quantified. Net after Stripe €28.32/€57.87/€116.97; gross margin ≈96–97%; break-even single-digit-to-low-double-digit subs.
+- **Tax:** VAT remains an ASSUMPTION pending VAT registration (tied to the pending CRO certificate); margins shown are pre-VAT.
+- **Verdict (unchanged, now with the two named sensitivities):** €29/€59/€119 are sustainable at modest subscriber counts, SUBJECT TO (a) the Kalodata $/credit invoice and (b) confirming whether problem_journeys carries an AI cost. Both are the only cost unknowns that could move the picture.
+
+## 6. Preservation
+No GOLD tick flipped; no founder acceptance recorded; GOLD 11/22 + 3 + 1 + 7 unchanged; Revised Launch Disposition intact. GPD.01 conditional (commercial rights + PricesAPI plan + L07-B legal FE); GPD.06/08/11 revised honest-UNKNOWN/country-isolated, subject to founder acceptance; GPD.07 deferred/optional, flag OFF; GPD.10 conditional (PricesAPI licensing + truthful local pricing); GPD.17 open (engine real; sign-off + disclaimer FE pending). BE586 CLOSED; architecture, provider permissions, tenant/country isolation, prior acceptances preserved. L07-B prepared + pinned (no spend). CRO pending; live Stripe unauthorized. Build Evidence row 604.
