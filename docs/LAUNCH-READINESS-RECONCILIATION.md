@@ -3051,3 +3051,51 @@ Starter breaks even at ~13 subs; Growth/Pro turn surplus by ~7/~4 subs. The mode
 
 ## I. Preservation
 Kalodata monetary credit-rate dependency CLOSED. No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. No duplicate model, new integration, credit purchase, or spend. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled. Build Evidence row 607.
+
+# §L07-ACCEPT — Financial sustainability ACCEPTED (founder) + remaining launch execution (2026-12-15)
+
+**Type:** records the founder's financial-sustainability acceptance (a founder decision, NOT a GPD GOLD tick) + corrected contribution-margin denominator + ceiling-enforcement verification across execution paths. Updates the existing model (no duplicate). No GPD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. BE586 closed; L07-B pinned; CRO pending; WR.01 HOLD; CLI.01 post-launch; no spend, no activation.
+
+## A. Contribution margin — denominator corrected to original (gross) subscription revenue
+Contribution margin = (price − Stripe fee − max Kalodata consumption) ÷ **price** (gross revenue denominator). Verified:
+| Tier | Price | − Stripe (EEA) | − Max Kalodata | = Contribution | Margin (÷ price) |
+|---|---|---|---|---|---|
+| Starter | €29 | €0.685 | €0.64 | €27.675 | **95.4%** |
+| Growth | €59 | €1.135 | €2.21 | €55.655 | **94.3%** |
+| Pro | €119 | €2.035 | €5.70 | €111.265 | **93.5%** |
+These are **contribution margins, NOT final business-profit margins** (they exclude allocated fixed F and tax). Figures match the founder-stated 95.4 / 94.3 / 93.5%.
+
+## B. Financial sustainability — ACCEPTED (founder, 2026-12-15), within modelled scope
+Founder approved the existing subscription prices and tier sustainability: **Starter €29 / Growth €59 / Pro €119/month**, under the documented financial assumptions (§L07-FINANCIALS + §L07-FINANCIALS-CLOSEOUT). **Accepted SUBJECT TO:** (i) PricesAPI commercial confirmation; (ii) applicable tax treatment (subscription VAT pending registration/CRO); (iii) exchange-rate variations (EUR/USD planning €0.92/$); (iv) actual infrastructure scaling costs. This is a **financial-sustainability acceptance only** — it is NOT a GPD GOLD acceptance and flips no GOLD tick; recorded on the Launch Acceptance Decisions tab as FINANCIAL-SUSTAINABILITY.
+
+## C. Ceiling enforcement VERIFIED across all execution paths (retries, pagination, multi-call)
+- **Reserve→dispatch is 1:1 and settle-once:** each subscriber-metered Kalodata edge (`kalodata-product-detail`, `kalodata-product-images`, `kalodata-video-detail`) is gated by a **single-use invoke nonce** (`fn_kalodata_consume_invoke_nonce`) minted only after `fn_feature_reserve` reserved the unit; each edge calls `settle()` **exactly once** (SUCCESS or refund) — "No extra provider dispatch; settle() is still called exactly once."
+- **Retries:** provider failure → `settle(PROVIDER_FAILED_*)` refunds (post-charge beta semantics); the nonce is single-use, so a retry requires a NEW reservation, itself capped by the fail-closed `fn_feature_reserve`. No retry fan-out beyond the allowance.
+- **Pagination:** only `kalodata-category` paginates (page_size ≤100), and it is founder-run bulk discovery — NOT a subscriber feature. Subscriber product-detail/images/video are single-call per product.
+- **Cache/dedup:** `kalodata-product-images` dedups in-batch (content hash) and skips already-cached items (no dispatch) — only LOWERS actual consumption below the ceiling.
+- **Conclusion:** one reserved feature unit → at most one ~0.1-credit Kalodata dispatch; per-call cost evidenced at 0.1 cr (BE312: 2 calls = 0.2 cr). Therefore the combined ceilings **Starter 7 / Growth 24 / Pro 62 cr/sub·mo** (= (research+images+video units) × 0.1 cr) are **enforced across retries, pagination and multi-call paths**, backed by `fn_feature_reserve` (fail-closed) + `research_budget_config` provider caps. Verified; no discrepancy; completed financial/engineering reconciliation NOT reopened.
+
+## D. GPD.17 — smallest authorized evidence-acquisition action (PREPARED, not executed)
+Best candidate = the **US Phone Camera Clip** (opportunity `4f6ea36a-9b26-45f8-813f-56af57edf057`, market US), the only bound supplier whose landed cost is already complete ($7.00 USD, FIRM_FREE_SHIPPING — no freight gap). The single missing input is a rights-cleared observed US market selling price.
+- **Smallest action:** ONE PricesAPI cleared search (budget `N1-TARGETED`, display_derived_cleared per PA.02) for the phone-clip's US market → persist to `market_price_observations(product_id=4f6ea36a, source=PRICESAPI, market=us)` → run `fn_product_profitability_panel(4f6ea36a,'US',<median>,…)` / `fn_candidate_pricing_economics` → genuine estimated-net.
+- **Cost:** ~6 PricesAPI credits (within the free trial to 18 Dec; $0 cash now). **PREPARED only — NOT executed; awaiting founder go-ahead** (a provider call resolving a GOLD item). The GB leather patch is a poorer first choice (needs BOTH a CJ freight figure and a GB price — two acquisitions).
+
+## E. PricesAPI commercial permission + subscription dependency — reconciled
+- **Display permission: CLEARED** — PA.02 derived price + seller display approved (`display_derived_cleared=true`; excludes retailer images/descriptions/raw), evidenced in `market_price_observations` provenance.
+- **Commercial plan: OUTSTANDING** — the paid Developer plan (~€45/mo) for commercial use beyond the **free trial ending 2026-12-18** is not yet confirmed. This single item is: (i) GPD.01 condition (b); (ii) the GPD.10 "confirmed commercial PricesAPI licensing" condition; (iii) the €392/mo fixed-cost scenario line. Must be confirmed before 18 Dec to keep PricesAPI competitor/price evidence live for launch.
+
+## F. L07-B frontend package — PRESERVED (pinned, ready)
+No change. The consolidated L07-B FE package (Terms §9A–9D acceptance, confirmMembership→fn_record_terms_acceptance, re-acceptance banner, estimated-net disclaimer) remains reconciled to current source (§L07-B-FE-READY), ≈8–12 credits, NOT sent, pinned until authorization.
+
+## G. Remaining GOLD acceptance decisions — presented INDIVIDUALLY (no blanket; none recorded)
+1. **GPD.01** — ACCEPT CONDITIONAL on (a) Terms §9A–9D acceptance (L07-B FE) + (b) PricesAPI Developer plan confirmed. Only hard launch-blocker; both internal/founder. PENDING your individual decision.
+2. **GPD.06** — ACCEPT revised honest-UNKNOWN / category-estimate-only (not blocking). PENDING.
+3. **GPD.07** — DEFER optional (social attention OFF; post-launch release unit). PENDING.
+4. **GPD.08** — ACCEPT revised observed-floor + honest-UNKNOWN (not blocking). PENDING.
+5. **GPD.10** — ACCEPT CONDITIONAL on confirmed commercial PricesAPI licensing + truthful customer-visible local pricing (per §E). PENDING.
+6. **GPD.11** — ACCEPT revised UNKNOWN-not-LOW, confidence-labelled (not blocking). PENDING.
+7. **GPD.17** — ACCEPT CONDITIONAL on founder estimated-net sign-off + disclaimer FE; engine verified real; resolvable via §D's one PricesAPI action. PENDING.
+Each remains the founder's individual call; no blanket approval; no tick flipped.
+
+## H. Preservation
+Financial sustainability ACCEPTED (modelled scope). No GPD GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Completed financial reconciliation + subscription engineering NOT reopened. BE586 closed; L07-B pinned; CRO pending; WR.01 HOLD; CLI.01 post-launch; no duplicate development, new integration, unauthorized spend or live activation. Build Evidence row 608.
