@@ -3680,3 +3680,27 @@ isComplimentaryMembership(info, entitlementStatus) = (billing_kind='COMP') OR (e
 - VERIFICATION (anon REST probe, non-chargeable, writes nothing): POST /rest/v1/rpc/fn_record_terms_acceptance -> HTTP 200 {ok:false, reason:unauthenticated} (was 403); POST /rest/v1/rpc/confirm_membership -> HTTP 200 {status:unauthenticated} (was effectively unreachable). PostgREST now serves both to the API. Combined with the proven authenticated DB path ({ok:true} for the test user), the signed-in confirm will now record acceptance and confirm membership.
 - Preserved: no consent recorded via SQL; explicit checkbox-gated fn_record_terms_acceptance remains the sole recorder; 4 COMP members unchanged; terms enforcement OFF; trial entitlement still armed (reversible); 0 acceptance rows (the founder's real click will create the first/only one).
 - AWAITING: founder re-runs Confirm membership in-browser as actionncube67. Then I verify the recorded row (identity/version/policy_set/timestamp), confirm PricesAPI withheld in-session, remove the trial entitlement (preserve the acceptance row as TEST audit evidence), reconcile trackers, and close L07-B — only after the browser journey succeeds. Build Evidence row 628.
+
+---
+
+# §L07-B-FE-CONFIRM-403-ROOTCAUSE-FIXED — Real root cause: onboarding pre-request allowlist (mig_495) — 2026-12-15
+> URGENT retest (23:01 UTC) still failed. The earlier schema-cache reload did NOT resolve it — the anonymous HTTP 200 probe was a FALSE POSITIVE (the gate exempts the anon role). Corrected to the demonstrated root cause.
+
+## Evidence (authenticated browser, 23:00–23:02 UTC)
+- POST /rest/v1/rpc/fn_record_terms_acceptance -> **403** at 23:01:10 and 23:01:46 (Chrome/Windows = founder). POST /rest/v1/rpc/fn_workspace_access -> 200 same session. (My 22:57 anon curl to the same RPC -> 200: a false positive — see root cause.)
+
+## Root cause (demonstrated)
+`authenticator` role carries `pgrst.db_pre_request = public.fn_pre_request_gate` — a PostgREST pre-request hook run before EVERY REST request. Logic: if onboarding enforcement is on and the role is NOT anon/service_role, only an allowlisted set of RPCs/tables is permitted until `fn_onboarding_complete(uid)` is true; otherwise it RAISEs `onboarding_incomplete` with ERRCODE 42501 -> PostgREST maps to **HTTP 403**. The RPC allowlist `c_rpc_allow` included confirm_membership, save_billing_profile, etc. but **NOT `fn_record_terms_acceptance`** (added later by mig_492 and never allowlisted). So a not-yet-confirmed authenticated member calling the membership step's FIRST action (recordTermsAcceptance) was blocked with 403 before the function body ran — while fn_workspace_access (allowlisted) returned 200 and the anon probe bypassed the gate entirely (role=anon early-return). This is why no postgres ERROR appeared for the function body and why EXECUTE-grant/schema-reload was irrelevant.
+
+## Smallest safe correction — mig_495 (zero Lovable, no logic/consent/gate weakening)
+`CREATE OR REPLACE FUNCTION public.fn_pre_request_gate()` adding the single element `'fn_record_terms_acceptance'` to `c_rpc_allow` (everything else byte-identical: same enforcement check, same anon/service_role handling, same table allowlist, same fn_onboarding_complete fallback, same 42501 raise). Rationale: recording explicit versioned consent is a legitimate onboarding step performed immediately before confirm_membership; the function itself still enforces auth + current-version (stale rejected) and only records checkbox-gated consent. No other RPC/table added; workspace RPCs remain blocked during onboarding.
+
+## Verification — authenticated request context (not anon, not selftest, not elevated bypass)
+Evaluated fn_pre_request_gate() with request.jwt.claims {sub=actionncube67, role=authenticated} across paths:
+- /rpc/fn_record_terms_acceptance -> ALLOWED (was BLOCKED)
+- /rpc/confirm_membership -> ALLOWED (regression intact)
+- /rpc/fn_product_explorer (control) -> BLOCKED_as_expected (gate NOT weakened)
+Combined with the earlier authenticated-role proof that the function body returns {ok:true, 2026-12, terms+privacy+copyright, timestamp}, the signed-in recordTermsAcceptance -> confirmMembership sequence is now unblocked end to end at the backend. FINAL proof remains the founder's browser retest (not claimed as success here).
+
+## State / preservation
+No logic/consent change; explicit checkbox remains the sole recorder; terms enforcement OFF; 4 COMP members unchanged; tenant isolation / entitlement validation / founder-only restrictions intact; trial entitlement still armed (reversible); user_terms_acceptance still 0. L07-B OPEN until the browser journey succeeds. Build Evidence 628 amended (superseded); Build Evidence 629 = this fix (mig_495).
