@@ -2890,3 +2890,51 @@ Also verified from the ledger: DataForSEO-Merchant **$0.481** total cash (experi
 
 ## 6. Preservation
 No GOLD tick flipped; no founder acceptance recorded; GOLD 11/22 + 3 + 1 + 7 unchanged; Revised Launch Disposition intact. GPD.01 conditional (commercial rights + PricesAPI plan + L07-B legal FE); GPD.06/08/11 revised honest-UNKNOWN/country-isolated, subject to founder acceptance; GPD.07 deferred/optional, flag OFF; GPD.10 conditional (PricesAPI licensing + truthful local pricing); GPD.17 open (engine real; sign-off + disclaimer FE pending). BE586 CLOSED; architecture, provider permissions, tenant/country isolation, prior acceptances preserved. L07-B prepared + pinned (no spend). CRO pending; live Stripe unauthorized. Build Evidence row 604.
+
+# §L07-BLOCKER — Final pre-launch blocker resolution (verified evidence; no acceptance recorded) (2026-12-15)
+
+**Type:** read-only investigation + actual engine runs on real data. No GOLD acceptance recorded; no source released; no provider/Lovable spend; no activation. BE586 closed; architecture, provider permissions, tenant/country isolation and prior acceptances preserved. CRO pending; live Stripe disabled. Updates the existing tracker with verified evidence only.
+
+## 1. Subscriber data release — why released=false; effect; compliant path
+- **Mechanism (mig_303 `customer_source_release_gate`):** gates GATED sources only (dataforseo_merchant / Google-derived). A product from a gated source is customer-visible ONLY when a `released=true` row covers it (per-product, or source-wide `product_id NULL`). Table is RLS deny-all for clients; read only inside SECURITY-DEFINER readers. This is **source-level** gating, distinct from entitlement/workspace access.
+- **Why all 5 are false:** the 5 rows are the BE229 GB DataForSEO-merchant pilot (Projecteur, Cold Brew, Govee Exquisite, pococo, Govee Star Light). They are deliberately held `released=false` until the **DataForSEO derived-data / Google Shopping display-rights are documented (the GPD.01 leg)**. **0 `released=true` rows exist.**
+- **Effect on a paying subscriber (active entitlement):** workspace access is open (Discovery/Research/Compare/Save/Monitor are not founder-gated). What they SEE: the **native customer-eligible catalogue = 376 Kalodata products** (admitted by display-image per mig_304; tenant/market scoped), with rights-cleared evidence attached — PricesAPI competitor offers/local price where present, Kalodata social attention OFF, opportunity scores with honest confidence/coverage, Supplier Unknown where unbound, PROFITABILITY_UNKNOWN where inputs absent. What they do NOT see: the **160 dataforseo_merchant** products (gated, 0 released → hidden / text-fallback only when released) and all restricted-source data (Meta/eBay/FastMoss/Reddit/TikTok). Catalogue by source: kalodata 376, dataforseo_merchant 160 (gated), fastmoss 47 (historical/quarantined), reddit 10, dataforseo 9, CJ 5, cjdropshipping 4.
+- **Compliant release path (cleared evidence only; NOT executed):** per source, once the GPD.01 rights leg is documented for that source, founder sets `customer_source_release.released=true` for the specific cleared product rows (or a source-wide `product_id NULL` row ONLY for a fully-cleared source). Per-product revocation remains via `commerce_discovery_hidden`; rollback = `released=false`. No globally-released dataset; no unauthorized source enabled here.
+
+## 2. GPD.17 estimated profitability — ACTUAL engine output on real inputs (no fabrication)
+Ran the existing engine (`fn_supplier_economics` / `fn_candidate_pricing_economics`, market-led, SET search_path) on the 3 bound suppliers' REAL costs. Actual outputs:
+| Run | Inputs (real) | Actual engine output |
+|---|---|---|
+| Phone Camera Clip (US) landed | supplier $7.00 USD, free US ship | `known=true`, `landed_cost_display=7.00 USD`, `FIRM_FREE_SHIPPING`, **margin=null** (no selling price) |
+| Leather Patch (GB) landed | supplier $0.95 USD, not free, no destination freight | `UNKNOWN` — `shipping_cost_missing_for_destination_not_assumed_zero` (freight never assumed 0) |
+| Phone Camera Clip (US) pricing | supplier $7.00 + market_price NULL | `UNKNOWN` — `no_market_price` (MARKET_LED; never cost-plus-markup) |
+- **Co-existence check (decisive):** NO product has BOTH a bound supplier cost AND a rights-cleared observed market selling price in the same market. The 3 bound suppliers (phone clip, leather patch ×2) have **no** `market_price_observations` row; the PricesAPI-priced products (e453 nightlight £11.98 GB; cda3f71a cool-mist £42 GB/$19.42 US) are `bound=false` (AMBIGUOUS / no selected supplier).
+- **Exact missing inputs:** Phone clip (US) — a rights-cleared observed US selling price (landed cost already $7.00). Leather patch (GB) — a destination freight figure (CJ freightCalculate to GB) AND a cleared GB selling price. Priced-but-unbound products — a bound exact supplier with a real cost (+ shipping). **GPD.17 remains OPEN**; the engine is verified real and correctly fail-closed; no supplier price, shipping or margin invented.
+
+## 3. Subscription cost reconciliation
+- **Problem-to-Product AI cost — RESOLVED:** no edge function backs Problem-to-Product (grep of `supabase/functions` for "problem" returns only the unrelated founder video edge). It is purely gated DB reads (`fn_problem_clusters_read/_evidence_card/_fit_read/_solution_read`, mig_308 premium-entitlement gate). **`problem_journeys` carries NO external/paid-AI provider cost** ($0 variable).
+- **Five cost records — retrieved independently where possible; Gmail connector disconnected (needs re-auth) so the invoice emails/plan prices are not reachable from here:**
+  1. Supabase plan $/mo — connector `get_organization` = permission-denied → Supabase billing portal.
+  2. Lovable plan $/mo — **usage retrieved:** 16 Sep–15 Dec build **1,165.96 cr** (dev), run **6.39 cr** (~2.1/mo, all functions) → plan $/mo in Lovable billing.
+  3. Domain + transactional email $/mo — registrar/email portal.
+  4. PricesAPI — **usage retrieved (ledger):** 377 cr used / 2,994 remaining; trial free to 18 Dec → plan $/mo in PricesAPI account.
+  5. Kalodata — **usage retrieved (ledger):** prepaid pilot → plan $/mo + credits/cycle in Kalodata account.
+  Also from ledger: DataForSEO-Merchant **$0.481** total (experiment); CJ **$0** (free points).
+- **Combined MAX permitted consumption (worst case, no cache; ≤0.1 Kalodata cr per metered unit):**
+  | Feature | Starter | Growth | Pro |
+  |---|---|---|---|
+  | research_actions | ≤3.0 cr | ≤10.0 cr | ≤25.0 cr |
+  | product_images (Kalodata edge) | ≤3.0 cr | ≤10.0 cr | ≤25.0 cr |
+  | video_metadata (Kalodata) | ≤1.0 cr | ≤4.0 cr | ≤12.0 cr |
+  | problem_journeys | €0 (gated read) | €0 | €0 |
+  | monitoring refresh | within research_actions | within research_actions | within research_actions |
+  | **Combined ceiling** | **≤7.0 cr/sub/mo** | **≤24.0 cr/sub/mo** | **≤62.0 cr/sub/mo** |
+  PricesAPI/DataForSEO are founder/system-run (not per-subscriber). Cash = combined cr × Kalodata $/credit ‹NEEDS INVOICE #5›.
+- **Recalculated margin — claims WITHDRAWN per instruction:** the **96–97% gross-margin and ≥90%-at-ceiling claims are withdrawn** — they are NOT supported by a complete cost model, because (a) the Kalodata $/credit (actual prepaid-credit acquisition cost) and (b) the five fixed-cost invoices are unconfirmed. What IS known: net after Stripe €28.32 / €57.87 / €116.97. Contribution = net − (combined cr × Kalodata $/cr) − allocated fixed(F/subs); **both the variable term and F are UNKNOWN, so a contribution margin and break-even cannot be asserted** until invoices #1–#5 (esp. Kalodata $/credit) are in. No margin figure is claimed.
+
+## 4. Preservation
+No GOLD tick flipped; no founder acceptance recorded; GOLD 11/22 + 3 + 1 + 7 unchanged; Revised Launch Disposition intact. BE586 CLOSED; L07-B prepared + PINNED (no spend); CRO pending; live Stripe disabled; provider permissions, tenant/country isolation, prior acceptances preserved.
+
+## 5. Genuine remaining dependencies (external / founder)
+- **FOUNDER/EXTERNAL:** confirm the five operating-cost plan prices (Supabase, Lovable, domain+email, PricesAPI, Kalodata) — esp. **Kalodata $/credit**, the only figure that lets a true contribution margin be stated; re-authorize the **Gmail connector** (claude.ai connector settings) so the invoice emails can be retrieved independently; document the **GPD.01 source-rights leg** so cleared products can be released; the acceptance decisions (GPD.01/06/07/08/10/11/17) remain the founder's; CRO certificate; live Stripe authorization.
+- **NO internal engineering remains for these** — they are evidence/decision/external items. Build Evidence row 605.
