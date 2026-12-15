@@ -3126,3 +3126,51 @@ On the verified evidence this clip is **NOT a winning product**: pre-ad gross is
 
 ## F. GPD.17 status — OPEN (final acceptance NOT recorded)
 The estimated-net engine is now demonstrated on genuinely acquired, rights-cleared evidence producing an actual, honest classification. **GPD.17 stays OPEN** per instruction: final acceptance awaits (i) the authenticated-session FE presentation (pinned L07-B disclaimer panel) and (ii) founder estimated-net sign-off. No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Build Evidence row 609.
+
+---
+
+# §L07-PRICESAPI-PLAN — PricesAPI commercial-plan decision (reuse-only; no calls, no purchase) — 2026-12-15
+
+> Decision-support review requested after GPD.17 backend acceptance. Reuses existing correspondence/evidence only. **No provider call, no new enquiry, no purchase, no GOLD flip, $0 cash, $0 Lovable.** GPD.17 final acceptance stays pending L07-B FE verification. Financial sustainability remains accepted. BE586 closed. GOLD 11/22 + 3 + 1 + 7 unchanged.
+
+## 1. Does the $49/mo Developer plan satisfy our authorized commercial usage? — YES (confirmed from the permissions grant)
+Verified live today in `catalogue_source_rights (source_provider=PRICESAPI)` (PA.02, updated 2026-12-11):
+- **Grant (APPROVED):** commercial SaaS integration; display of **derived** intelligence to paying subscribers; historical storage + monitoring; combining with other licensed sources; AI-assisted analysis; **retention of independently-derived intelligence after cancellation**; **no separate commercial licence / no additional licensing fees**; no attribution requirement; **no resale**.
+- **Flags:** `display_derived_cleared=true`, `analyse_cleared=true`, `provider_display_grant=true`; `display_cleared=false`, `display_cache_images_cleared=false`, `redistribute_raw_cleared=false`, `reuse_creative_cleared=false`, `commercial_redistribution_cleared=false`, `candidate_source_enabled=false`.
+- **Rights evidence (verbatim):** Andrew Yang (andrew@pricesapi.io) → support@strateloq.com, 2026-12-11 00:26 UTC, Hostinger business mailbox; **"Commercial SaaS integration under $49 Developer plan."** Email independently retrieved + read by ChatGPT from the Hostinger mailbox (NOT re-read by this agent — Gmail is de-authorised here, and the permissions mailbox is Hostinger, not Gmail).
+
+**Conclusion:** the commercial permissions we rely on were granted **by PricesAPI explicitly in the context of the $49 Developer plan**. The provider stated no separate commercial licence/fee is required beyond the plan. Therefore the $49 Developer plan is both **sufficient** (no higher/enterprise tier needed for our usage) and, for compliant production, **necessary** — the grant is conditioned on being on that plan, so displaying PricesAPI-derived intelligence to *paying* subscribers after launch should run on the paid $49 plan, not the expiring free trial. Our build matches the grant exactly: derived + aggregate only, no raw listing URLs/images, comparable-labelled, country-isolated, acquisition founder/automation-only (`candidate_source_enabled=false`), retention of derived intelligence. No rights gap.
+
+## 2. Plan mechanics — confirmed vs outstanding (honest)
+| Item | Status | Value / note |
+|---|---|---|
+| **Consumption rate** | **CONFIRMED (empirical)** | One targeted single-product search with offers = **6 credits** (GPD.17 = 6cr; monitoring trial = 6cr × 6 = 36cr). `/account/limits` balance probe = **0 credits** (free). So each fresh product-market acquisition or monitoring refresh ≈ **6 credits**. |
+| **Retention rights** | **CONFIRMED (PA.02)** | Retention of independently-derived intelligence **after cancellation** is permitted; historical storage + monitoring permitted. (Distinct from the provider's own in-plan data-history depth, a product feature.) |
+| **Monthly credit allocation** | **RECORDED / not re-verified here** | Current trial = **3,000-credit one-time free pool** (expires 18 Dec). Native scheduled monitoring on the plan is cited in our notes at a **~600 credits/mo refresh entitlement** (PA-I §5). The exact paid-plan monthly allocation is from the provider plan page / the ChatGPT-read email, **not independently confirmed by this session** → the one quantitative item to confirm (reuse the email / plan page; **do not send a new enquiry**). |
+| **Overage charges** | **OUTSTANDING** | Not in our records. Free trial has no overage (no card required). The paid-plan overage/top-up policy is an outstanding provider-term confirmation (reuse email/plan page; no new enquiry). Recommend a **hard provider-side spend cap / no-auto-overage** posture on activation, mirroring every other lane. |
+| **Expected subscriber capacity** | **ESTABLISHED (architecture)** | Subscribers **never** consume PricesAPI credits — acquisition is founder/automation-only; subscribers read **stored derived evidence at $0 marginal PricesAPI cost**. ⇒ **subscriber READ/display capacity is not bounded by PricesAPI credits** (bounded by Supabase/compute). Credits bound **acquisition/monitoring breadth**: at ~600 cr/mo ÷ 6 cr = **~100 product-market refreshes/month** (e.g. monitor ~100 product-markets monthly, or ~25 weekly, or ~3–4 fresh acquisitions/day). Capacity scales with the confirmed allocation, **not** with subscriber count. |
+
+## 3. Which outstanding GOLD requirements the subscription helps (no over-claim)
+- **GPD.08** (competitor / distinct-seller evidence): **HELPS (partial)** — the plan keeps comparable retail-competition + distinct-seller counts **fresh** and enables ongoing native monitoring after the 18 Dec trial pool expires. Never closes GPD.08 alone (exact-product census + FE still required).
+- **GPD.10** (country-isolated local-currency pricing): **HELPS (partial)** — sustains comparable price ranges per country past the trial; comparable-only; FE still required.
+- **GPD.11** (saturation): **INPUT ONLY** — stays UNKNOWN; the plan does not change that.
+- **GPD.17** (profitability selling-price input): **HELPS as an input source** — sustains the selling-price input the estimated-net engine consumed in §L07-GPD17-EVIDENCE. GPD.17 acceptance itself depends on the engine + FE + sign-off, not on PricesAPI being paid.
+- **NOT GPD.16** (no authoritative identifiers → never EXACT) — provider data limitation, not a tier issue.
+- **NOT GPD.01** (that is the DataForSEO-Merchant / Google upstream rights decision — unrelated to PricesAPI, whose display is already cleared). Stated to avoid conflation.
+
+**Net:** the $49 plan is principally a **freshness/continuity enabler** for GPD.08/10 (and a sustaining input for GPD.11/GPD.17). **It closes no unit on its own.** It is required to keep PricesAPI operating commercially **after the 18 Dec trial pool expires** (otherwise fresh acquisition + monitoring stop; stored evidence + retention rights remain).
+
+## 4. Current account state (DB-verified today)
+- AUTOMATION monitoring-trial budget `55d210c3…`: active, **144 / 168** credits consumed, expires **2026-12-18 14:30 UTC** (24 headroom; last consumed 2026-12-15 — the GPD.17 search). Targeted budgets `S-/N1-TARGETED` 18/18 inactive; eval budget `36aae3a2…` 199/1500 inactive. Ledger 88 rows (11→15 Dec). All ALL-market budgets inactive; only the bounded auto-expiring trial is active. `$0 cash; $0 Lovable.`
+- **Timing:** both the 3,000 free pool and the AUTOMATION trial budget lapse **18 Dec**. With no paid plan, PricesAPI goes dormant after that (no new acquisition/monitoring; stored evidence + retention preserved). The decision window for *continuity* is genuinely before 18 Dec.
+
+## 5. GPD.17 calculated profitability — presented for final review (no further provider calls)
+Bound US Phone Camera Clip + Macro Lens (opp `4f6ea36a`): landed **$7.00** (free US ship) + observed **$18.01** →
+- Gross: margin **$11.01 = 61.1%** (subscore 100).
+- Market-led contribution @ configured **$15** ad reserve: **−$3.99 → UNVIABLE / AVOID**; needs **$37** market price for target.
+- Subscriber panel: **PROFITABILITY_UNKNOWN / WATCH / INSUFFICIENT_EVIDENCE** (fail-closed; estimated-net withheld + disclaimer).
+- Classification: **not a winner** at a $15 CPA assumption — truthful intelligence, not a forced winner.
+- **GPD.17 final acceptance remains PENDING L07-B frontend verification** (authenticated-session disclaimer panel) + founder estimated-net sign-off. No GOLD flip.
+
+## 6. Recommendation
+**Authorize purchase of the $49/mo PricesAPI Developer plan before 18 Dec** *if* PricesAPI is to remain a live commercial lane at/after launch — it is the correct and provider-sanctioned commercial tier (no higher licence/fee), it sustains GPD.08/10 freshness + GPD.11/17 inputs, and it preserves our retention rights. Activation conditions: (a) hard provider-side spend cap / no-auto-overage (confirm the overage term from the already-received email/plan page — no new enquiry); (b) confirm the exact monthly allocation the same way; (c) keep `candidate_source_enabled=false` (acquisition founder/automation-only); (d) keep all existing budget/nonce/emergency-stop controls. **No purchase is made without explicit founder authorization.** If PricesAPI is deferred past launch, it goes dormant on 18 Dec with no data loss and can be activated later.
