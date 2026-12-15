@@ -3364,3 +3364,16 @@ Attempted the authorized read-only lookup of the live Starter/Pro products + pri
    - **Only if genuinely absent:** on the product → **Add another price** → **Recurring**, **Monthly**, **EUR**, amount **€29.00** (Starter) / **€119.00** (Pro). Price objects only — no checkout, no charges, no plan activation.
    - Send me the resulting (reused or new) `price_…` ids. I record them into `billing_plan.provider_price_id_live` for `strateloq_starter` / `strateloq_pro`; `active` stays false (no subscription activation).
 5. **Reconciliation state:** Growth €59 live `price_1UbVC0PpGrdXlAmDDL3doMLV` **preserved** (unchanged). Starter/Pro live refs remain pending the dashboard result (reuse-or-create id) — no value written, nothing fabricated. No duplicate products/prices created; no live charge; no commercial activation. (A live-mode Stripe connector in this session would let me do the read-only lookup + reconciliation directly next time.) Build Evidence row 616.
+
+## §L07-ZERO-CREDIT-COMPLETION — Task 3 live Stripe price configuration CLOSED (2026-12-15, authorized)
+Founder created the two missing live products + recurring monthly EUR prices in live Stripe `acct_1UXqxcPpGrdXlAmD` and supplied the IDs. **Live Stripe object details were supplied by the founder because this session's Stripe connector remains test-mode only** (live read refused HTTP 422; no live context bound). Recorded + verified DB-side against the founder-supplied IDs (no Stripe reconnect, no live Stripe read/write from here).
+| Plan | Amount | active | pilot_only | test (sandbox) price — PRESERVED | live price (recorded) | founder product |
+|---|---|---|---|---|---|---|
+| strateloq_starter | €29/mo EUR | **false** | **true** | `price_1UbQTkLJ39O6Uk8CSBAhcY2V` | **`price_1Un29aPpGrdXlAmDOaXcasS0`** | `prod_VofUSZGEVfdzlN` |
+| strateloq_growth | €59/mo EUR | **false** | **true** | `price_1UbTtvLJ39O6Uk8CrCkCbPRI` | `price_1UbVC0PpGrdXlAmDDL3doMLV` (PRESERVED, unchanged) | existing |
+| strateloq_pro | €119/mo EUR | **false** | **true** | `price_1UbQTmLJ39O6Uk8C6Qht6fzH` | **`price_1Un2CUPpGrdXlAmDhSueeoMo`** | `prod_VofX0bWKLxHfZL` |
+
+- **Verified:** all three `provider_price_id_live` values in `billing_plan` match the founder-supplied IDs exactly (post-update SELECT).
+- **Preserved:** Growth live price unchanged; all three sandbox/test `provider_price_id` refs unchanged; `active=false` + `pilot_only=true` on all three → **live AND test subscription checkout remain disabled** (no commercial activation).
+- **Scope:** the change set only the two `provider_price_id_live` fields (Starter, Pro); no entitlement, account, or membership row was touched — the **four complimentary founding-member accounts are preserved** (unaffected by this billing_plan price-ref change). No subscription lifecycle testing repeated; no products created here; no Stripe reconnect; no Lovable credits; no billing activation.
+- **Outstanding live Stripe configuration task: CLOSED.** All three live price references exist and are verified, with checkout disabled. Activation stays pinned to the L08 runbook under separate founder authorization. Build Evidence row 617.
