@@ -3099,3 +3099,30 @@ Each remains the founder's individual call; no blanket approval; no tick flipped
 
 ## H. Preservation
 Financial sustainability ACCEPTED (modelled scope). No GPD GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Completed financial reconciliation + subscription engineering NOT reopened. BE586 closed; L07-B pinned; CRO pending; WR.01 HOLD; CLI.01 post-launch; no duplicate development, new integration, unauthorized spend or live activation. Build Evidence row 608.
+
+# §L07-GPD17-EVIDENCE — Targeted PricesAPI acquisition executed; actual estimated-net computed (2026-12-15)
+
+**Type:** founder-authorized SINGLE PricesAPI US search (≈6 trial credits) to resolve GPD.17 on the bound US Phone Camera Clip. One governed call, fail-closed, no repeats, no new purchases. GPD.17 final acceptance NOT recorded (evidence acquired + engine run; the authenticated-session FE presentation is the pinned L07-B item, not yet verified). No GOLD tick flipped. BE586 closed; L07-B pinned; CRO pending; financial sustainability remains accepted.
+
+## A. The single authorized acquisition (governed, bounded)
+- RPC `fn_pricesapi_targeted_research_dispatch` (founder-only, emergency-stop checked, single-use nonce, AUTOMATION trial budget). **PROBE first** (0 credits; authorized=true). Then **one `action=search`**: product `4f6ea36a` (US Phone Camera Clip + Macro Lens, CJ supplier $7.00 USD free-ship), market `us`, query "phone camera macro lens clip CPL ND filter", limit 3.
+- **Metering:** `cost_credits=6`, reserved 6, ceiling 144/168 (24 remaining), provider free credits 2,623→2,617. Exactly one call; no repeats; budget expires 18 Dec.
+
+## B. Evidence acquired + identity verification
+- Persisted to `market_price_observations(product_id=4f6ea36a, market=us, source=PRICESAPI)`: **commercial price $18.01 USD** (price_min=median=max), sample_size 6, total_listings 6, observed_at 2026-12-15 (fresh, current snapshot only), rights **display_derived+analyse cleared** (PA.02), class `COMMERCIAL_EXACT_PLUS_CLOSE`.
+- **Identity:** COMPARABLE (exact + non-branded close comparable; no shared GTIN → identity UNVERIFIED-as-exact, honestly a comparable retail price, not a claimed-exact SKU match). 6 distinct sellers (4 unidentified, 0 verified-merchant, 2 marketplace channels). A separate category-context band ($18.39–$149.99) is category-level (brand/IP held-out) and is NOT used as the product price. Unrelated/accessory/ambiguous listings excluded by the engine's commercial-band rule.
+
+## C. Actual estimated-net engine output (real inputs; nothing fabricated)
+Inputs: landed $7.00 (free US shipping, FIRM_FREE_SHIPPING), observed selling price $18.01, configured expenses.
+- **Gross economics (`fn_supplier_economics`):** margin **$11.01**, **margin_pct 61.1%**, subscore 100, OBSERVED.
+- **Market-led contribution (`fn_candidate_pricing_economics`, configured $15 FOUNDER_INITIAL_AD_RESERVE):** projected_contribution **−$3.99**, band **UNVIABLE**, suggested_action **AVOID**, market_price_required_for_target **$37**. (The $15 ad reserve is an explicit pre-launch stress assumption to be replaced with real CPA/CAC.)
+- **Subscriber-facing panel (`fn_product_profitability_panel` → `pulse_product_profitability_panel_v2_estimated_net`):** `estimated_net_profit_state=PROFITABILITY_UNKNOWN`; `profitability_reason=NO_SUPPLIER_BINDING`; `opportunity_classification=WATCH`; `recommended_class=INSUFFICIENT_EVIDENCE`; estimated_net_profit/margin/cogs **withheld (null)** with the disclaimer; unmet gates: country_demand_not_established, competitor_evidence_insufficient, supplier_or_costs_unverified (in-tenant binding not resolvable here), conservative_profit_not_positive, base_margin_below_configured_target. Exact identity + licensed-evidence + no-excessive-saturation gates pass.
+
+## D. Classification — truthful (not a forced winner)
+On the verified evidence this clip is **NOT a winning product**: pre-ad gross is healthy (61%), but at a low ASP ($18.01) the configured $15 ad-reserve stress makes after-ad contribution **negative (−$3.99) → UNVIABLE/AVOID**; it would need ~$37 to meet target. The subscriber panel independently returns **PROFITABILITY_UNKNOWN / WATCH / INSUFFICIENT_EVIDENCE** (fail-closed), withholding any estimated-net figure until the full gate chain (in-tenant verified supplier binding + demand + competitor evidence) is satisfied. Truthful profitability intelligence; no winner forced.
+
+## E. Subscriber research pathway — reader gated correctly; FE sighting pinned
+`fn_pricesapi_research_read(4f6ea36a,'us')` returns `status=unauthenticated` to a non-authenticated/service context — i.e. the reader is correctly auth/tenant-gated (a subscriber reads only their own tenant's cleared evidence; subscribers cannot invoke acquisition — `subscriber_acquisition_forbidden`). The observation is persisted and rights-cleared and the panel reader returns a (fail-closed) result; confirming it renders in a real authenticated subscriber session is the **pinned L07-B FE presentation** (estimated-net disclaimer panel), not yet verified.
+
+## F. GPD.17 status — OPEN (final acceptance NOT recorded)
+The estimated-net engine is now demonstrated on genuinely acquired, rights-cleared evidence producing an actual, honest classification. **GPD.17 stays OPEN** per instruction: final acceptance awaits (i) the authenticated-session FE presentation (pinned L07-B disclaimer panel) and (ii) founder estimated-net sign-off. No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Build Evidence row 609.
