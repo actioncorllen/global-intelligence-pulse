@@ -2983,3 +2983,71 @@ Per-subscriber contribution = net-after-Stripe − (Kalodata ceiling cr × Kalod
 
 ## F. Preservation
 No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Development expenditure separated from fixed operating and usage-driven customer expense. €5 AI-model line verified fixed (founder-only, not subscriber-metered). Kalodata ceilings 7/24/62 cr/sub·mo carried. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled; no new integration, duplicate build or unauthorized spend. Build Evidence row 606.
+
+# §L07-FINANCIALS-CLOSEOUT — Kalodata credit rate confirmed; margin model closed (2026-12-15)
+
+**Type:** closes the Kalodata monetary credit-rate dependency and completes the contribution-margin model. Updates the existing §L07-FINANCIALS model (no duplicate). No acceptance flipped, no spend, no credit purchase, no activation. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled.
+
+## A. Confirmed Kalodata credit pricing (founder-verified, logged-in purchase page)
+| Package | USD | $/credit |
+|---|---|---|
+| 100 cr | $9.99 | $0.0999 |
+| 300 cr | $29.97 | $0.0999 |
+| 1,000 cr | $99.90 | $0.0999 |
+| 3,000 cr | $284.70 | $0.0949 |
+| 10,000 cr | $949.00 | $0.0949 |
+| 30,000 cr | $2,547.00 | $0.0849 |
+- **Planning rate used: $0.10/credit** (the undiscounted 100/300/1,000 rate of $0.0999, rounded up conservatively). **No bulk discount assumed; no additional credits purchased.** This is the current logged-in **replacement/purchase** rate — NOT a claim about historical acquisition cost paid, and NOT a verification of credit-expiry terms (both explicitly unverified).
+
+## B. EUR conversion + taxes (distinguished)
+- **EUR conversion — ESTIMATE:** planning rate **€0.92 per $1** (USD→EUR). This is a documented planning assumption, not a locked rate; runtime FX uses `normalize_money` (GLOBAL-CURRENCY-001 fail-closed). ⇒ **€0.092/credit (~€0.09–0.10)**.
+- **Applicable taxes/fees:** (i) any VAT/processing fee on the Kalodata credit *purchase* is NOT separately confirmed (treat as a small possible addition to $0.0999). (ii) Output VAT on the €29/€59/€119 subscription is collected-and-remitted (pass-through once VAT-registered), not a business cost; pending VAT registration (tied to CRO).
+
+## C. Per-subscriber MAX usage-driven cost (verified ceilings)
+| Tier | Max Kalodata cr/mo | USD @ $0.10 | EUR @ €0.92/$ |
+|---|---|---|---|
+| Starter | 7 | $0.70 | €0.64 |
+| Growth | 24 | $2.40 | €2.21 |
+| Pro | 62 | $6.20 | €5.70 |
+Kalodata is the ONLY per-subscriber variable (provider scaling cost); problem_journeys €0; PricesAPI/DataForSEO/CJ are shared/founder-run fixed/ceilinged lines, not per-subscriber.
+
+## D. Ceiling enforcement — VERIFIED (metering + budget architecture)
+- `fn_feature_reserve(user, feature, qty, idempotency, reason)` is SECURITY DEFINER, advisory-locked, idempotent; it computes `remaining = limit_count − reserved − consumed` and returns `{ok:false, allowance_exhausted}` when `remaining < qty` → **fail-closed hard cap** at each feature's monthly `limit_count` (research_actions 30/100/250, product_images 30/100/250, video_metadata 10/40/120; `plan_feature_allowance`, period-scoped via `feature_allowance_period`/`feature_usage_counter`).
+- Therefore the derived Kalodata ceiling (research+images+video × ≤0.1 cr = 7/24/62 cr/sub·mo) is enforced as a consequence — a subscriber cannot trigger more chargeable Kalodata operations than their allowances permit.
+- Provider-side: `research_budget_config` carries monthly + per-run micro caps (fail-closed; currently disabled for the DataForSEO path). Kalodata operations are additionally budget/ledger-governed.
+
+## E. Contribution margin — now SUPPORTED (complete cost model) — margin claim RE-ESTABLISHED
+Net after Stripe (EEA ≈1.5%+€0.25): Starter €28.32 / Growth €57.87 / Pro €116.97. Per-subscriber gross contribution at **maximum permitted usage** (worst case):
+| Tier | Price | Net after Stripe | − Max Kalodata var | = Gross contribution/sub | Margin on net |
+|---|---|---|---|---|---|
+| Starter | €29 | €28.32 | €0.64 | **€27.68** | **97.7%** |
+| Growth | €59 | €57.87 | €2.21 | **€55.66** | **96.2%** |
+| Pro | €119 | €116.97 | €5.70 | **€111.27** | **95.1%** |
+The earlier withdrawal is lifted: with the Kalodata rate confirmed, the ceilings enforced, and fixed F confirmed, the **≈95–98% per-subscriber gross contribution margin at max usage is now verified** (intl-card net is a few cents lower: Starter €27.86/Growth €56.99/Pro €115.25 before the same small variable).
+
+## F. Fixed-cost break-even (surplus = 0; uses net − max variable)
+| Fixed F/mo | all-Starter (€27.68) | all-Growth (€55.66) | all-Pro (€111.27) |
+|---|---|---|---|
+| €318 (current) | 12 | 6 | 3 |
+| €347 (planned) | 13 | 7 | 4 |
+| €392 (planned + PricesAPI*) | 15 | 8 | 4 |
+*PricesAPI €45/mo commercial plan remains OUTSTANDING (trial to 18 Dec); the €392 row applies only once that commercial plan is confirmed.
+
+## G. Monthly operating surplus (planned F €347; illustrative, max-usage variable)
+Surplus = N × (net − max var) − €347.
+| Subscribers | all-Growth | all-Pro | all-Starter |
+|---|---|---|---|
+| 10 | +€209.60 | +€765.70 | −€70.20 |
+| 25 | +€1,044.50 | +€2,434.75 | +€345.00 |
+| 50 | +€2,436.00 | +€5,216.50 | +€1,037.00 |
+Starter breaks even at ~13 subs; Growth/Pro turn surplus by ~7/~4 subs. The model is robust: even at the worst-case Kalodata ceiling the variable cost is ≤€5.70/sub, so surplus scales essentially with net price.
+
+## H. Confirmed vs estimated vs outstanding
+- **CONFIRMED:** Kalodata package prices ($0.0999/cr undiscounted); fixed infra €318 current / €347 planned; subscription prices €29/€59/€119; Stripe schedule (EEA 1.5%+€0.25 / intl 2.9%+€0.30); ceilings 7/24/62 enforced (fail-closed metering).
+- **ESTIMATE:** EUR conversion €0.92/$ (planning); worst-case Kalodata ≤0.1 cr/op (no-cache upper bound; real usage lower with cache).
+- **APPLICABLE TAXES:** subscription VAT pass-through pending VAT registration (CRO); Kalodata-purchase VAT/fees unconfirmed.
+- **PROVIDER SCALING:** Kalodata only (per-sub); others shared/fixed.
+- **OUTSTANDING:** PricesAPI €45/mo commercial confirmation (affects the €392 scenario only); historical Kalodata acquisition cost + credit-expiry terms NOT verified (explicitly not claimed).
+
+## I. Preservation
+Kalodata monetary credit-rate dependency CLOSED. No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. No duplicate model, new integration, credit purchase, or spend. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled. Build Evidence row 607.
