@@ -3262,3 +3262,46 @@ Verified read-only:
 
 ## 7. Controls / constraints honoured
 No purchase before 7 Jan (and I do not transact — founder purchases on the PricesAPI billing page); no automatic overages (recommend auto-recharge OFF at checkout); no replacement integration; no duplicate development; `candidate_source_enabled=false`; all budget/nonce/emergency-stop controls intact; GOLD 11/22+3+1+7 unchanged; L07-B FE pinned; BE586 closed; CRO pending. Build Evidence row 612.
+
+---
+
+# §L07-GPD-DISPOSITIONS-RECORDED + §L07-B-FE-CONSOLIDATED — 2026-12-15
+
+> Founder recorded individual GOLD dispositions (Launch Acceptance Decisions rows 11–17). GOLD reconciled to 11 / 6 / 2 / 3. **All original GOLD TICK values preserved** (no tick flipped). Dormant-period PricesAPI display VERIFIED → WITHHELD. Consolidated L07-B FE package prepared (no Lovable spend, no publish). GPD.17 final acceptance stays pending L07-B FE. BE586 closed; financial sustainability accepted; CRO pending; WR.01 on hold; CLI.01 post-launch.
+
+## A. Recorded dispositions (Launch Acceptance Decisions tab, rows 11–17 — founder explicit, 15 Dec)
+| Unit | Disposition | Class |
+|---|---|---|
+| GPD.01 | **CONDITIONAL** — explicitly-authorized sources only; Google-derived + DataForSEO-Merchant display DISABLED; complete legal FE enforcement | conditional/outstanding |
+| GPD.06 | **REVISED ACCEPTED** — honest search-demand; UNKNOWN where unavailable/unauthorized | revised/technical |
+| GPD.07 | **DEFERRED OPTIONAL** — post-launch; production flag stays OFF | optional/deferred |
+| GPD.08 | **REVISED ACCEPTED** — country-specific observed-seller methodology; comparable + truthful coverage limits | revised/technical |
+| GPD.10 | **CONDITIONAL** — customer-visible pricing verification + commercial licensing; PricesAPI pinned 7 Jan 2027 | conditional/outstanding |
+| GPD.11 | **REVISED ACCEPTED** — country-isolated, confidence-labelled saturation | revised/technical |
+| GPD.17 | **BACKEND VALIDATED** — final commercial acceptance pending L07-B FE + profitability-presentation verification | conditional/outstanding |
+
+## B. LIVE MASTER — GOLD reconciliation (matches expected disposition; TICKs preserved)
+- **11 original acceptances** (TICK=TRUE, unchanged): GPD.02, 03, 04, 05, 12, 13, 14, 15, 18, 20, 21.
+- **6 revised / technical acceptances** (TICK stays FALSE): GPD.16, 19, 22 (prior) + **GPD.06, 08, 11** (new, recorded today).
+- **2 optional / deferred** (TICK stays FALSE): GPD.09 (optional) + **GPD.07** (deferred optional).
+- **3 conditional / outstanding** (TICK stays FALSE): **GPD.01, GPD.10, GPD.17**.
+- Total **22**. No GOLD TICK changed. ⭐ GOLD Product Discovery STATUS (col D) for GPD.01/06/07/08/10/11/17 updated to the recorded dispositions; TICK (col C) untouched.
+
+## C. Dormant-period PricesAPI commercial display — VERIFIED → WITHHELD (fail-closed)
+**Question:** may PricesAPI-derived evidence be displayed to paying subscribers during 18 Dec → 7 Jan (trial expired, paid plan not yet active)?
+**Verification (reuse PA.02, no new call):** `catalogue_source_rights (PRICESAPI)` grants *"display of derived intelligence to paying subscribers"* **"under the $49 Developer plan"**, and separately grants *"retention of independently-derived intelligence after cancellation."* **Retention ≠ commercial display.** The display-to-paying-subscribers right is conditioned on the active commercial plan; nothing in the grant explicitly permits commercial display to paying subscribers while **not** on a paid plan.
+**Determination:** off-plan commercial display is **NOT explicitly permitted** → during the dormant window PricesAPI comparable surfaces (GPD.08/10 comparable blocks, GPD.17 market-price input) are **WITHHELD** — rendered **UNKNOWN / "not available"**, **not** shown as historical. This corrects the earlier "historical-labelled display" framing and matches the existing `DISPLAY_PENDING_RIGHTS` fail-closed precedent. Historical labelling applies **only when display is permitted** (plan active) and the data is merely older than the freshness horizon. When the paid plan is active (≤18 Dec trial window and 7 Jan onward) display is permitted.
+**Current exposure:** none — the PricesAPI FE surfaces are the pinned L07-B build (not yet built), so nothing displays PricesAPI evidence to any subscriber today. The withhold is enforced going forward by the L07-B package's **display-active gate** (§D item 4).
+
+## D. Consolidated L07-B frontend package — PREPARED (no Lovable spend, no publish; reconciles §L07-B-FE-READY, no duplicate)
+Single coordinated build, additive, no layout redesign, backend contracts already exist. **Not executed — awaits founder Lovable authorization.**
+1. **Membership / legal onboarding** (existing §L07-B-FE-READY): `onboarding-api.ts` confirmMembership (L59); `membership-steps.tsx` (remove "Plans coming soon" :160/:81); `membership-banners.tsx` — founding-member registration path.
+2. **GPD.01 legal frontend enforcement** (new): Terms §9A–9D acceptance gating wired to the in-force `terms_policy_version` (backend `fn_terms_acceptance_selftest` 7/7 verified) — block gated feature use until the required legal acceptance is recorded. This is the GPD.01 FE condition.
+3. **BE365 customer profitability panel** (existing, approved design) + **GPD.17 estimated-net disclaimer panel**: render `fn_product_profitability_panel` fail-closed states (PROFITABILITY_UNKNOWN/WATCH/INSUFFICIENT_EVIDENCE) with the disclaimer; GPD.17 final acceptance = this panel's authenticated sighting + founder sign-off.
+4. **PricesAPI comparable surfaces (GPD.08/10)** wired to `fn_pricesapi_research_read` with: (a) **display-active WITHHOLD gate** — show only when the PricesAPI commercial plan is active; during dormancy render "comparable pricing not available (UNKNOWN)", never historical (small prepared backend gate on the reader, applied with the package under authorization — fail-closed); (b) **historical labelling** when active-but-stale ("as of [observed_at] — not current"; reader already exposes `observed_at`); (c) comparable-labelled, country-isolated, no raw URLs/images.
+5. **Consolidation:** additive to the pinned WR.01 workspace redesign (WR.01 stays ON HOLD — not merged here); no standalone PricesAPI dashboard.
+- **Credit estimate (reconciled):** ~10–16 Lovable credits (existing 8–12 + ~2–4 for the GPD.01 legal gate + PricesAPI withhold/label wiring). **$0 spent this turn.**
+- **Final execution readiness:** backend contracts exist (terms acceptance, BE365 panel, `fn_pricesapi_research_read`); the only new backend item is the small PricesAPI display-active withhold gate (prepared spec). Publish sequence (pinned): L07-B build → founder creates live Starter/Pro prices (Growth live exists) → L08 authorized activation. No publish, no activation, no spend without explicit founder authorization.
+
+## E. Controls honoured
+No duplicate development; no unauthorized Lovable expenditure; no provider purchase (PricesAPI pinned 7 Jan); no commercial activation; no GOLD TICK flipped; `candidate_source_enabled=false`; dormant-period PricesAPI display withheld (fail-closed); BE586 closed; financial sustainability accepted; CRO pending; WR.01 on hold; CLI.01 post-launch. Build Evidence row 613.
