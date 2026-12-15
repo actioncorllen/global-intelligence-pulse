@@ -2465,3 +2465,19 @@ Founder executed the corrected script as `actionncube67@gmail.com`; checkout ope
 8. **fn_is_founder / fn_hosted_store_get 403s — EXPECTED** — `authenticated` has EXECUTE on both and `fn_hosted_store_get` is tenant-scoped (subscriber sees only their own empty store); `anon` has **no** EXECUTE on `fn_hosted_store_get`. The 403s fire when the FE probes those endpoints in the pre-auth/anon window and/or on founder-only edge gates — correct permission denials, no leak, authenticated subscriber path intact. Optional FE polish (defer the probe until after auth) noted for L07-B; **no security change made**.
 
 **Starter E2E: PASS.** Next: genuine cancellation of `sub_1UmucHLJ39O6Uk8CaTMWF4Lm` (founder cancels in the Stripe sandbox dashboard → `customer.subscription.deleted` → entitlement CANCELED) — required before Growth to avoid overlapping active subscriptions. Then Growth €59 via the same script (only `PLAN` changes to `strateloq_growth`), then Pro €119 (`strateloq_pro`). No COMP, no fabrication, no live, no Lovable spend. Build Evidence row **594**.
+
+---
+
+## §P5-L06 FINAL-7 — Starter TEST subscription: genuine CANCELLATION VERIFIED (2026-12-15)
+
+Founder cancelled `sub_1UmucHLJ39O6Uk8CaTMWF4Lm` immediately in the Stripe sandbox dashboard (`acct_1UXqxsLJ39O6Uk8C`). Independent backend verification of the deletion round-trip:
+
+1. **Deletion webhook** — `billing_event` gained `evt_1UmuunLJ39O6Uk8CD6jxpVKp` `customer.subscription.deleted`, **applied=true** at `2026-12-15 12:33:12Z`. Applied ⇒ HMAC signature verified (fail-closed edge). Exactly one row (idempotent). ✓
+2. **account_entitlement** — the tester's single entitlement flipped to **status=CANCELED** (source still PROVIDER, sub/customer refs retained for audit); `updated_at=12:33:12Z` equals the deletion event's timestamp ⇒ **webhook-driven**, not a manual edit. ✓
+3. **No active entitlement remains** — `ACTIVE` count for `1b0fa0a6…` = **0**; entitlements-by-status = `CANCELED:1` (the only row). ✓
+4. **Access revoked** — `fn_member_onboarding_state` = **ENTITLEMENT_INACTIVE** (`entitlement_active=false`, `entitlement_status=CANCELED`, `workspace_ready=false`). `membership_confirmed` stays true (historical fact), but paid access is correctly gated on the now-inactive entitlement — the gate closed on cancellation. ✓
+5. **Isolation intact** — no other tenant bound to `sub_1UmucHLJ39O6Uk8CaTMWF4Lm` (count 0). ✓
+
+**Re-subscription path pre-verified (no code change):** `fn_billing_create_checkout_intent('strateloq_growth')` for the same tester — plan active ✓, not COMP ✓, allowlisted ✓, and the `already_active` guard returns false because `fn_entitlement_active('CANCELED', <future period_end>)=false` (verified). So the tester can subscribe to Growth; the webhook will overwrite the single (CANCELED) entitlement row (keyed on `auth_user_id`) with the new Growth entitlement — no overlap.
+
+**Starter CANCELLATION: PASS.** Growth €59 checkout script prepared (`be586-growth-test-checkout.js`, syntax-validated; only `PLAN=strateloq_growth`, display copy and one-shot guard name differ from the verified Starter script; anon key and every safety branch byte-identical). Growth test price `price_1UbTtvLJ39O6Uk8CrCkCbPRI`; live ref `price_1UbVC0PpGrdXlAmDDL3doMLV` preserved, unused in test. Awaiting founder browser execution of Growth. No COMP, no fabrication, no live, no Lovable spend. Build Evidence row **595**.
