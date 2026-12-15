@@ -2814,3 +2814,31 @@ Reuses L07-A §4 + BE586 lifecycle + the §P5-L06 FINAL-14 restore pattern. **No
 
 ## E. Preservation
 BE586 CLOSED (not reopened). CRO certificate PENDING. L07-B FE publish PINNED (backend ready). WR.01 HOLD. CLI.01 post-launch. Provider rights restrictions enforced (display-cleared only; restricted datasets NOT_AUTHORISED). Founding-member access + founder-only store/advertising preserved. No duplicate tracker sheet, repeated audit, new integration or Lovable spend. GOLD **11/22 + 3 revised/technical + 1 optional + 7 unresolved — UNCHANGED**; Revised Launch Disposition column intact; no tick flipped. LIVE MASTER — GOLD L07 cell refined (A correction); Build Evidence row **603** appended. Target 18 Dec 2026, conditional on verified readiness + explicit founder approval.
+
+# §L07-B-FE-READY — Pinned frontend package reconciled to CURRENT Lovable source (2026-12-15)
+
+**Type:** zero-spend read-only reconciliation of the already-documented L07-B FE package (docs/L07A §6) against the current Lovable source (project 12db6c84…). No `send_message`, no build, no publish, no credits spent. NOT sent to Lovable. Pinned until explicit founder authorization. This does not duplicate the spec in L07A §6 — it re-verifies it against current source and pins exact target files. No founder acceptance recorded.
+
+## Current-source reconciliation (grep, read-only)
+| L07-B FE item | Marker searched | Current source | Target file (confirmed) |
+|---|---|---|---|
+| 1. Terms §9A–9D licensed-content provisions | `Licensed Content` | 0 hits — ABSENT | Terms of Service page component (existing `/terms` content block; no new route) |
+| 2. Server-enforced acceptance at confirm | `fn_record_terms_acceptance` | 0 hits — ABSENT | `src/lib/onboarding/onboarding-api.ts` (`confirmMembership()` at L59) + call site `src/components/onboarding/membership-steps.tsx:160`; types in `src/lib/onboarding/membership-contract.ts` |
+| 3. Founding-member re-acceptance banner | `terms_acceptance_current` | 0 hits — ABSENT | reuse `src/components/onboarding/membership-banners.tsx` (already imported by billing + onboarding views) |
+| 4. Estimated-net disclaimer surfacing | `estimated_net_profit_state` | 0 hits — ABSENT | existing customer profitability panel (BE365); wire the `pulse_product_profitability_panel_v2_estimated_net` fields |
+| (activation, separate) Pricing display | `Plans coming soon` | still present at `src/components/onboarding/membership-steps.tsx:81` | §4 item-6 activation task (L08 D.3 step 6), not one of the four L07-B items |
+
+All four L07-B FE items remain genuinely outstanding in current source (unchanged from the §P5-L06 §5 read). The backend each consumes is applied + verified (mig_487; `fn_record_terms_acceptance`, `fn_terms_acceptance_current`, `fn_terms_acceptance_selftest` 7/7, in-force 2026-12; profitability panel v2 contract).
+
+## Build spec (unchanged from docs/L07A §6 — consume existing backend + components; no duplicates)
+1. Terms §9A–9D copy into the existing Terms page component (text drafted L07A §1.1). No new route.
+2. `confirmMembership()`: read `terms_policy_version.current_version`, display it, call `fn_record_terms_acceptance(<version>)` on confirm; `ok=false` ⇒ show `blocked`, do not activate.
+3. Re-acceptance banner (reuse `membership-banners.tsx`): on first authenticated load, if `fn_terms_acceptance_current()=false` show a one-time acknowledgement calling the same RPC; research/compare/save/monitor stay available meanwhile (covers the 4 COMP members).
+4. Profitability panel: render the estimated-net figure ONLY when `estimated_net_profit_state` is an `ESTIMATE_*` value (never `PROFITABILITY_UNKNOWN`), always with the `disclaimer` + "not a guaranteed/realized result" label; show `estimated_net_missing_inputs` when partial; visually distinct from, never overriding, the after-ad contribution-margin row.
+
+## Estimate & acceptance (for when authorized)
+- **One consolidated Lovable build, ≈8–12 credits** (in line with BE565 ≤8 / K1 ≤10). **No credits spent until the founder explicitly authorizes.**
+- Post-build acceptance: re-run `fn_terms_acceptance_selftest()` (already green) + a signed-in walkthrough — (a) new-member confirm blocked until acceptance recorded, (b) re-acceptance banner clears after one acknowledgement, (c) panel shows estimated-net + disclaimer for an evidence-backed product and withholds it (UNKNOWN) for an unbound one.
+- Unblocks: the subscriber-terms leg of **GPD.01** (ACCEPT-CONDITIONAL) + the disclaimer-FE leg of **GPD.17** (ACCEPT-CONDITIONAL).
+
+**Preserved:** BE586 CLOSED; existing architecture, provider permissions and all prior acceptance decisions unchanged; no duplicate FE/legal system; no new integration; no commercial activation; GOLD 11/22+3+1+7 unchanged; no founder acceptance recorded. Pinned until founder authorization.
