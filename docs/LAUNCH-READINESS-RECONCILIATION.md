@@ -2575,3 +2575,17 @@ Founder set the failing card (…0341) as default and advanced the clock to 17 F
 7. **No unauthorized grants / other changes** — allowances unchanged at the Pro tier (research 250/images 250/video 120/journeys 20/tracked 200); no COMP, no ACTIVE re-grant, no escalation; only the designed PAST_DUE transition occurred. ✓
 
 **Failed-payment: PASS.** The full subscription lifecycle — checkout → active → renewal → failed-payment/PAST_DUE — is now validated genuine end-to-end for all three tiers' webhook handling. Per founder: proceed to **final Pro cancellation** (founder: Finish simulation / cancel `sub_1Umvy0…` in the sandbox) + **§4 restore** (remove the actionncube67 allowlist row; set strateloq_starter/growth/pro `active=false`; `STRIPE_SUB_TEST_ALLOWED=false` (founder edge secret); clear the test entitlement/allowance rows; preserve the 4 COMP accounts). No duplicate tests, builds, live charges or Lovable spend. Build Evidence row **600**.
+
+---
+
+## §P5-L06 FINAL-14 — Pro cancellation + §4 restore COMPLETE; BE586 closed (2026-12-15)
+
+Founder finished the Pro simulation (fired `customer.subscription.deleted` → entitlement CANCELED, test sub/customer removed from the sandbox) and set `STRIPE_SUB_TEST_ALLOWED=false`. Claude executed the DB-side §4 restore (single committed transaction) and verified:
+
+- **Pilot allowlist** — the `actionncube67` row (added this session) removed; **1 row remains** (the original `cleantechbusiness` COMP entry, preserved). ✓
+- **Plans** — `strateloq_starter/growth/pro` all back to **`active=false`**, `pilot_only=true` (pre-test state). ✓
+- **Tester test data cleared** — `account_entitlement` (0), `feature_usage_counter` (0), `feature_allowance_period` (0), `feature_usage_reservation` (0) for `1b0fa0a6…`; `member.membership_confirmed_at` reset to NULL; `fn_member_onboarding_state` = **ENTITLEMENT_REQUIRED** (clean pre-test state). `billing_event` rows retained as immutable audit. ✓
+- **COMP accounts preserved** — all **4** founding-member COMP entitlements intact: status `COMP`, `fn_entitlement_active=true` (the `status='ACTIVE'` count reads 0 only because COMP uses the `COMP` status value — not a regression). ✓
+- **Checkout now fully closed** — `STRIPE_SUB_TEST_ALLOWED=false` + plans inactive + no non-COMP allowlist entry ⇒ no subscriber can initiate checkout; live subscriptions remain gated (`STRIPE_SUB_LIVE_ALLOWED` untouched; no live Starter/Pro price). ✓
+
+**BE586 — Stripe Subscription Billing Readiness: COMPLETE.** Validated genuine end-to-end in the dedicated sandbox (`acct_1UXqxsLJ39O6Uk8C`): Starter €29, Growth €59, Pro €119 checkout→ACTIVE (source=PROVIDER, HMAC-verified webhooks, exact per-tier allowances, membership READY, tenant isolation, idempotency), Starter+Growth genuine cancellation (→CANCELED, access revoked), Pro renewal (period advance + allowance reset) and Pro failed-payment (→PAST_DUE, access suspended). No duplicate development, no COMP/fabricated entitlements, no live charges, no secret-key rotation, no Lovable spend; all temporary test settings restored. Backend architecture, webhook config, API keys, tenant isolation and founder-only restrictions preserved throughout. **Commercial go-live remains a separate authorized step** (would require: live Starter/Pro prices created, `STRIPE_SUB_TEST_ALLOWED`/pilot re-enablement decision, and the standing launch gates — WR.01 HOLD, L07-B pinned, CLI.01 post-launch — none changed here). Build Evidence row **601**.
