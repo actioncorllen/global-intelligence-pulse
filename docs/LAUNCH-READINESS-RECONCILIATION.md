@@ -3704,3 +3704,23 @@ Combined with the earlier authenticated-role proof that the function body return
 
 ## State / preservation
 No logic/consent change; explicit checkbox remains the sole recorder; terms enforcement OFF; 4 COMP members unchanged; tenant isolation / entitlement validation / founder-only restrictions intact; trial entitlement still armed (reversible); user_terms_acceptance still 0. L07-B OPEN until the browser journey succeeds. Build Evidence 628 amended (superseded); Build Evidence 629 = this fix (mig_495).
+
+---
+
+# §L07-B-FE-CONFIRM-BROWSER-VERIFIED — mig_495 browser-verified; membership-confirmation defect CLOSED — 2026-12-15
+> Founder completed membership confirmation in the ACTUAL authenticated browser (~23:10 UTC) as actionncube67; the test account entered the Strateloq workspace. mig_495 (onboarding pre-request allowlist fix) is browser-verified.
+
+## Persisted evidence (genuine signed-in acceptance; verified read-only)
+- user_terms_acceptance (the one and only row system-wide): user_id=1b0fa0a6 (actionncube67), terms_version='2026-12', policy_set='terms+privacy+copyright', accepted_at=2026-12-15T23:10:00.128Z, source='membership_confirm'. acceptance_rows_for_test=1, acceptance_rows_total=1 (no fabrication anywhere).
+- member.membership_confirmed_at=2026-12-15T23:10:00.306Z (≈178ms after acceptance — confirms recordTermsAcceptance THEN confirmMembership order).
+- fn_member_onboarding_state(actionncube67)->access_state = READY.
+- Recorded via the founder's explicit checkbox click (not SQL/impersonated); the authenticated pre-request gate now permits fn_record_terms_acceptance (mig_495), then confirm_membership, as proven live.
+
+## Preservation (verified)
+- Trial entitlement KEPT ACTIVE (status=TRIALING) per founder instruction, pending the remaining desktop/mobile subscriber checks.
+- terms_policy_version: current_version=2026-12, enforcement_active=false.
+- 4 COMP members unchanged: READY / BUSINESS_PROFILE_REQUIRED (pre-existing) / READY / READY; reaccept_required=false for all.
+- No gate weakened (mig_495 control test: a workspace RPC still blocked for onboarding users); no logic/consent change; zero Lovable, zero chargeable, no commercial activation.
+
+## Status
+Membership-confirmation defect = CLOSED (browser-verified). The authenticated consent + membership-confirmation journey is now genuinely verified end to end in a real signed-in browser. L07-B REMAINS OPEN pending the remaining authenticated desktop + mobile subscriber checks (Product Discovery workspace; profitability panel + disclaimer; PricesAPI withholding; subscription plan presentation; founder-only restrictions absent; country/tenant isolation). Build Evidence row 630.
