@@ -3305,3 +3305,42 @@ Single coordinated build, additive, no layout redesign, backend contracts alread
 
 ## E. Controls honoured
 No duplicate development; no unauthorized Lovable expenditure; no provider purchase (PricesAPI pinned 7 Jan); no commercial activation; no GOLD TICK flipped; `candidate_source_enabled=false`; dormant-period PricesAPI display withheld (fail-closed); BE586 closed; financial sustainability accepted; CRO pending; WR.01 on hold; CLI.01 post-launch. Build Evidence row 613.
+
+---
+
+# §L07-ZERO-CREDIT-COMPLETION — outstanding implementation + configuration (Tasks 1–4) — 2026-12-15
+
+> Strict no-repeat completion. **Zero Lovable credits, zero chargeable provider calls, no new integration, no commercial activation, no PricesAPI purchase.** Baseline: Build Evidence 601–613 + Launch Acceptance Decisions rows 10–17 + committed specs. GOLD 11/6/2/3 preserved; all original TICKs preserved.
+
+## Task 1 — PricesAPI server-side commercial-display gate (mig_491) — IMPLEMENTED (live), VERIFICATION PENDING
+Implemented the prepared display-active gate from commit 5ad8cfa. Reuses the existing `catalogue_source_rights` rights table.
+- **Column:** `catalogue_source_rights.commercial_display_active boolean NOT NULL DEFAULT false`; PRICESAPI row set **false** (dormant; paid plan not active). APPLIED + confirmed live.
+- **Helper:** `fn_pricesapi_display_active()` (SECURITY DEFINER, STABLE) = `commercial_display_active AND display_derived_cleared AND provider_display_grant` for PRICESAPI. Default-OFF fail-closed. APPLIED + confirmed live. **Retention does NOT grant commercial display** — the flag, not the rights clearance, authorises customer display.
+- **Reader gate** (`fn_pricesapi_research_read`): after the entitlement check, returns `has_pricesapi_evidence:false` + `display_state:WITHHELD_COMMERCIAL_PLAN_INACTIVE` when display inactive. APPLIED + confirmed live.
+- **Seller-evidence chokepoint** (`fn_stage1_commerce_evidence`): the PricesAPI observed-seller leg is included only when `fn_pricesapi_display_active()` — withheld otherwise (→ `pricesapi_observed_distinct` NULL), which propagates to `fn_stage1_early_opportunity_state` → `fn_ecommerce_product_intelligence_core` (the subscriber Product Intelligence surface) and the dependent profitability inputs. APPLIED + confirmed live.
+- **Scope covered:** derived pricing (research reader), seller evidence (commerce-evidence chokepoint → intelligence core), and dependent profitability (PricesAPI market-price input flows through the gated evidence). Stays disabled until the authorized commercial plan is active (pinned 7 Jan 2027).
+- **⚠ VERIFICATION PENDING (honest):** the companion selftest update (`fn_pricesapi_canonical_integration_selftest` — flip flag true for the C2–C7 counting checks + new C8 positive withhold check) and the live test-run **did not apply this turn** — the Supabase MCP write tool timed out on its confirmation prompt (twice) and I was blocked from further Supabase calls. The corrected selftest is in the committed migration file `mig_491_pricesapi_commercial_display_gate.sql`, ready to apply. **Consequence until applied:** the *current-deployed* canonical selftest (which does not flip the flag) will report C2–C7 failures because the live gate now withholds PricesAPI while `commercial_display_active=false` — this is the gate working as designed, not a gate defect; applying the file's selftest update resolves it. **I have not claimed the suite is green.**
+
+## Task 2 — GPD.17 evidenced-negative vs insufficient-evidence — NO CORRECTION NEEDED (confirmed by engine logic)
+Did NOT repeat the Evidence 609 search or the Evidence 611 engine-vs-panel investigation. Read `fn_product_profitability_assessment` (the engine behind `fn_product_profitability_panel`):
+- **Insufficient evidence** (no binding / no local price / economics unknown) → `profitability_state=PROFITABILITY_UNKNOWN` + `estimated_net_profit_state=PROFITABILITY_UNKNOWN`, estimate **withheld (null)**, fail-closed.
+- **Adequately-evidenced NEGATIVE** (binding + econ known, after-ad contribution ≤ 0) → `profitability_state=**UNECONOMIC**`; and when the net inputs are present `estimated_net_profit_state=**ESTIMATE_EVIDENCE_BACKED**` with a real (possibly negative) `estimated_net_profit` number (ESTIMATE_PARTIAL_INPUTS when some inputs missing).
+- These are **distinct states** surfaced truthfully by the panel (pass-through of `profitability_state` / `estimated_net_profit_state`). The GPD.17 case returned PROFITABILITY_UNKNOWN specifically because the supplier binding was not in-tenant resolvable (insufficient evidence), NOT because the engine conflates negative with unknown. **Adequately-evidenced negative profitability IS truthfully distinguishable from insufficient evidence — no code change required.** Tenant/identity/rights/evidence-confidence gates preserved (unchanged). (Runtime confirmation via `fn_product_profitability_assessment_selftest` is available but was not executed this turn due to the same Supabase tool block.)
+
+## Task 3 — Live Stripe configuration — CHECKED; founder creation required (no activation)
+BE586 remains permanently closed (no new defect demonstrated). Checked `billing_plan` (the app's authoritative live-price source):
+| Plan | Amount | Live price ref (provider_price_id_live) |
+|---|---|---|
+| strateloq_starter | €29/mo | **NULL — absent** |
+| strateloq_growth | €59/mo | `price_1UbVC0PpGrdXlAmDDL3doMLV` — **present, PRESERVED** |
+| strateloq_pro | €119/mo | **NULL — absent** |
+
+**Founder action (create on the Stripe LIVE account; I do not create or activate):** create a recurring **EUR €29/month** price on the Strateloq Starter product, and a recurring **EUR €119/month** price on the Strateloq Pro product. Do NOT alter the Growth €59 live price. These are **price objects only** — no charges, no checkout, no plan activation. On confirmation, I will record the two returned `price_...` IDs into `billing_plan.provider_price_id_live` for `strateloq_starter` and `strateloq_pro` (reference preparation only; `active` stays false; billing not activated). All three live references then exist, ready for the pinned L08 activation under separate authorization.
+
+## Task 4 — Tracker housekeeping — DONE
+Corrected the stale LIVE MASTER — GOLD L07 wording (C42 STATUS + D42 NEXT ACTION) to the latest state from Evidence 608–613 + the recorded dispositions: dispositions recorded, 11/6/2/3 reconciliation, PricesAPI pinned 7 Jan + dormant withhold gate live, consolidated L07-B package pinned, Stripe Starter/Pro live-price creation outstanding. No financial reconciliation / GOLD acceptance review / provider investigation repeated. All original GOLD TICKs + the 11/6/2/3 disposition preserved. (E42 PricesAPI dependency note from the prior turn retained.)
+
+## Controls honoured
+Zero Lovable credits; zero chargeable provider calls; no new integration; no duplicate build; no early legal enforcement disrupting founding members (GPD.01 legal FE stays in the pinned L07-B package, not shipped); no PricesAPI purchase before 7 Jan 2027; no live commercial activation. Reused the existing L07-B package + L08 runbook (not recreated). BE586 closed; financial sustainability accepted; CRO pending; WR.01 on hold; CLI.01 post-launch. Build Evidence row 614.
+
+**Immediate follow-up (blocked only by the Supabase tool timeout this turn):** apply the `mig_491` selftest companion update + run `fn_pricesapi_canonical_integration_selftest` (expect all_pass incl. C8) and `fn_product_profitability_assessment_selftest` to complete Task-1 verification + Task-2 confirmation.
