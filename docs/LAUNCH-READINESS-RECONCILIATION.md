@@ -3468,3 +3468,32 @@ The commercial launch date is **not** moved to 7 January and is **not** bound to
 
 ## Preserved
 Four complimentary founding-member accounts; tenant/country isolation + founder-only (unchanged); PricesAPI withhold (flag false); live billing disabled; CRO pending; WR.01 on hold; CLI.01 post-launch. BE586, mig_491, live Stripe configuration, financial sustainability remain CLOSED.
+
+---
+
+# §L07-B-FE-LEGAL-REVISION-SPEC — consolidated legal-FE prompt prepared + gate wired (mig_493; zero-Lovable) — 2026-12-15
+> AUTHORIZED "Final Consolidated Legal Frontend Specification". Backend point 6 (server-side gate wiring) DONE now, zero-Lovable; points 1–5 consolidated into ONE execution-ready Lovable prompt (`docs/L07-B-FE-LEGAL-REVISION-PROMPT.md`); points 7–8 (preservation + sequence) defined. **Stopped at execution readiness — no Lovable credits consumed; authorization required before any spend.** 18 Dec 2026 kept as the conditional commercial launch target; PricesAPI remains dormant until 7 Jan 2027.
+
+## Point 6 — enforcement predicate connected to the server-side access gate (mig_493, applied + verified)
+- `fn_member_onboarding_state()` (the sole routing authority, via `fn_workspace_access()`) now adds a **`TERMS_REACCEPTANCE_REQUIRED`** state, placed last before READY, driven by `fn_terms_reacceptance_required()`; plus fields `terms_reacceptance_required`, `current_terms_version`, `current_terms_policy_set`. INERT while `terms_policy_version.enforcement_active=false` (never returned). Reuses the mig_492 predicate; no new enforcement flag.
+- **Verified inert:** all four complimentary founding members return their existing states (3 READY, 1 BUSINESS_PROFILE_REQUIRED — pre-existing, unrelated), `terms_reacceptance_required=false`, `current_terms_version=2026-07`. No member is gated now. File `supabase/migrations/mig_493_l07b_terms_reacceptance_gate.sql`.
+
+## Points 1–5 — ONE consolidated Lovable prompt (prepared; NOT executed)
+`docs/L07-B-FE-LEGAL-REVISION-PROMPT.md` — exact file changes, acceptance criteria, sequence, estimate. Summary of file changes:
+- **NEW `src/routes/copyright.tsx`** — `/copyright` Copyright & Licensed Content policy via the existing `LegalLayout` (approved policy text reproduced verbatim from `docs/COPYRIGHT-AND-LICENSED-CONTENT-POLICY.md`).
+- **`src/routes/terms.tsx`** — §9→§9A–9D (platform IP / licensed provider data / product-research images / prohibited use + copyright reporting), reproducing the approved policy; `lastUpdated`→"December 2026" + version `2026-12`; §10/§14 incorporate the Copyright policy by reference.
+- **Footers + security + sitemap + onboarding checkbox** — add the `/copyright` link (`site-footer.tsx`, `auth-layout.tsx`, `security.tsx`, `sitemap[.]xml.ts`, `membership-steps.tsx`).
+- **Explicit versioned consent** — `onboarding-api.ts` adds `recordTermsAcceptance(version)` → `fn_record_terms_acceptance`; `membership-steps.tsx` confirm() submits the **exact displayed version** (sourced from `current_terms_version`); server-side `confirm_membership` record stays only as an idempotent backstop (no consent inferred solely from confirmation).
+- **Re-accept banner** — `workspace-access-contract.ts` adds the new state + fields; new `terms-reacceptance-gate.tsx` (reuses onboarding components + RecheckButton) renders a blocking banner when `access_state=TERMS_REACCEPTANCE_REQUIRED`, accepting via `recordTermsAcceptance(current_terms_version)` → recheck; `onboarding-guard.tsx` renders it over the workspace.
+- **Estimate: ≈ 6–10 Lovable credits** (one coordinated build). No redesign, no unrelated features, no billing changes.
+
+## Points 7–8 — preservation + publication/verification/activation/rollback
+- **Preserve** the four complimentary founding members + entitlements + access until coordinated activation. Enforcement stays OFF until the FE is deployed and verified.
+- **Sequence:** build→preview verify→production deploy→production verify (enforcement OFF; nobody prompted) → **activate (ONE statement):** `UPDATE public.terms_policy_version SET current_version=pending_version, current_policy_set=pending_policy_set, effective_at=now(), enforcement_active=true WHERE id;` → post-activation verify (unaccepted member sees banner + blocked; accepting records `2026-12`; COMP members regain access after re-accepting) → **rollback (instant):** `UPDATE public.terms_policy_version SET enforcement_active=false WHERE id;`.
+
+## Launch + dormancy (unchanged by this work)
+- **18 December 2026 kept as the conditional commercial launch target.** This legal-FE package is the launch legal gate (with CRO certificate + L08 billing activation); it is independent of the PricesAPI purchase.
+- **PricesAPI dormant until 7 January 2027** (purchase pinned); commercial display stays withheld (mig_491) until paid activation, independent of launch and of this legal revision.
+
+## Preserved / closed
+Four complimentary founding members + access preserved; tenant/country isolation + founder-only unchanged; live billing disabled; CRO pending; WR.01 on hold; CLI.01 post-launch. BE586, mig_491, mig_492, live Stripe configuration, financial sustainability remain CLOSED. No Lovable credits, provider calls or live billing this assignment. Build Evidence row 621.
