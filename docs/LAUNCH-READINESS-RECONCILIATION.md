@@ -2496,3 +2496,11 @@ Founder executed `be586-growth-test-checkout.js` as `actionncube67@gmail.com`. I
 6. **Idempotency** — unique `(provider, provider_event_id)` + the stale-event ordering guard (demonstrated live, point 2); single entitlement row per user (ON CONFLICT). ✓
 
 **Growth E2E: PASS.** Next: founder cancels `sub_1Umv5ULJ39O6Uk8CDDOCxMRN` in the Stripe sandbox dashboard → `customer.subscription.deleted` → verify entitlement CANCELED — before Pro €119 (same script, `PLAN=strateloq_pro`, test price `price_1UbQTmLJ39O6Uk8C6Qht6fzH`). No COMP, no fabrication, no live, no Lovable spend. Build Evidence row **596**.
+
+---
+
+## §P5-L06 FINAL-9 — Growth TEST subscription: genuine CANCELLATION VERIFIED (2026-12-15)
+
+Founder cancelled `sub_1Umv5ULJ39O6Uk8CDDOCxMRN` immediately in the Stripe sandbox. Backend verification: `customer.subscription.deleted` **applied=true @12:54:21** (HMAC-verified, 1 of 1, idempotent); `account_entitlement` → **CANCELED** (plan strateloq_growth, updated_at 12:54:21 = event ts ⇒ webhook-driven); **0 ACTIVE** entitlements for the tester; `fn_member_onboarding_state` = **ENTITLEMENT_INACTIVE** (`entitlement_active=false`) — paid access revoked. ✓
+
+**Growth CANCELLATION: PASS.** Pro €119 checkout script prepared (`be586-pro-test-checkout.js`, syntax-validated; only `PLAN=strateloq_pro`, display copy and one-shot guard name differ; anon key + every safety branch byte-identical). Pro test price `price_1UbQTmLJ39O6Uk8C6Qht6fzH`; no live Pro price (a live attempt 409s). Awaiting founder browser execution of Pro — the final tier before §4 restore. Build Evidence row **597**.
