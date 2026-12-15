@@ -3377,3 +3377,27 @@ Founder created the two missing live products + recurring monthly EUR prices in 
 - **Preserved:** Growth live price unchanged; all three sandbox/test `provider_price_id` refs unchanged; `active=false` + `pilot_only=true` on all three → **live AND test subscription checkout remain disabled** (no commercial activation).
 - **Scope:** the change set only the two `provider_price_id_live` fields (Starter, Pro); no entitlement, account, or membership row was touched — the **four complimentary founding-member accounts are preserved** (unaffected by this billing_plan price-ref change). No subscription lifecycle testing repeated; no products created here; no Stripe reconnect; no Lovable credits; no billing activation.
 - **Outstanding live Stripe configuration task: CLOSED.** All three live price references exist and are verified, with checkout disabled. Activation stays pinned to the L08 runbook under separate founder authorization. Build Evidence row 617.
+
+---
+
+# §L07-B-FE-READINESS-RECHECK — reduced scope + recalculated credit estimate (pre-execution; NO Lovable spend) — 2026-12-15
+> Zero-credit assignment accepted as COMPLETE + CLOSED (Build Evidence 617, commit 38a895c). Targeted reuse-first recheck of the consolidated L07-B package against the CURRENT Lovable source (not a broad audit). Backend through mig_491 + all Stripe engineering/config EXCLUDED (done). **No Lovable credits consumed; presenting scope + estimate before any spend.**
+
+## Credit position
+- Lovable workspace usage 1–15 Dec: **build 122.67 + run 0.44 = 123.11 credits** consumed MTD (get_workspace_credit_usage). The remaining **balance is not exposed via the API** (founder-visible in Lovable) — so I cannot assert headroom here; founder confirms balance before any build.
+
+## Reuse finding — the L07-B package is ALREADY BUILT in source (key change vs the earlier "all absent" estimate)
+| L07-B package item | Current Lovable source | Outstanding? |
+|---|---|---|
+| PricesAPI comparable reader + **withhold** | `src/lib/business-discovery/pricesapi-research-contract.ts` decodes `fn_pricesapi_research_read`, display-only, fail-closed; `has_pricesapi_evidence:false` → `status:"none"` (so the mig_491 dormant-withhold already renders as "no comparable evidence"); `AGENTS.md` documents the hook wiring | **No** — withhold honored by existing contract |
+| Historical / observed-at labelling | contract carries `comparableObservedAt`/`exactObservedAt`/`coverage`/`newestObservedAt` | **Minor/uncertain** — data present; a visible "as of [date] / not current" staleness label in the render component is the only possible small polish (not confirmed missing) |
+| GPD.17 estimated-net disclaimer panel | `src/lib/business-discovery/profitability-panel-contract.ts` decodes `fn_product_profitability_panel` display-only | **No** — contract built |
+| Membership onboarding + legal acceptance (GPD.01 FE) | `src/components/onboarding/membership-steps.tsx` `MembershipConfirmStep`: **Terms of Service + Privacy Policy acceptance checkbox gating "Confirm membership"** → `confirmMembership()`; complimentary founding-member handling (`ComplimentaryBanner`, COMP badge, `isComplimentaryMembership`) | **No** for policy acceptance; **possible** only if the founder requires explicit per-clause §9A–9D affirmations (a legal decision, not a build gap) |
+| "Plans coming soon" placeholder | only in the trial-ended / paid-coming-soon branch (`membership-steps.tsx:81`, `PaidComingSoonNotice`) | **Deferred to L08** — correct while live billing is disabled; flipping it to a live plan picker/checkout = commercial activation, explicitly disabled now |
+| WR.01 consolidation | on hold | **N/A** (not merged) |
+
+## Recalculated minimum outstanding FE scope + estimate
+- **Net-new L07-B build genuinely outstanding now: effectively NONE.** The package's components/contracts exist; the mig_491 display withhold is already honored by the existing decoder; legal acceptance + founding-member handling are built; the paid-plan-picker/checkout flip is intentionally deferred to L08 (live billing disabled).
+- **Recalculated Lovable credit estimate: ~0 credits** for net-new build now (down from the earlier ~10–16 cr, which assumed the package was unbuilt). **Optional ≤2–3 cr** ONLY if the founder confirms a specific, demonstrated render gap — a visible PricesAPI "historical / as-of-date" staleness label, or explicit per-clause §9A–9D affirmation — neither of which is confirmed missing.
+- **Remaining is VERIFICATION, not build:** an authenticated-session sighting (QA subscriber, reuse the existing harness) that the PricesAPI comparable block renders withheld during dormancy, the GPD.17 estimated-net disclaimer panel shows the fail-closed state, and the membership/legal acceptance flow works — **$0, no Lovable credits.**
+- **Preserved:** all rights restrictions, tenant/country isolation, founder-only features, founding-member access; live billing disabled; CRO pending; PricesAPI purchase pinned 7 Jan; WR.01 on hold; CLI.01 post-launch. No broad audit; no L08 recreation; no GOLD review; no reopened builds; no credits consumed. Build Evidence row 618.
