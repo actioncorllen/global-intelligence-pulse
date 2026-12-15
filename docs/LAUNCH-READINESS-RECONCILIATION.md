@@ -2539,3 +2539,23 @@ Founder executed the corrected pure-ASCII Pro script as `actionncube67@gmail.com
 3. After both verified: **Finish simulation** (or cancel the subscription) → Claude verifies the entitlement ends (CANCELED/inactive) → then §4 restore.
 
 No backend/Stripe/security change; no live charges; no Lovable spend. Awaiting founder execution of step 1.
+
+---
+
+## §P5-L06 FINAL-12 — Renewal simulation VERIFIED + failed-payment step prepared (2026-12-15)
+
+**Renewal (founder advanced the test clock to 16 Jan 2027) — genuine, verified:**
+1. **Webhook** — new `customer.subscription.updated` (evt 13:52:54, applied) + `invoice.paid` (evt 13:52:58, applied), both `status=processed`, HMAC-verified, isolated subscription branch. ✓
+2. **Period advancement** — `account_entitlement.current_period_end` advanced **2027-01-15 → 2027-02-15 13:40:32**, status still **ACTIVE**, €119, source=PROVIDER (updated_at 13:53:00). ✓
+3. **Allowance reset + period selection** — `fn_feature_allowance_apply` seeded a **new Feb period**; both readers select it (latest `period_end`): Pro counters research 250 / images 250 / video 120 / journeys 20 / tracked 200, all **consumed 0 / reserved 0** (fresh monthly window). The Jan Pro period remains as prior-period history, never selected. ✓
+4. **Continued access + idempotency + isolation** — `fn_member_onboarding_state`=READY; renewal event ids unique (dedupe guarantee); 0 other tenants on `sub_1Umvy0…`/`cus_VoZ6u…`. ✓
+
+**Renewal: PASS.** Backend handled a real renewal cycle end-to-end (payment, webhook, period advance, allowance reset) with no code change.
+
+**Failed-payment step — method + limits verified before requesting founder action (Stripe docs):**
+- **Supported failure method:** set the (simulated) customer's **default payment method** to test card **4000 0000 0000 0341** — it attaches successfully but **declines on subsequent charges**, which is Stripe's documented way to fail a *renewal* payment (not the initial one). On the next renewal the invoice fails → `invoice.payment_failed`.
+- **Simulation date limit:** a clock advances **up to two billing intervals** (≤2 months for a monthly sub) **per step** from the current frozen time. Current frozen time = 16 Jan 2027; next renewal = **15 Feb 2027**; advancing to **16 Feb 2027** is ~31 days — a single valid step.
+- **Backend outcome (pre-verified):** webhook maps `invoice.payment_failed`→**PAST_DUE**; `fn_entitlement_active('PAST_DUE', <future>)=false` ⇒ access suspended; onboarding will read ENTITLEMENT_INACTIVE.
+- **Founder steps:** in the running simulation, open the customer → set default payment method to **4000 0000 0000 0341** → **Advance time** to **16 Feb 2027** → renewal payment fails. Then Claude verifies `invoice.payment_failed` applied + entitlement PAST_DUE + access suspended.
+
+No backend/Stripe/security change; no live charges; no Lovable spend. Build Evidence row **599**. Awaiting founder execution of the failed-payment step.
