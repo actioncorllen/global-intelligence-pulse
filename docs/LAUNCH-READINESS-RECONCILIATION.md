@@ -3567,3 +3567,43 @@ Four complimentary founding members + access preserved; enforcement OFF; version
 
 ## Preserved / closed
 Invitation-only registration, the four complimentary founding members + their access, tenant/country isolation, founder-only features, provider commercial-rights restrictions — all preserved. PricesAPI commercial display disabled (dormant to 7 Jan 2027). Live + test billing disabled (L08 separate). BE586, mig_491–mig_494, live Stripe config, financial sustainability remain CLOSED. 18 Dec 2026 conditional launch target kept. Build Evidence row 623.
+
+---
+
+# §L07-B-FE-LEGAL-REVIEW-ACCEPTED — Founder acceptance of deployed legal FE + final legal/wording review + authenticated-acceptance readiness — 2026-12-15
+> AUTHORIZED "Final Legal Review and Authenticated Acceptance." Founder ACCEPTED the deployed L07-B legal frontend (Build Evidence 623, repo commit 693b06d, Lovable commit a55af10). No new Lovable build. Zero chargeable provider calls. All verification via read-only backend + deployed source + production content.
+
+## 1. Deployed legal text reviewed (verbatim)
+- Terms §9 "Intellectual Property and Licensed Content" — 9A platform IP; 9B third-party licensed content + no resale/redistribution/sublicense of licensed provider data; 9C product research images (research/identification only, user must obtain own commercial authorization, withhold-not-label); 9D prohibited use (no scrape/credential-share/circumvention) + copyright reporting to support@strateloq.com. §10 and §14 incorporate the Copyright & Licensed Content Policy by reference. "December 2026".
+- /copyright page — 7 approved sections verbatim from docs/COPYRIGHT-AND-LICENSED-CONTENT-POLICY.md (Purpose / Permitted use / Prohibited use / Product research images incl. "withholds (suppresses)" / Third-party IP / Infringement reporting / Enforcement) + "© 2026 Strateloq Technologies. All rights reserved…".
+
+## 2–3. Wording vs actual provider permissions + business model — NO over-claim found
+Mapped each business-model element to deployed wording:
+- Product research for paying subscribers → Copyright §2 Permitted use (research intelligence for own product research/planning/sourcing, "subject to the applicable subscription terms"). ACCURATE.
+- Authorized display of analysed/derived evidence → "independently analysed commercial intelligence" (Copyright §1); withhold architecture (Copyright §4, Terms §9C). ACCURATE — display limited to display-cleared sources (CJ 2026-11-22, Kalodata 2026-11-11, PricesAPI 2026-12-11); analyse-only sources (DataForSEO) withheld.
+- No raw data resale → Terms §9B + Copyright §3 explicitly prohibit resale/redistribution/sublicense of licensed provider data. ACCURATE (restriction ON subscribers; conservative).
+- No unauthorized image/video downloads → Copyright §3 ("download or reproduce restricted third-party images or videos") + Terms §9D. ACCURATE.
+- Provider-specific commercial display restrictions → enforced in backend readers via catalogue_source_rights (analyse_cleared / display_derived_cleared); policy states the general prohibition; no provider we lack display rights to is named or surfaced. ACCURATE.
+- Supplier images sourced directly by users where required → Terms §9C + Copyright §4 ("must obtain appropriate authorization from the relevant supplier or rights holder before using such images commercially"). ACCURATE — platform grants no onward image rights.
+- No misleading profitability guarantees → Terms §8 "No Guarantee of Business Outcomes" + §7 AI insights "informational purposes only… does not guarantee accuracy". ACCURATE; consistent with profitability engine's estimated-net / PROFITABILITY_UNKNOWN discipline.
+**Conclusion:** No deployed clause grants subscribers rights we do not hold, claims ownership of third-party content, or promises outcomes. Every content-rights clause is either a restriction on the subscriber (conservative) or a description of the withhold-not-label architecture. The only AI vendors named (Terms §7: Google Gemini, Anthropic Claude) are factual disclosures, founder-only creative, not data-provider claims.
+**Residual (not over-claims, representations for counsel):** §9B–9D are agent-phrased faithfully from the verbatim-approved Copyright policy → recommend founder/counsel final read ($0 text edit). §9C's "research and product identification purposes" characterization of displayed images is defensible under the display-cleared providers' terms; confirm against each provider's terms if belt-and-braces wanted.
+
+## 5. Explicit versioned consent + timestamp + re-accept gate + enforcement — verified (read-only)
+- fn_record_terms_acceptance(p_version): rejects unauthenticated; rejects p_version != current_version (stale_version); inserts (user_id, terms_version, policy_set) ON CONFLICT DO NOTHING (idempotent); returns accepted_at=now(). Ledger user_terms_acceptance has accepted_at timestamptz default now(), policy_set default 'terms+privacy+copyright', source default 'membership_confirm'.
+- fn_terms_acceptance_current(): accepted version must equal current_version.
+- fn_terms_reacceptance_required(): enforcement_active AND NOT current → INERT while enforcement_active=false.
+- fn_terms_acceptance_selftest v2 = 13/13 PASS (presented_version=2026-12, enforcement_active=false): explicit accept records version+policy_set+timestamp; stale rejected; idempotent; unauthenticated rejected; reaccept false when flag inactive, false when accepted+active, TRUE when active+not-accepted, false after restore; no residue; enforcement restored inactive.
+- 4 complimentary members preserved (source=COMP, plan ecommerce_monthly): 7c8ddf9d READY; 80f4875a BUSINESS_PROFILE_REQUIRED (pre-existing, non-terms); 83c7e6d2 READY; 17bb631a READY. All: current_terms_version=2026-12, reaccept_required=false. None disrupted. user_terms_acceptance=0 rows (no fabricated/auto consent).
+
+## 6. Authenticated desktop + mobile (stored + deployed evidence; zero chargeable)
+Production content re-verified (BE623) desktop + mobile UA: /copyright, /terms (Dec 2026, no July, 9A-9D), /privacy, footer+sitemap links. The signed-in RENDERED journey (consent checkbox + banner) is delegated to the founder browser pass (§4 instructions) — not sighted here (no app login); kept PENDING FINAL ACCEPTANCE.
+
+## 7. Tracker distinction
+LIVE MASTER — GOLD L07: server+content legal layer = DEPLOYED + VERIFIED + founder-ACCEPTED; AUTHENTICATED subscriber journey + §9A-9D counsel read = PENDING FINAL ACCEPTANCE (not marked complete). GOLD 11/22 preserved.
+
+## 8. Lovable balance
+Usage API 2026-12-15 day total = 4.24006375 (build 4.20 + functions 0.04); has_more=false. Same build already netted in the founder-stated 8.43 balance; publish + this review consumed 0. Remaining ≈ 8.43 (not double-counted). Renews 6 Jan 2027.
+
+## Preserved / closed
+Invitation-only; 4 COMP members + access; tenant/country isolation; founder-only; provider rights; PricesAPI display OFF (dormant to 7 Jan); live/test billing OFF (L08 separate). BE586/mig_491–494/Stripe/financial sustainability CLOSED. 18 Dec conditional launch kept. Build Evidence row 624.
