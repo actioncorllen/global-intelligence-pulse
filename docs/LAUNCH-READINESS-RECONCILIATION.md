@@ -2617,3 +2617,200 @@ Deployed + verified this session (read-only): `terms_policy_version` in force **
 
 ## E. Determination
 L07 commercial **preparation** is engineering-complete to the limit of what internal work can achieve without spend or founder/external inputs: billing, entitlements, access gates, isolation, legal/onboarding backend and the estimated-economics engine are all built and verified. The remaining path to 18 Dec is **founder decisions + two externals (CRO cert, live-Stripe authorization)** — not further development. No GOLD acceptance was flipped (those are the founder's); L07-B FE stays pinned; WR.01 HOLD and CLI.01 post-launch preserved. Build Evidence row **602**.
+
+# §L07-DECISIONS — GOLD ACCEPTANCE DECISION SHEET + PRICING SUSTAINABILITY + L08 ACTIVATION STAGING (2026-12-15)
+
+**Type:** zero-spend preparation only (no provider calls, no live prices, no live-payment enable, no Lovable spend, no GOLD flip). Founder-directed. Updates the existing LIVE MASTER — GOLD tracker; no parallel roadmap or duplicate sheet created. Preserves: BE586 CLOSED, CRO certificate PENDING, L07-B FE publish PINNED, WR.01 HOLD, CLI.01 post-launch, provider rights restrictions, founding-member access, founder-only store/advertising. Target 18 Dec 2026, conditional on genuine readiness + explicit founder approval.
+
+## A. GOLD discrepancy corrected (against LIVE MASTER — GOLD, Launch Acceptance Decisions, Build Evidence)
+
+The prior §L07 runbook mis-stated the unresolved set: it omitted **GPD.07** and pulled **GPD.22** into the decision list. Corrected against source:
+
+Scoreboard decomposition (TICK column of ⭐ GOLD Product Discovery; unchanged 11/22 + 3 + 1 + 7):
+- **11 ACCEPTED (TICK=TRUE):** GPD.02, 03, 04, 05, 12, 13, 14, 15, 18, 20, 21.
+- **+3 REVISED/TECHNICAL (founder-accepted revised scope 2026-11-24, Launch Acceptance Decisions tab; historical TICK stays FALSE):** GPD.16 (revised research scope), GPD.19 (revised research journey), **GPD.22 (REVISED 2-PRODUCT × 5-MARKET TECHNICAL BENCHMARK — ACCEPTED)**.
+- **+1 OPTIONAL (founder 2026-11-28):** GPD.09 (optional advertiser intelligence; UNKNOWN/NOT_OBSERVED).
+- **7 GENUINELY UNRESOLVED (no revised acceptance on record):** **GPD.01, GPD.06, GPD.07, GPD.08, GPD.10, GPD.11, GPD.17.**
+
+**GPD.22 is NOT one of the seven.** Its 2×5 technical benchmark and market-isolation proof are already founder-accepted (BE295; 2 GENERIC_OK products × GB/DE/IE/IT/US = 10 cells; source dates Sep–Oct 2026; independent per-market verdicts). That acceptance is **preserved**. What remains for GPD.22 is only the **final competitive / commercial sign-off** (the original 10×6 60-cell no-waiver gate stays FALSE by the founder's own revised disposition) — a separate downstream decision, not a research-requirement acceptance belonging to the seven. No change is made to the GPD.22 revised-technical acceptance here.
+
+**GPD.07 IS one of the seven.** Only a founder *visual preview* was accepted (BE314; /dev route; `GPD07_SOCIAL_ATTENTION_RELEASED` remains OFF). Production/GOLD is OPEN. It was wrongly treated as closed in the prior runbook.
+
+## B. Acceptance decision sheet — the 7 unresolved units
+
+Discipline applied per founder instruction: a unit is recommended for acceptance **only** where the evidence supports genuine customer value and truthful product claims — **never** merely because engineering is complete. Three postures are used: **ACCEPT (revised, honest-scope)**, **ACCEPT CONDITIONAL** (named precondition must ship first), **DEFER (optional, keep OFF)**.
+
+### GPD.01 — Provider & rights matrix  →  RECOMMEND: ACCEPT CONDITIONAL (launch-blocking)
+- **Original criteria:** for every ACTIVE research source, verify permitted derived-SaaS research display, raw-resale restriction, retention/attribution, third-party image rights and revocation; no paid providers or image display outside explicit rights.
+- **Revised criteria:** authorized launch scope (display-cleared sources only) + subscriber-facing copyright/attribution Terms + restricted-dataset exclusion, founder-accepted.
+- **Verified evidence:** `fn_gold_foundations_selftest` real-data 0 violations; Kalodata display-cleared with attribution (Andrew Lin email); PricesAPI + CJ research-display cleared; Bright Data derived aggregates; DataForSEO-Merchant/Google display WITHHELD (DISPLAY_PENDING_RIGHTS); Meta/eBay/FastMoss/Reddit/TikTok NOT_AUTHORISED (restricted datasets excluded by design); enforcement proven (W regression, PAL 5/5, mig_489 analyse_cleared gate).
+- **Authorized provider coverage today:** PricesAPI (competitor offers + local price range + observed-seller count), CJ (supplier research-display), Kalodata (social attention, where used, attributed), Bright Data-derived aggregates. Everything else withheld or NOT_AUTHORISED.
+- **What paying dropshippers can do today:** research generic products in cleared markets; see rights-cleared images or safe placeholders; read cleared PricesAPI local price ranges + observed-seller floors; read opportunity scores with honest confidence/coverage; save/compare/monitor.
+- **Remaining limitations:** two precise, non-enquiry items — (a) ship subscriber-facing copyright/attribution Terms §9A–9D + server-enforced acceptance (backend ready; FE is the pinned L07-B publish); (b) confirm the PricesAPI Developer plan (~€45/mo) for commercial use (monitoring trial free to 2026-12-18).
+- **Launch-blocking?** YES. This is the rights gate for the cleared-source scope.
+- **Recommendation + basis:** ACCEPT the revised authorized-scope matrix **conditional on (a) and (b) shipping/confirming first**. Unconditional acceptance now would let the product display PricesAPI-derived competitor data commercially without the confirmed commercial-use plan and without the subscriber copyright terms — an untruthful/unlicensed-claim risk. Evidence supports the scope; the condition protects the claim.
+- **Consequences of accepting the revised scope:** launch intelligence is served only by display-cleared providers; DataForSEO-Merchant/Google stay reference-only; Meta/eBay/FastMoss/Reddit/TikTok stay NOT_AUTHORISED; subscribers see honest UNKNOWN where a restricted source would otherwise appear; the product may not claim all-market or advertiser coverage.
+
+### GPD.06 — Comparable country search demand & growth (or UNKNOWN)  →  RECOMMEND: ACCEPT (revised honest-UNKNOWN; not blocking)
+- **Original criteria:** market-specific DataForSEO keyword activity/trend with dates, location, source, comparable baseline; sales growth only with licensed unit-confirmed observations; absent ⇒ UNKNOWN, never implied momentum.
+- **Revised criteria:** category-level search interest shown where captured + explicit UNKNOWN for growth and uncaptured markets; restricted Google routes excluded; display gated by GPD.01.
+- **Verified evidence:** GB category search volumes captured ($0.06: 'star projector' 2,900, 'cold brew' 1,300 est. monthly searches) — category-level only, not sales/growth; backend emits `growth_assessment{status=UNVERIFIED, display=UNKNOWN}`; invariants `growth_never_fabricated` + `fastmoss_growth_unverified` hold.
+- **Authorized provider coverage:** DataForSEO search volume works technically; its subscriber display is pending GPD.01 (Google-upstream). No comparable-period baseline.
+- **What dropshippers can do today:** see category-level demand estimates where captured; honest UNKNOWN for growth and for uncaptured markets.
+- **Remaining limitations:** no comparable-period growth baseline; multi-market demand needs acquisition; display gated by GPD.01.
+- **Launch-blocking?** NO — provided demand/growth is surfaced as honest UNKNOWN / category-estimate-only and never as a verified product-growth claim.
+- **Recommendation + basis:** ACCEPT a revised "honest-UNKNOWN / category-estimate-only" disposition. The engine correctly reports UNKNOWN and never fabricates momentum; full comparable-growth evidence is explicitly out of launch scope. Genuine value (honest signal), truthful (no invented growth). Do not accept any "verified demand growth" claim.
+- **Consequences:** subscribers see category search interest where available + explicit UNKNOWN elsewhere; no product-level sales-growth claims; the original comparable-country-growth criterion is formally deferred, not met.
+
+### GPD.07 — Search & social demand  →  RECOMMEND: DEFER (optional; keep social attention OFF at launch)
+- **Original criteria:** real category search demand + optional authorised social attention by country with source/time-window/coverage; search ≠ sales, views ≠ orders; NOT_OBSERVED when unavailable; no customer campaigns.
+- **Verified evidence:** Kalodata social-attention preview built + founder-previewed (BE314: DE Shark 109 creators/220 videos/124 livestreams; US Insignia F40 TV 424/341/1223; attribution + dates + country isolation + missing-vs-zero; 7/7 preview tests; 2 Kalodata Product-Detail calls, 0.2 credit). Isolated at /dev; **not deployed**; `GPD07_SOCIAL_ATTENTION_RELEASED` OFF. Search-demand = GB category estimates (as GPD.06).
+- **Authorized provider coverage:** Kalodata social attention is display-cleared (attributed) but the feature is OFF in production; search demand is DataForSEO (GPD.01-gated).
+- **What dropshippers can do today:** NOTHING on social attention in production — the feature is OFF; it exists only in a founder preview. No social-demand claim is live.
+- **Remaining limitations:** production release needs its own implementation/security/regression readiness + separate explicit founder approval + authenticated production sighting + full original-gate assessment (i.e. new work, not done).
+- **Launch-blocking?** NO — social attention is optional (parallels GPD.09's optional disposition).
+- **Recommendation + basis:** DO NOT accept GPD.07 as met. Recommend formally marking social attention **OPTIONAL-DEFERRED** for launch: feature stays OFF; released only post-launch as its own named unit (readiness + security + deploy + sighting + founder approval). Truthful because we do not show it, so we must not claim it. Search-demand remains honest-UNKNOWN/category-only per GPD.06.
+- **Consequences:** launch ships WITHOUT a social-demand feature; marketing must not claim social/creator analytics; the Kalodata preview stays founder-only; GPD.07 original stays FALSE; release is a scheduled post-launch unit.
+
+### GPD.08 — Country seller counts  →  RECOMMEND: ACCEPT (revised observed-mechanism; not blocking)
+- **Original criteria:** deduplicated distinct OBSERVED seller offers from exact product-matched response with country, date, depth; report an observed floor + denominator; NEVER claim total national sellers or '<5' from incomplete responses; UNKNOWN when absent.
+- **Revised criteria:** observed-floor mechanism complete and truthful; catalogue breadth is a continuous acquisition objective, not a gate.
+- **Verified evidence:** `fn_product_competitor_intel` counts + dedups observed offers; PricesAPI observed-seller count is the cleared mechanism; eBay deduped-by-item_id but NOT display-eligible; honest observed-floor framing; records never equated to sellers; UNKNOWN where absent (U-series branded-evidence + seller-identity integrity; mig_477 price-normalization tests).
+- **Authorized provider coverage:** PricesAPI observed-seller count (GPD.01-cleared); eBay withheld.
+- **What dropshippers can do today:** see an observed seller floor for products with cleared PricesAPI evidence in cleared markets; honest UNKNOWN otherwise; never a national census.
+- **Remaining limitations:** breadth thin; most products UNKNOWN; no national totals (by design).
+- **Launch-blocking?** NO (breadth is a data objective, not a mechanism gate).
+- **Recommendation + basis:** ACCEPT the revised observed-floor/denominator + honest-UNKNOWN disposition. Genuine value (honest competitor presence), truthful (no census claim). Breadth across the catalogue is explicitly not a launch gate.
+- **Consequences:** subscribers see observed seller floors where cleared data exists; UNKNOWN is common at launch; no "N sellers nationally" claims; coverage grows as cleared acquisition runs.
+
+### GPD.10 — Observed competitor retailers/offers & local pricing  →  RECOMMEND: ACCEPT (revised PricesAPI-cleared; not blocking)
+- **Original criteria:** country-local product/variant-matched competitor offers, dated local currency, source, coverage; never equate category listings with seller saturation; no customer storefront.
+- **Revised criteria:** cleared PricesAPI local price ranges/offers, MATCHED-only, dated, currency-specific, UNKNOWN where absent; offer breadth deferred.
+- **Verified evidence:** `fn_product_competitor_intel` competitor price ranges per product+market+currency (MATCHED only, never cross-product); mig_490 case-fix surfaced cleared PricesAPI `observed_market_price` (Rain Cloud £40.16 etc.); 7 cleared PricesAPI local-price evaluations refreshed (BE585); eBay withheld from display and scoring (mig_489 gate); country-scoped, currency-specific, timestamped.
+- **Authorized provider coverage:** PricesAPI (cleared); eBay NOT_AUTHORISED; DataForSEO reference-only.
+- **What dropshippers can do today:** see cleared PricesAPI local competitor price ranges + offers for products with cleared evidence in cleared markets; UNKNOWN otherwise.
+- **Remaining limitations:** offer breadth thin (7 refreshed); most products UNKNOWN; price-vs-own-price and currency-conversion-basis display are FE items.
+- **Launch-blocking?** NO (mechanism correct + cleared; breadth deferred).
+- **Recommendation + basis:** ACCEPT the revised PricesAPI-cleared local-price/offer disposition. Genuine value + truthful (no category-listing-as-saturation conflation).
+- **Consequences:** subscribers see cleared local price ranges/offers where evidence exists; UNKNOWN common; the original full-coverage criterion is deferred, not met.
+
+### GPD.11 — Country-specific saturation & maturity  →  RECOMMEND: ACCEPT (revised UNKNOWN-not-LOW; not blocking)
+- **Original criteria:** market-specific observed competition, estimated maturity only where justified, freshness + uncertainty; missing metrics UNKNOWN never falsely LOW; same product may differ by market.
+- **Revised criteria:** UNKNOWN-not-LOW discipline, country-independent verdicts, confidence/coverage labelled; full maturity/lifecycle classification deferred.
+- **Verified evidence:** reuses `fn_ad_saturation`: (0,0)/(NULL,NULL)→UNKNOWN (verified, not LOW); VERY_HIGH where observed; independent by country (no cross-market borrowing); products with no evidence → saturation UNKNOWN; subscores shown with coverage/confidence (WATCH, coverage 0.25→0.35, confidence NONE→LOW).
+- **Authorized provider coverage:** derived from cleared PricesAPI/competitor evidence (GPD.01-cleared); no restricted sources.
+- **What dropshippers can do today:** see honest saturation/confidence where cleared evidence exists; UNKNOWN (never false-LOW) elsewhere; country-independent verdicts.
+- **Remaining limitations:** full maturity/lifecycle not built; coverage/confidence low for most products; demand-momentum integration pending.
+- **Launch-blocking?** NO (the UNKNOWN-not-LOW discipline is correct + truthful).
+- **Recommendation + basis:** ACCEPT the revised "UNKNOWN-not-LOW, country-independent, confidence-labelled" disposition. Genuine value + truthful (never infers low competition from absence). Full lifecycle maturity is explicitly out of launch scope.
+- **Consequences:** subscribers see saturation only where justified, with confidence/coverage; UNKNOWN common; no maturity-stage claims beyond evidence.
+
+### GPD.17 — Landed cost, shipping & margin  →  RECOMMEND: ACCEPT CONDITIONAL (founder sign-off + disclaimer FE)
+- **Original criteria:** country-specific shipping, fees, estimated unit economics; missing ⇒ UNKNOWN. (Actual realized profit NOT required.)
+- **Revised criteria:** estimated-net engine technically verified; founder acceptance of the estimated-net framing + the FE disclaimer surfacing required; actual profit not required.
+- **Verified evidence:** `fn_resolve_supplier_economics` auth.uid()-scoped → no supplier ⇒ `{no_candidate, present:false}` ⇒ UNKNOWN, no invented margins; a product without sourcing/economics is NOT commercially qualified (enforced). Estimated-net engine `pulse_product_profitability_panel_v2_estimated_net` returns estimated_net_profit/margin/cogs_landed + `estimated_net_profit_state` (ESTIMATE_EVIDENCE_BACKED / ESTIMATE_PARTIAL_INPUTS / PROFITABILITY_UNKNOWN) + disclaimer + missing-inputs (BE575/584/585; regression green). In practice displayed products have **0 bound exact suppliers** (both CJ candidates delisted) ⇒ economics currently UNKNOWN for them.
+- **Authorized provider coverage:** economics requires a cleared supplier binding (CJ); currently none for displayed products ⇒ mostly UNKNOWN until fresh authorized sourcing runs.
+- **What dropshippers can do today:** see an estimated (not guaranteed/realized) net figure + disclaimer ONLY for an evidence-backed product; honest PROFITABILITY_UNKNOWN for unbound products (currently most/all); the engine never invents margins.
+- **Remaining limitations:** (a) founder acceptance of the estimated-net approach; (b) the disclaimer panel is part of the pinned L07-B FE build (item 4) — not yet live; (c) few/no displayed products have a live bound supplier.
+- **Launch-blocking?** Borderline — the engine is correct + truthful (UNKNOWN when unbound), not a mechanism blocker; but subscribers must see the disclaimer before any estimated figure is shown.
+- **Recommendation + basis:** ACCEPT the estimated-net engine + UNKNOWN discipline **conditional on (a) founder acceptance of the estimated-net framing and (b) the L07-B FE disclaimer surfacing shipping**. Do not claim "margin/profit" capability until the disclaimer panel is live. Truthful because the figure is explicitly an estimate with a disclaimer, withheld entirely when inputs are missing.
+- **Consequences:** subscribers get an estimated (not guaranteed/realized) net figure WITH disclaimer only for evidence-backed products; UNKNOWN for the rest; no guaranteed-profit claims.
+
+### B.1 — Summary of recommendations (none flips a GOLD tick; all are founder decisions)
+| Unit | Launch-blocking | Recommendation |
+|---|---|---|
+| GPD.01 | YES | ACCEPT CONDITIONAL on Terms §9A–9D acceptance (L07-B FE) + PricesAPI Developer plan confirmed |
+| GPD.06 | No | ACCEPT revised honest-UNKNOWN / category-estimate-only |
+| GPD.07 | No | DEFER — optional; social attention stays OFF; post-launch release unit |
+| GPD.08 | No | ACCEPT revised observed-floor + honest-UNKNOWN |
+| GPD.10 | No | ACCEPT revised PricesAPI-cleared local-price/offer |
+| GPD.11 | No | ACCEPT revised UNKNOWN-not-LOW, confidence-labelled |
+| GPD.17 | Borderline | ACCEPT CONDITIONAL on founder estimated-net sign-off + disclaimer FE (L07-B item 4) |
+
+The **only hard launch-blocker** among the seven is **GPD.01**, and both of its missing items are internal/founder actions (ship Terms acceptance via the pinned FE publish; confirm the PricesAPI plan) — not external-provider enquiries. GPD.17 is conditional on the same pinned FE publish + a founder sign-off. GPD.06/08/10/11 are honest-scope breadth dispositions. GPD.07 is optional-deferred. GPD.22's technical benchmark is untouched (already accepted); its final competitive sign-off is separate and remains the founder's.
+
+## C. Pricing sustainability (reuses L07-A §3 / E-OPERATING-COST-SCENARIOS-P5E; confirmed vs estimate marked)
+
+Prices, allowances and in-system costs are CONFIRMED; infrastructure cash lines are individually flagged ‹NEEDS INVOICE›; VAT is an ASSUMPTION pending registration. No figure invented.
+
+### C.1 — Tiers, allowances, net after Stripe, variable cost, gross margin
+| Tier | Price/mo (EUR) | research_actions | product_images | video_metadata | problem_journeys | tracked_products (concurrent) | Net after Stripe (EEA → intl) | Variable provider cost/sub | Gross margin (ex-infra) |
+|---|---|---|---|---|---|---|---|---|---|
+| Starter | €29 | 30 | 30 | 10 | 0 | 20 | €28.32 → €27.86 | ≈€0 (Kalodata ≤3 cr ceiling, cache-shared, prepaid) | ≈96% |
+| Growth | €59 | 100 | 100 | 40 | 5 | 75 | €57.87 → €56.99 | ≈€0 (≤10 cr ceiling) | ≈97% |
+| Pro | €119 | 250 | 250 | 120 | 20 | 200 | €116.97 → €115.25 | ≈€0 (≤25 cr ceiling) | ≈97% |
+
+- **CONFIRMED (in-system):** prices (billing_plan, EUR/month); allowances (plan_feature_allowance, queried live 15 Dec); variable provider cost ≈ €0 at launch — CJ $0 (27/50,000 free points), Kalodata prepaid + cache-shared (worst-case ceiling research_actions × ≤0.1 cr = Starter ≤3 / Growth ≤10 / Pro ≤25 cr/sub-month; realistic 0.05–0.8 cr/sub), DataForSEO pilot disabled ($0.54 standing, not a committed line).
+- **Stripe fees (published schedule band, revenue-linked — not invented):** EEA cards ≈1.5% + €0.25; international ≈2.9% + €0.30. The net-after-Stripe column uses this band; the actual blend depends on customer card geography.
+
+### C.2 — Fixed monthly cash F — each missing invoice listed individually
+Break-even ≈ F ÷ net-price-per-subscriber (variable ≈ €0). The components of F:
+1. **Supabase plan $/mo** — ‹NEEDS INVOICE› (not confirmed).
+2. **Lovable plan $/mo** — ‹NEEDS INVOICE› (business plan; a development cost, not per-subscriber runtime).
+3. **Domain + transactional-email $/mo** — ‹NEEDS INVOICE› (not confirmed).
+4. **PricesAPI Developer plan** — **ESTIMATE ~€45/mo (~$49)**; monitoring trial free to 2026-12-18; plan $/mo + credit allotment need CONFIRMATION (the only partially-quantified line).
+5. **Kalodata plan $/mo + credits/cycle** — ‹NEEDS INVOICE› (prepaid pilot; plan + cycle allotment not confirmed).
+6. **Founder AI tooling** — founder-only; not a per-subscriber line.
+
+### C.3 — Break-even sensitivity (illustrative; EEA net; estimate pending invoices, not a commitment)
+| Fixed cash F/mo | BE if all Starter (€28.32) | all Growth (€57.87) | all Pro (€116.97) |
+|---|---|---|---|
+| €100 | ~4 | ~2 | ~1 |
+| €200 | ~8 | ~4 | ~2 |
+| €300 | ~11 | ~6 | ~3 |
+| €500 | ~18 | ~9 | ~5 |
+
+### C.4 — Tax assumption (not a confirmed cost line)
+VAT on B2C digital services is an ASSUMPTION pending VAT registration (tied to the PENDING CRO certificate). The margins above are **pre-VAT**; once VAT-registered, VAT is collected-and-remitted (generally pass-through via Stripe Tax), not a business cost. Until VAT-registered, a VAT-inclusive price would reduce net. Treatment (OSS / B2B reverse-charge / Stripe Tax computation) is a founder/accounting decision, not an engineering line.
+
+### C.5 — Verdict (reused, not rebuilt)
+The €29/€59/€119 tiers are **economically sustainable**: variable cost ≈ €0/sub and ≈96–97% gross margin mean break-even is single-digit-to-low-double-digit subscribers for any realistic F. No new/duplicate plan needed. Starter (€29; 30 research / 20 tracked / 0 journeys) is the thin tier to watch if fixed costs land high, but all three clear break-even at modest counts. **To finalise F — and thus a committed break-even — obtain the five flagged invoices (1–5 above).** This is the only pricing input not derivable in-system; it is a founder/vendor action, not development.
+
+## D. L08 commercial-activation staging (exact sequence — NOT executed)
+
+Reuses L07-A §4 + BE586 lifecycle + the §P5-L06 FINAL-14 restore pattern. **No activation performed: no live prices created, no live-payment enable, no plan activation, no secret flip, no charge.** This is the ready-to-run sequence for when prerequisites are met and the founder authorizes L08 (which remains PINNED).
+
+### D.1 — Preconditions (all must hold before L08 runs)
+- GPD.01 conditional items shipped: Terms §9A–9D acceptance live (L07-B FE publish) + PricesAPI Developer plan confirmed.
+- GPD.17: founder estimated-net sign-off + disclaimer FE live.
+- Founder pricing + sustainability sign-off (invoices 1–5 received ⇒ F known).
+- **CRO registration certificate received** (legal-entity gate; currently PENDING).
+- L07-B FE published (/copyright route + onboarding acceptance line).
+- Live Starter + Pro prices created in live account `acct_1UXqxcPpGrdXlAmD` (Growth live price already exists).
+
+### D.2 — Live price reconciliation
+| Tier | Amount | TEST price (sandbox acct_1UXqxsLJ39O6Uk8C) | LIVE price (acct_1UXqxcPpGrdXlAmD) | Action at L08 |
+|---|---|---|---|---|
+| Starter | 2900 EUR/mo | price_1UbQTkLJ39O6Uk8CSBAhcY2V | (none) | Founder CREATES live price; record `billing_plan.provider_price_id_live` |
+| Growth | 5900 EUR/mo | price_1UbTtvLJ39O6Uk8CrCkCbPRI | price_1UbVC0PpGrdXlAmDDL3doMLV | VERIFY existing live price = €59/month recurring EUR active |
+| Pro | 11900 EUR/mo | price_1UbQTmLJ39O6Uk8C6Qht6fzH | (none) | Founder CREATES live price; record `billing_plan.provider_price_id_live` |
+
+### D.3 — Activation sequence (ordered; each step reversible)
+1. Record the two new live price IDs in `billing_plan.provider_price_id_live` (Starter, Pro); verify all three live prices: currency EUR, amount 2900/5900/11900, recurring monthly, active.
+2. Ensure `STRIPE_WEBHOOK_SECRET_LIVE` edge secret is set for the live endpoint; confirm `stripe-webhook` (v33) verifies HMAC against it (fail-closed 400 on bad signature preserved).
+3. Flip `STRIPE_SUB_LIVE_ALLOWED=true` (edge secret) — ungates the live-subscription branch (dormant today).
+4. Set `billing_plan.active=true` for the public tiers; resolve `pilot_only` (false for public tiers, or keep the pilot allowlist per the founder's launch decision).
+5. Confirm `onboarding_policy.card_enforcement_active` / `require_live_card` for paid self-serve (founding members remain COMP/trial).
+6. Surface €29/€59/€119 in the FE plans view (`subscription-plans-view.tsx`; replace "Plans coming soon") — activation FE item.
+7. Live lifecycle check: the minimum live validation the founder authorizes — verify checkout→ACTIVE source=PROVIDER, webhook HMAC vs LIVE secret, allowance grant; cancel after. (A real live charge only if the founder authorizes one; otherwise rely on the verified sandbox lifecycle + a live webhook-signature check.)
+8. Final regression (D.5) against live config; confirm the 4 COMP entitlements intact.
+
+### D.4 — Rollback (each step independently reversible)
+- `STRIPE_SUB_LIVE_ALLOWED=false` — instantly re-gates live subs; webhook fails closed.
+- `billing_plan.active=false / pilot_only=true` — hides tiers; `fn_billing_create_checkout_intent` blocks new checkouts.
+- Live prices are left in place but **archived, never deleted** — inert while `active=false`.
+- The 4 COMP founding-member entitlements are untouched throughout (status='COMP'; never flipped).
+- Template: the §P5-L06 FINAL-14 restore (single committed SQL transaction) already demonstrated a clean teardown + verification.
+- A bad live charge: cancel + refund via the live Dashboard (founder); webhook maps cancellation → CANCELED + access revoked.
+
+### D.5 — Final regression checklist (reuse BE586 suites; no new mechanism)
+- Billing/entitlement: billing 36/36; checkout_gate; paid_access 17/17.
+- Allowances/metering: feature_allowance 29/29; research_budget 14/14; metering 7/7.
+- Access gates: founding_access_control 12/12; founder_only_access_matrix; creative_studio_founder_only 8/8.
+- Terms: terms_acceptance 7/7 (in-force 2026-12).
+- Isolation: competitor-evidence cross-tenant rejected; research_orchestrator foreign_tenant/unsupported_market; workspace_search 8/8; pricesapi isolation.
+- Webhook (live): HMAC verify vs `STRIPE_WEBHOOK_SECRET_LIVE`; idempotency; out-of-order guard (`stale_event_older_than_applied`).
+- Entitlement state: 4 COMP entitlements intact; 0 unexpected paid rows pre-launch.
+
+## E. Preservation
+BE586 CLOSED (not reopened). CRO certificate PENDING. L07-B FE publish PINNED (backend ready). WR.01 HOLD. CLI.01 post-launch. Provider rights restrictions enforced (display-cleared only; restricted datasets NOT_AUTHORISED). Founding-member access + founder-only store/advertising preserved. No duplicate tracker sheet, repeated audit, new integration or Lovable spend. GOLD **11/22 + 3 revised/technical + 1 optional + 7 unresolved — UNCHANGED**; Revised Launch Disposition column intact; no tick flipped. LIVE MASTER — GOLD L07 cell refined (A correction); Build Evidence row **603** appended. Target 18 Dec 2026, conditional on verified readiness + explicit founder approval.
