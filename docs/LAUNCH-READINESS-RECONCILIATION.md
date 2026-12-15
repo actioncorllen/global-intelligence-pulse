@@ -2504,3 +2504,38 @@ Founder executed `be586-growth-test-checkout.js` as `actionncube67@gmail.com`. I
 Founder cancelled `sub_1Umv5ULJ39O6Uk8CDDOCxMRN` immediately in the Stripe sandbox. Backend verification: `customer.subscription.deleted` **applied=true @12:54:21** (HMAC-verified, 1 of 1, idempotent); `account_entitlement` → **CANCELED** (plan strateloq_growth, updated_at 12:54:21 = event ts ⇒ webhook-driven); **0 ACTIVE** entitlements for the tester; `fn_member_onboarding_state` = **ENTITLEMENT_INACTIVE** (`entitlement_active=false`) — paid access revoked. ✓
 
 **Growth CANCELLATION: PASS.** Pro €119 checkout script prepared (`be586-pro-test-checkout.js`, syntax-validated; only `PLAN=strateloq_pro`, display copy and one-shot guard name differ; anon key + every safety branch byte-identical). Pro test price `price_1UbQTmLJ39O6Uk8C6Qht6fzH`; no live Pro price (a live attempt 409s). Awaiting founder browser execution of Pro — the final tier before §4 restore. Build Evidence row **597**.
+
+---
+
+## §P5-L06 FINAL-10 — Pro €119 TEST subscription: genuine end-to-end VERIFIED (2026-12-15)
+
+Founder executed the corrected pure-ASCII Pro script as `actionncube67@gmail.com` (the earlier SyntaxError was a Chrome DevTools **snippet name** containing attachment metadata, not the file; renaming the snippet to `BE586-Pro-Test` resolved it — no file defect). Independent backend verification (genuine Stripe events):
+
+1. **account_entitlement** — overwritten Growth→**ACTIVE** `strateloq_pro`, **source=PROVIDER**, `provider_subscription_id=sub_1Umvy0LJ39O6Uk8CrhMeSDtN`, `provider_customer_id=cus_VoZ6uTSikdet1V`, **11900 EUR/month**, `current_period_end=2027-01-15 13:40:32`, granted_by `webhook:stripe`. ✓
+2. **billing_event + signature + invoice** — 4 genuine HMAC-verified events: `checkout.session.completed`, `customer.subscription.updated`, `invoice.paid` (ts 13:40:35) all **applied=true**; `customer.subscription.created` (ts 13:40:33) **ignored=`stale_event_older_than_applied`** (older-ts guard). **Payment succeeded** (`invoice.paid` applied). ✓
+3. **Allowances (Pro tier) correctly selected** — reader resolves `strateloq_pro` @ period 2027-01-15 13:40:32; counters research 250 / product_images 250 / video_metadata 120 / problem_journeys 20 / tracked_products 200 — **exactly equal** `plan_feature_allowance[strateloq_pro]`. ✓
+4. **Membership + onboarding** — `fn_member_onboarding_state` = **READY**, entitlement_active true, membership_confirmed true. ✓
+5. **Tenant isolation** — 0 other tenants bound to `sub_1Umvy0…`/`cus_VoZ6u…`. ✓
+6. **Idempotency** — all Pro event ids unique (unique `(provider, provider_event_id)`); ordering guard exercised (point 2). ✓
+
+**Pro E2E: PASS.** All three paid tiers (Starter €29, Growth €59, Pro €119) now validated genuine end-to-end in the sandbox. Per founder: **Pro NOT cancelled yet** — proceed to renewal + failed-payment validation via Stripe's "Run simulation" (test-clock) feature before final cancellation and §4 restore. No COMP, no fabrication, no live, no Lovable spend. Build Evidence row **598**.
+
+---
+
+## §P5-L06 FINAL-11 — Renewal + failed-payment via Stripe "Run simulation" (test clock): investigation + backend readiness (2026-12-15)
+
+**Feature (per Stripe docs — Billing testing / test clocks):** A sandbox subscription's lifecycle over time is simulated with a **test clock**. The Dashboard exposes it as **Run simulation** on the subscription's own page (Subscriptions → open the subscription → **Run simulation** in the banner → set date → **Advance time**). Time advances up to **two billing intervals** per step (≤2 months for a monthly sub). It is disabled only if the subscription's customer has **>3 subscriptions** or a complex profile (**>25** quotes/invoices/related objects). Our tester's Pro customer `cus_VoZ6uTSikdet1V` is fresh with a single subscription, so **Run simulation is available** for `sub_1Umvy0LJ39O6Uk8CrhMeSDtN`. Finishing a simulation ("Finish simulation") deletes its associated sandbox objects; live mode is unaffected.
+
+**Who runs it:** founder, in the sandbox Dashboard (`acct_1UXqxsLJ39O6Uk8C`). The claude.ai Stripe connector reaches only `acct_1UXqxcPpGrdXlAmD`, **not** the backend's sandbox, so Claude cannot create/advance the clock via API — this is a founder browser action; Claude verifies each backend outcome.
+
+**Backend readiness confirmed (no change needed), against deployed `stripe-webhook` v33 + `fn_billing_apply_event` + `fn_entitlement_active`:**
+- **Renewal:** a clock advance past period end fires `invoice.paid` (+ `customer.subscription.updated`) carrying a **later** `current_period_end`. `resolveSubscriptionEvent` fetches the sub, re-matches the Pro price, and `fn_billing_apply_event` advances the entitlement period forward (the out-of-order guard only blocks *older* events); `fn_feature_allowance_apply` seeds the **new period's** counters (usage reset). Verified mechanism.
+- **Failed payment:** set the customer's default PM to the failing test card **4000 0000 0000 0341**, advance to the renewal → `invoice.payment_failed` → the webhook sets status **PAST_DUE** → entitlement PAST_DUE. Verified `fn_entitlement_active('PAST_DUE', <future>) = false` ⇒ paid access correctly **suspended** while the period is still unexpired. (`fn_member_onboarding_state` will then read ENTITLEMENT_INACTIVE.)
+- **Signature/idempotency:** every simulated event is HMAC-verified by the same deployed path and deduped by unique `(provider, provider_event_id)` — same guarantees proven in FINAL-6/8/10.
+
+**Exact founder Dashboard sequence (sandbox, Test mode):**
+1. Billing → Subscriptions → open `sub_1Umvy0LJ39O6Uk8CrhMeSDtN` → **Run simulation** → advance **~1 month** past `2027-01-15 13:40` → renewal. → Claude verifies `invoice.paid`, entitlement still ACTIVE with advanced `current_period_end`, new allowance period.
+2. On the (simulated) customer set default payment method to **4000 0000 0000 0341** → advance **~1 more month** → renewal payment fails. → Claude verifies `invoice.payment_failed` applied, entitlement **PAST_DUE**, onboarding ENTITLEMENT_INACTIVE.
+3. After both verified: **Finish simulation** (or cancel the subscription) → Claude verifies the entitlement ends (CANCELED/inactive) → then §4 restore.
+
+No backend/Stripe/security change; no live charges; no Lovable spend. Awaiting founder execution of step 1.
