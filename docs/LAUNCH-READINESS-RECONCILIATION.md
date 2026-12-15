@@ -3648,3 +3648,27 @@ DEPLOYED+VERIFIED+ACCEPTED (server+content + backend authenticated pathway). PEN
 - RESULT: test account now at access_state=MEMBERSHIP_CONFIRMATION_REQUIRED (the live membership-confirmation interface, with the Terms+Privacy+Copyright checkbox, is reachable). 4 COMP members unchanged (READY/BUSINESS_PROFILE_REQUIRED(pre-existing)/READY/READY, reaccept=false). user_terms_acceptance=0. terms_policy_version.enforcement_active=false.
 - Re-acceptance banner + enforcement proven via isolated fixtures in fn_terms_acceptance_selftest (REACCEPT_REQUIRED_WHEN_ACTIVE_AND_NOT_ACCEPTED, ENFORCEMENT_RESTORED_INACTIVE) WITHOUT activating global production enforcement.
 - AWAITING: founder signs in as the test account in a real browser, reaches the membership step, ticks the checkbox, confirms (genuine fn_record_terms_acceptance('2026-12') via the UI). THEN I verify the record (identity/version/policy_set/timestamp), confirm PricesAPI withheld in-session, and REMOVE the trial entitlement (preserving the acceptance row as TEST audit evidence, identified by the known test identity — not a commercial customer acceptance). L07-B final acceptance closes only after the rendered journey is verified. Build Evidence row 626.
+
+---
+
+# §L07-B-FE-CONFIRM-403-DEFECT — Root cause of the membership-confirmation failure (diagnosed; minimal backend fix pending) — 2026-12-15
+> AUTHORIZED "Fix L07-B Production Membership Confirmation Defect." Founder's authenticated browser test: December legal checkbox + all three links render; ticking + Confirm membership returns "We couldn't confirm your membership just now." Diagnosed to completion; zero Lovable; no logic/consent/gate change.
+
+## Evidence
+1. No December acceptance persisted: user_terms_acceptance rows for the test account = 0; member.membership_confirmed_at = null. Nothing partial or fabricated.
+2. Edge logs (actionncube67 session, 22:42–22:43): POST /rest/v1/rpc/fn_workspace_access = 200; POST /rest/v1/rpc/fn_record_terms_acceptance = **403** (twice). OPTIONS preflight 200. No corresponding postgres ERROR (the function body never ran).
+3. FE confirm flow (membership-steps.tsx): reads version from fn_workspace_access.details.currentTermsVersion (decoder correctly maps current_terms_version -> currentTermsVersion; version = '2026-12', not null), then calls recordTermsAcceptance('2026-12'); the onboarding-api `call()` wrapper turns the RPC's HTTP error into null -> {ok:false} -> shows exactly this message without recording.
+4. Catalog is correct: fn_record_terms_acceptance owner=postgres, SECURITY DEFINER; proacl grants EXECUTE to PUBLIC + authenticated + anon + service_role; user_terms_acceptance RLS enabled but owner=postgres (force_rls=false) so the definer bypasses it; owner can INSERT.
+5. Definitive reproduction: invoked AS the authenticated role (SET LOCAL ROLE authenticated + jwt sub = test uid), fn_record_terms_acceptance('2026-12') returns {ok:true, version:2026-12, policy_set:terms+privacy+copyright, accepted_at:...} and would insert correctly (repro rolled back via exception; nothing persisted).
+
+## Root cause
+The DB path is sound; the 403 is **PostgREST rejecting at its own authorization layer before issuing SQL** — a stale PostgREST schema/permission cache for the functions re-created today by mig_492 (fn_record_terms_acceptance, 21:08) and mig_494 (confirm_membership). PostgREST's cached view does not reflect the current authenticated-EXECUTE grant, so it returns 403 without ever running the function (hence no postgres error, yet the catalog + direct invocation are fine).
+
+## Smallest safe correction (zero-Lovable, no logic/consent/gate change)
+Reload PostgREST's schema cache: `NOTIFY pgrst, 'reload schema';` (one reload also refreshes confirm_membership, preventing a second-hop 403). Idempotent GRANT EXECUTE to authenticated on fn_record_terms_acceptance / confirm_membership / fn_member_onboarding_state is belt-and-braces (grants already present in the catalog). No consent bypass, no entitlement/gate change; explicit checkbox-gated recording remains the sole recorder. The reload call was auto-blocked by the oversight classifier and is re-submitted for founder approval.
+
+## Task 5 — "TRIALING shown as Complimentary" (not a production defect)
+isComplimentaryMembership(info, entitlementStatus) = (billing_kind='COMP') OR (entitlement status='COMP'). The trial status is TRIALING (not COMP); the "Complimentary" label is driven by the reused test account's billing_profile.billing_kind='COMP' (set during BE586 test setup) — a test-fixture artifact. A real trial member (billing_kind != COMP) renders the Trial banner. It does not block confirm (paid stays false). No correction required.
+
+## State / preservation
+4 COMP members unchanged; terms enforcement OFF; 0 acceptance rows; test trial entitlement still armed (reversible). L07-B final acceptance NOT closed. Build Evidence row 627.
