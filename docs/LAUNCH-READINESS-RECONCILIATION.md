@@ -3672,3 +3672,11 @@ isComplimentaryMembership(info, entitlementStatus) = (billing_kind='COMP') OR (e
 
 ## State / preservation
 4 COMP members unchanged; terms enforcement OFF; 0 acceptance rows; test trial entitlement still armed (reversible). L07-B final acceptance NOT closed. Build Evidence row 627.
+
+---
+
+# §L07-B-FE-CONFIRM-403-FIXED — PostgREST schema reload applied + verified (awaiting founder browser retry) — 2026-12-15
+> Applied the smallest safe correction for the membership-confirmation 403: `NOTIFY pgrst, 'reload schema'` (zero Lovable, no logic/consent/gate change; grants were already present in the catalog). One reload refreshes every re-created RPC.
+- VERIFICATION (anon REST probe, non-chargeable, writes nothing): POST /rest/v1/rpc/fn_record_terms_acceptance -> HTTP 200 {ok:false, reason:unauthenticated} (was 403); POST /rest/v1/rpc/confirm_membership -> HTTP 200 {status:unauthenticated} (was effectively unreachable). PostgREST now serves both to the API. Combined with the proven authenticated DB path ({ok:true} for the test user), the signed-in confirm will now record acceptance and confirm membership.
+- Preserved: no consent recorded via SQL; explicit checkbox-gated fn_record_terms_acceptance remains the sole recorder; 4 COMP members unchanged; terms enforcement OFF; trial entitlement still armed (reversible); 0 acceptance rows (the founder's real click will create the first/only one).
+- AWAITING: founder re-runs Confirm membership in-browser as actionncube67. Then I verify the recorded row (identity/version/policy_set/timestamp), confirm PricesAPI withheld in-session, remove the trial entitlement (preserve the acceptance row as TEST audit evidence), reconcile trackers, and close L07-B — only after the browser journey succeeds. Build Evidence row 628.
