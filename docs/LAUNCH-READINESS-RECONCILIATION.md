@@ -2938,3 +2938,48 @@ No GOLD tick flipped; no founder acceptance recorded; GOLD 11/22 + 3 + 1 + 7 unc
 ## 5. Genuine remaining dependencies (external / founder)
 - **FOUNDER/EXTERNAL:** confirm the five operating-cost plan prices (Supabase, Lovable, domain+email, PricesAPI, Kalodata) — esp. **Kalodata $/credit**, the only figure that lets a true contribution margin be stated; re-authorize the **Gmail connector** (claude.ai connector settings) so the invoice emails can be retrieved independently; document the **GPD.01 source-rights leg** so cleared products can be released; the acceptance decisions (GPD.01/06/07/08/10/11/17) remain the founder's; CRO certificate; live Stripe authorization.
 - **NO internal engineering remains for these** — they are evidence/decision/external items. Build Evidence row 605.
+
+# §L07-FINANCIALS — Founder-confirmed infrastructure cost model (2026-12-15)
+
+**Type:** updates the existing subscription-economics model (supersedes the ‹NEEDS INVOICE› estimates in §L07-DECISIONS C and L07-A §3 for the fixed lines now confirmed). No duplicate/parallel financial model. No acceptance flipped, no spend, no activation. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled. Supersedes the historical Lovable €50 figure for forward planning.
+
+## A. Founder-confirmed monthly costs (classified)
+| Line | €/mo | Class |
+|---|---|---|
+| Claude | 100 | **Development** (founder AI / build) |
+| ChatGPT | 15 | **Development** (founder AI / build) |
+| Lovable | 100 | **Development** (build platform; supersedes historical €50; run-credit runtime ≈2.1 cr/mo, negligible) |
+| ElevenLabs | 9 | Fixed operating (founder voice/creative tooling) |
+| n8n | 30 | Fixed operating (research-dispatch executor infra) |
+| Webhook service | 9 | Fixed operating (infra) |
+| Supabase | 0 now / **29 from end-Dec 2026** | Fixed operating (backend/DB/auth/edge) |
+| GitHub | 0 | Fixed operating (free) |
+| AI model APIs | 5 | Fixed operating — **founder-only creative (Google AI); NOT subscriber-metered** (verified: 0 AI providers in provider_call_ledger; no AI budget/usage table; subscriber-driven AI spend = €0). Fixed budget, not usage-driven. |
+| Other infrastructure (incl. domain + email, provisional) | 50 | Fixed operating (domain+email folded in to avoid duplicate lines, pending breakdown) |
+
+## B. Separation requested (development / fixed operating / usage-driven customer)
+- **Development expenditure (build & iterate; reducible post-launch; NOT per-subscriber):** Claude €100 + ChatGPT €15 + Lovable €100 = **€215/mo**.
+- **Fixed operating cost (run the live service):** ElevenLabs 9 + n8n 30 + Webhook 9 + Supabase (0→29) + GitHub 0 + AI APIs 5 + Other 50 = **€103/mo now → €132/mo planned**; **+ PricesAPI €45 (if commercial) = €177/mo planned**.
+- **Usage-driven customer expense (per-subscriber variable):** **Kalodata research credits ONLY** — combined max ceiling **Starter ≤7 / Growth ≤24 / Pro ≤62 cr/sub·mo** (research_actions + product_images + video_metadata; problem_journeys €0 gated-read; monitoring refresh within research_actions). Cash = ceiling × **Kalodata $/credit (STILL UNCONFIRMED — the sole remaining rate)**. PricesAPI/DataForSEO/CJ are shared/founder-run (fixed/ceilinged), not per-subscriber.
+
+## C. Total confirmed cash baseline (founder-stated; arithmetic verified)
+- **Current: €318/mo** (Supabase free). ✓ (100+15+100+9+30+9+0+0+5+50)
+- **Planned: €347/mo = €4,164/yr** (Supabase €29 from end-Dec). ✓
+- **Planned + PricesAPI €45: €392/mo** (excl. Kalodata + other unconfirmed provider plans). ✓
+- Still unconfirmed: **Kalodata plan €/mo + $/credit** (not in the founder list; the one figure gating a final contribution-margin %).
+
+## D. Break-even scenarios (fixed F now confirmed; per-sub variable ≈ small, pending Kalodata rate)
+Net after Stripe (EEA): Starter €28.32 / Growth €57.87 / Pro €116.97. BE subscribers ≈ Fixed F ÷ net price (variable ≈ €0 at the Kalodata ceiling for any plausible prepaid rate — e.g. even €0.10/cr → Pro variable €6.20/mo, moving BE by <1 sub).
+| Fixed F/mo | all-Starter | all-Growth | all-Pro |
+|---|---|---|---|
+| €318 (current total) | ~12 | ~6 | ~3 |
+| €347 (planned total) | ~13 | ~6 | ~3 |
+| €392 (planned + PricesAPI) | ~14 | ~7 | ~4 |
+| €132 (planned fixed-ops only, excl. dev tools) | ~5 | ~3 | ~2 |
+| €177 (planned fixed-ops + PricesAPI, excl. dev tools) | ~7 | ~4 | ~2 |
+
+## E. Contribution margin — formula ready; final % pending Kalodata rate
+Per-subscriber contribution = net-after-Stripe − (Kalodata ceiling cr × Kalodata $/credit) − allocated fixed (F ÷ subscribers). With fixed F now confirmed, the **only** input missing for a committed contribution-margin % is the **Kalodata $/credit**. Per founder instruction the specific margin % is calculated once that rate is confirmed; no margin % is asserted here (the earlier 96–97%/≥90% claims stay withdrawn). What is now assertable: the confirmed cash baseline (€318 / €347 / €392), the development-vs-operating-vs-usage split, and the break-even table above.
+
+## F. Preservation
+No GOLD tick flipped; GOLD 11/22 + 3 + 1 + 7 unchanged. Development expenditure separated from fixed operating and usage-driven customer expense. €5 AI-model line verified fixed (founder-only, not subscriber-metered). Kalodata ceilings 7/24/62 cr/sub·mo carried. BE586 closed; L07-B pinned; CRO pending; live Stripe disabled; no new integration, duplicate build or unauthorized spend. Build Evidence row 606.
