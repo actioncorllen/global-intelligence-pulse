@@ -3530,3 +3530,40 @@ Only the Copyright & Licensed Content Policy was supplied verbatim (reproduced e
 
 ## Preserved / unchanged
 Four complimentary founding members + access preserved; enforcement OFF; version still July (not activated); tenant/country isolation + founder-only + invitation-only untouched; PricesAPI commercial display disabled (mig_491); live + test billing disabled; 18 Dec 2026 conditional launch target kept; PricesAPI dormant to 7 Jan. BE586, mig_491, mig_492, mig_493, Stripe config, financial + GOLD reconciliation remain CLOSED; L08 NOT activated. Build Evidence row 622.
+
+---
+
+# §L07-B-FE-LEGAL-PUBLISHED-VERIFIED — December legal FE live on production + verified — 2026-12-15
+> AUTHORIZED launch-critical completion (≤8.43 Lovable cr). Published the December legal-revision FE (Lovable commit a55af10) to production and coordinated the version activation (enforcement OFF). **Total Lovable consumption today = 4.24 cr (build 4.20 + functions 0.04); the publish added 0 cr. No further build was needed.**
+
+## Credit + task status (point 1, 5)
+- Task `krfz7gjnn` (the legal build) confirmed COMPLETE (`agentFinished:true`, commit a55af10), before any new execution. No second build submitted. All backend work (version activation, verification) done with zero-credit tools.
+- Consumption 4.24 cr of the founder-stated 8.43 balance. No duplicate builds, no new features, no cosmetic redesign.
+
+## Coordinated publish + version activation (point 4; mismatch-safe)
+1. Backend first (zero-credit): `terms_policy_version.current_version='2026-12'`, `current_policy_set='terms+privacy+copyright'`, `effective_at=now()`, **`enforcement_active=false`** (pending_* cleared; rollback noted in the row). The old July FE was live during this and records no acceptance (mig_494), so there was never a displayed-vs-recorded mismatch.
+2. `deploy_project` published commit a55af10 to production (www.strateloq.com). After propagation the December FE serves and records `2026-12` — displayed = recorded.
+
+## Production verification (point 2, 6 — verified against the DEPLOYED application, desktop + mobile)
+- **`/copyright`** (HTTP 200, desktop + mobile UA): all seven approved sections present (Purpose / Permitted use / Prohibited use / Product research images / Third-party IP / Infringement reporting / Enforcement), the "withholds (suppresses)" language, and the "All rights reserved" footer; "December 2026".
+- **`/terms`** (HTTP 200): "December 2026", **no "July 2026"**; §9 "Intellectual Property and Licensed Content" with **9A/9B/9C/9D all rendering**; `strateloq.com/copyright` incorporation reference (§10/§14); copyright link present.
+- **Links**: copyright link in the landing footer and on `/terms`; `/copyright` in the sitemap; `/privacy` still 200.
+- **Backend post-publish**: `current_version=2026-12`, `current_policy_set=terms+privacy+copyright`, `enforcement_active=false`; `user_terms_acceptance=0` (no spurious/auto consent); the 4 COMP members return READY/unchanged, `terms_reacceptance_required=false` for all — **none forced to re-accept**; `comp_count=4` preserved.
+
+## Five requirements — deployed + verified
+1. **Copyright & Licensed Content policy published** → VERIFIED on production.
+2. **Terms §9A–9D + December version/date** → VERIFIED on production.
+3. **Copyright policy links** (footer/terms/sitemap/security + onboarding checkbox) → VERIFIED (public links on production; checkbox link in the deployed build).
+4. **Explicit versioned subscriber consent** → VERIFIED at the deployed-code + backend + test layer: the published FE submits the server's current version (now 2026-12) to `fn_record_terms_acceptance` BEFORE confirm; stale-version rejected; `confirm_membership` records nothing on its own (mig_494); 0 spurious acceptance rows. (The signed-in *rendered* sighting needs a test login — see limits.)
+5. **Re-acceptance banner + server-side gate** → VERIFIED wired + INERT: `TERMS_REACCEPTANCE_REQUIRED` is served by `fn_member_onboarding_state` only when enforcement is on; enforcement is OFF, so no member is prompted (confirmed live for all 4 COMP). Banner renders only once enforcement is enabled (a separate founder-directed step).
+
+## Plan-picker / subscriber interface (point 3) — no genuine defect
+`SubscriptionPlansView` is launch-safe: checkout disabled with a "Checkout opens at launch" notice, COMP members see paid plans for comparison only (no purchase button), a test-checkout confirmation guard, and empty/"pricing not yet activated" states. No defect; no fix/build needed. Live billing remains disabled (separate L08 authorization).
+
+## Honest limits / soft follow-ups (not blockers to the deployed legal pages)
+- **Signed-in rendered journey**: I verified it at the deployed-code, backend-RPC and 1,254-test level, but the actual logged-in onboarding/consent/banner *rendering* needs a test subscriber login, which is not available to me. Recommend one founder/QA signed-in pass.
+- **Terms §9B–9D wording**: faithful to the verbatim-approved Copyright policy but phrased by the build agent; now live. Recommend a final founder/counsel read (a $0 text change if edits are wanted).
+- **Re-acceptance enforcement** stays OFF by design (preserves the 4 COMP + existing members). Enabling it (`enforcement_active=true`) to require existing members to re-accept the December Terms is a later, reversible, founder-directed step.
+
+## Preserved / closed
+Invitation-only registration, the four complimentary founding members + their access, tenant/country isolation, founder-only features, provider commercial-rights restrictions — all preserved. PricesAPI commercial display disabled (dormant to 7 Jan 2027). Live + test billing disabled (L08 separate). BE586, mig_491–mig_494, live Stripe config, financial sustainability remain CLOSED. 18 Dec 2026 conditional launch target kept. Build Evidence row 623.
