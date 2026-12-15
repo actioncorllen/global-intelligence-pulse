@@ -3750,3 +3750,38 @@ Repoint "Explore" in BOTH nav files from `{ to: "/" }` to `{ to: "/workspace", v
 
 ## Preservation
 mig_495, the verified December legal acceptance record, membership access/READY, tenant + country isolation, founder-only restrictions (Beta Invitations/My Store/My Campaigns gating untouched), provider rights, and the active test trial entitlement are all preserved. No chargeable provider calls, no live billing. Build Evidence row 631.
+
+---
+
+# §L07-B-FE-EXPLORE-ACCESS-FIXED — Explore nav corrected + subscriber Product Discovery access resolved — 2026-12-15
+> Completes the Explore/Product-Discovery directive. The earlier `view:"opportunities"` repoint (k9arlnztm) was WRONG; corrected. New founder evidence (23:18 UTC: /workspace?view=opportunities showed the Business Discovery website form) root-caused and fixed. Deployed to production. L07-B stays OPEN pending the founder's browser retest.
+
+## Correction of the superseded plan (k9arlnztm)
+The previously-dispatched target `{ to: "/workspace", view: "opportunities" }` was applied to both nav files (commit 524bd9c, 0.90 cr) but **PREVIEW ONLY — never deployed** and is **defective**: on mobile the Explore item then shared `view:"opportunities"` with the real "Opportunities" item, so the ecommerce `.map`/`.flatMap` pipeline renamed BOTH to "Products", duplicated Recommendations/Saved/Monitoring/Problem-to-Product, and — because Explore was renamed away from "Explore" — the founder-only "Beta Invitations" insertion (`item.label === "Explore"`) stopped firing. This broke 4 mobile-nav tests. Superseded by the fix below.
+
+## Root cause of the website-form display (founder's 23:18 UTC evidence) — the decisive finding
+`/workspace?view=opportunities` showed the Business Discovery **website-analysis form**, not Product Discovery. Cause: the test account's `business_profiles.business_category` was **NULL**. The landing decision runs BEFORE `?view`: `workspaceLandingFor({category:null, analysisStatus:'not_started'})` → `"website-entry"` (the website form). So `?view` was irrelevant — the account was never classified as ecommerce, so it never reached Product Discovery. (Answers directive points 1 & 2.)
+
+## Production routing is correct for real subscribers (points 3 & 4 — verified read-only)
+- `workspaceLandingFor` returns `"ecommerce-product-discovery"` for `category === "ecommerce"` **regardless of analysis status** (website-INDEPENDENT); only an explicit `forceLanding` ("Analyse another business") overrides.
+- The onboarding hand-off (`src/lib/marketing/onboarding-handoff.ts`) ALWAYS sets `payload.business_category`, mapping the public category → server category; "Ecommerce & Dropshipping" → `business_category='ecommerce'`. The `business_category` table confirms `ecommerce` = label "Ecommerce & Dropshipping" (one category covering both; there is NO separate dropshipping code).
+- `save_business_profile` requires only `business_name` + `industry` to complete, and `fn_member_onboarding_state`'s BUSINESS_PROFILE gate only checks `discovery_state.status='complete'` — category is set by the hand-off, not required by the gate. A real ecommerce/dropshipping subscriber who onboards is therefore classified `ecommerce` and reaches website-independent Product Discovery with NO store website.
+- The test account's NULL category was a **fixture gap**, not a production code defect: it was provisioned via BE586 fixtures + the trial grant, bypassing the public category journey.
+
+## Fix part A — test-account classification (backend; reversible; zero-cost; no tenant data)
+`UPDATE business_profiles SET business_category='ecommerce'` for the BE586 test account (uid 1b0fa0a6), guarded to only touch the NULL value. This matches what a real dropshipper gets after onboarding. No tenant research copied (Product Discovery shows this account's own honest empty state). Post-change verified: business_category='ecommerce', business_type='online store', **website=NULL** (genuine dropshipper, no website), discovery_status='complete', analysis_status='not_started', membership_confirmed_at=23:10 preserved, entitlement TRIALING (trial_end 2026-12-29). `workspaceLandingFor('ecommerce','not_started')` → ecommerce-product-discovery → ReadyWorkspace Product Discovery.
+
+## Fix part B — Explore nav (frontend; reuse-first; minimal)
+In BOTH `src/components/layout/app-sidebar.tsx` and `src/components/layout/mobile-nav.tsx`, Explore changed to `{ label: "Explore", to: "/workspace", icon: Compass }` (removed `view:"opportunities"`). Collision-free: Explore keeps label "Explore" (so the founder-only Beta Invitations insertion fires again), no duplicate "Products", and navigates into `/workspace` (never `/` the public landing). Commit **d699f86** (preview), diff = 2 files +1/-1 each. **Tests: 142/142 files, 1,254/1,254 pass** (the 4 mobile-nav failures fixed); typecheck "build OK". **Deployed to production** (deployment 7204ba49).
+
+## Credit consumption (actual)
+Today's Lovable usage = **6.24 cr** (build 6.20 + functions 0.04): legal FE 4.24 + k9arlnztm 0.90 (superseded, preview-only) + this corrective build 1.10. Remaining budget ≈ **6.43 cr** (from the 8.43 authorization). No chargeable provider calls; PricesAPI/CJ/DataForSEO untouched; no live billing.
+
+## Observation flagged for founder (NOT acted on — out of scope)
+Lovable noted the desktop **sidebar logo** also links to `/` (public landing) with no "Back" wording, which can feel like being logged out — the same family as the Explore complaint. Left UNCHANGED (the directive was scoped to Explore). Founder decision: repoint the sidebar logo to `/workspace` too?
+
+## Preservation
+mig_495, the verified December legal acceptance record (user_terms_acceptance still the single system-wide row), membership READY, the active test trial entitlement, terms enforcement OFF, the 4 COMP members (all COMP/COMP, intact), tenant + country isolation, founder-only restrictions (Beta Invitations insertion restored on mobile), and provider commercial-rights restrictions are all preserved. No duplicate development, no GOLD flip, no live/test billing activation.
+
+## Status
+Backend routing + FE nav fix complete and deployed. **L07-B REMAINS OPEN** until the founder confirms in the real authenticated browser: Explore → Product Discovery (not the public landing, not the website form), on desktop AND mobile. The trial entitlement stays active until that and the remaining subscriber checks pass. Build Evidence row 632.
