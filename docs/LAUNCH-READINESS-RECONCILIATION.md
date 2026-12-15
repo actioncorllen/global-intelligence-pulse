@@ -2402,3 +2402,26 @@ Founder confirmed by dashboard screenshots (15 Dec) that sandbox `acct_1UXqxsLJ3
 **§4 restore (after validation):** remove the `actionncube67` allowlist row; set the three plans back to `active=false`; set `STRIPE_SUB_TEST_ALLOWED` off; cancel any test subscription and clear any test entitlement so no unintended entitlement or active test subscription remains; complimentary accounts preserved throughout.
 
 **BE586 acceptance status (FINAL-3): webhook forensics COMPLETE (endpoint + signature + aligned secret proven from historical 200s; zero-rows explained as designed fail-closed); isolated non-COMP test path ARMED except the `STRIPE_SUB_TEST_ALLOWED` secret (founder secure-form input) + the browser checkout clocks. No webhook created, no reconnect, no secret rotation, no live change, no Lovable spend. GOLD unchanged; WR.01 ON HOLD; L07-B pinned; CLI.01 pinned. Build Evidence row **591**.
+
+---
+
+## §P5-L06 FINAL-4 — onboarding stages verified + membership activation workflow mapped (2026-12-15)
+
+`STRIPE_SUB_TEST_ALLOWED=true` saved by founder. Tester `actionncube67@gmail.com` (`1b0fa0a6…`, non-COMP) completed the app's **onboarding** (auth → business profile → billing profile → **card setup**) and now shows "Membership pending — founding membership being activated." Investigated with existing evidence (no new events, no COMP grant, no fabrication):
+
+**Card registration — VERIFIED genuine (all four points):**
+- `psp_webhook_event`: `checkout.session.completed` → outcome **`card_registered:ok`**, livemode:false, 2026-12-15 11:02:28 UTC (signature verified — processed, not `invalid_signature`).
+- `payment_method_registry`: provider STRIPE, customer **`cus_VoWVY2C9hI4Ps1`**, PM **`pm_1UmtUzLJ39O6Uk8Cyp3xtnuv`**, visa ••4242, exp 12/2034, status **ACTIVE**, test mode.
+- This is the **card-setup** branch (`mode:"setup"` → wallet/card path), **distinct from** the Starter subscription (`mode:"subscription"` → `account_entitlement`). The tester did onboarding card-on-file, not the subscription.
+
+**Member + onboarding state (live `fn_member_onboarding_state`):** `access_state = ENTITLEMENT_REQUIRED`; email_verified ✓, business_profile_complete ✓, billing_profile_complete ✓, card_on_file ✓, **has_entitlement false**, membership_confirmed false. `onboarding_policy`: enforcement on; require business+billing+membership-confirmation+card; **`trial_autogrant_active=false`** (no automatic COMP/trial).
+
+**Membership activation workflow (existing architecture) — the correct supported path for a non-COMP paid tester:**
+1. Email + business + billing + card setup → **DONE/verified**.
+2. **Paid subscription**: `billing-checkout` (mode=subscription) → sandbox subscription → webhook subscription branch → `fn_billing_apply_event` → `account_entitlement` ACTIVE (`source=PROVIDER`, STRIPE) + `fn_feature_allowance_apply` seeds the tier allowances. Clears `ENTITLEMENT_REQUIRED`. ← still outstanding.
+3. **`confirm_membership()`** (member-callable RPC): **fail-closed** — refuses (`no_active_membership`) unless there is an ACTIVE entitlement, plus business+billing profiles complete; then sets `member.membership_confirmed_at` → `READY`. Cannot fabricate/bypass; only finalises a genuine paid membership.
+- The COMP/founding path (`fn_grant_founding_member_entitlement`, `fn_grant_founding_member_trial`, founder `fn_review_founding_application`) is the complimentary route and is **deliberately not used** for this paid tester, per instruction.
+
+**Determination:** the "Membership pending" state is correct and expected; it resolves **only** by completing the paid Starter subscription (step 2) followed by the fail-closed `confirm_membership()` (step 3). No defect; no COMP; existing security controls intact.
+
+**Next (browser action):** tester runs the `billing-checkout` (`plan_code=strateloq_starter`) snippet while logged in → Stripe TEST checkout → card 4242 → genuine `customer.subscription.created` + `invoice.paid` → `account_entitlement` ACTIVE (Starter). Claude then verifies entitlement + allowances + `billing_event` (applied + idempotent) + tenant isolation, confirms `confirm_membership()` → READY, then cancels before the next tier. Onboarding stages recorded as verified evidence. Build Evidence row **592**.
