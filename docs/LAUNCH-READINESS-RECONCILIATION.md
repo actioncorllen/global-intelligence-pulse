@@ -3879,3 +3879,64 @@ Evidence completeness, not scoring code, is the cause. Coverage × band (latest 
 
 ## Restrictions honored / state
 Zero Lovable, zero chargeable provider calls, no duplicate discovery, no private-tenant research exposure, no unauthorized image display (CJ images stayed PENDING), no rights/commercial-display bypass, no cross-country leakage, PricesAPI disabled, no live billing. The 5 pre-existing rows, provider rights, branded exclusion, mig_495, legal acceptance, trial entitlement and founder-only restrictions are unchanged. L07-B commercial acceptance stays OPEN pending the founder's authenticated browser validation of the released markets. Build Evidence row 634.
+
+---
+
+# §L07-B-EVIDENCE-OPTIMIZATION — Existing-evidence utilization audit + minimum-evidence analysis + provider capability gap matrix — 2026-12-16
+> Zero-credit analysis of whether stored evidence has been fully used, whether missing evidence is genuinely absent vs merely unlinked, the minimum evidence to advance products, and a provider capability gap matrix for the Similarweb meeting. Read-only: no Lovable, no chargeable calls, no threshold change, no cross-country reuse, no catalogue re-publish, no provider re-enquiry. PricesAPI stays pinned to 7 Jan. L07-B OPEN.
+
+## Task 1 — Authenticated browser acceptance (9 markets) — exact steps + expected counts
+Sign in as the test subscriber (actionncube67), open Product Discovery → Shared/Platform catalogue, and for each market confirm the expected visible count and that items carry a Kalodata research-reference image + honest research-stage labels (band INSUFFICIENT / decision WATCH; metrics shown as PROVIDER_ESTIMATE; no profitability "winner" claim; no live price). Desktop AND mobile.
+| Market | Expect visible | …with image |
+|---|---|---|
+| US | 30 | 29 (1 image-less = CJ Phone Clip, expected) |
+| GB | 15 | 15 |
+| DE | 14 | 14 |
+| IT | 13 | 13 |
+| SG | 12 | 12 |
+| ES | 6 | 6 |
+| PH | 5 | 5 |
+| FR | 4 | 4 |
+| MY | 3 | 3 |
+Also confirm: switching market shows only that market's products (country isolation); no AVOID items; browsing consumes no research allowance; PricesAPI price fields remain withheld.
+
+## Task 4 — Is stored evidence fully utilized by the decision engine? (YES — verified)
+- **Competition:** `product_market_competitors` = 2,010 rows over 54 products / 79 product-country cells; 73 cells map to a current decision. The engine **uses competitor evidence in 66/73 cells** (saturation resolved). 7 cells show competitor rows but still `MARKET_SATURATION_UNKNOWN`: 5 are REDDIT-provider products already banded TRENDING_WATCH with same-day evidence (not under-utilization); only **2 cells have evidence that postdates the last decision** (stale) — GB "Rain Cloud Humidifier" (UNKNOWN provider) and US "Sheep Yarn Holder" (KALODATA, published). Re-scoring those two would NOT advance the band because supplier/economics/local-price gates stay UNKNOWN regardless.
+- **Supplier stock / economics / landed cost / compliance:** across ALL 684 non-fixture evaluations, **683 are stock=UNKNOWN + economics_state=UNKNOWN + no landed_cost + compliance=UNKNOWN** (1 compliance=HIGH). There is NO resolved supplier/economics/price evidence stored anywhere. The engine honestly records UNKNOWN and consumes it correctly.
+Conclusion: no systematic under-utilization and no evidence sitting unused. The engine is working as designed.
+
+## Task 5 — Genuinely missing vs exists-but-not-linked (verdict: ~all genuinely missing)
+- **Genuinely missing:** supplier stock, supplier economics/landed cost, local market price, advertiser/ad activity (0 ad rows anywhere), and competition for ~98% of products. These dimensions have no stored rows to link.
+- **Exists-but-stale (the only linkage gap found):** exactly 2 product-country cells have competitor evidence observed after their last decision. This is tiny and non-advancing (dominated by the UNKNOWN supplier/economics/price gates), so re-scoring buys no band change. There is no meaningful pool of orphaned, re-linkable evidence.
+
+## Task 3 — Can existing Kalodata Product Detail / CJ / AliExpress supply the missing evidence WITHOUT new credits? (NO)
+- **Kalodata Product Detail** (deployed, mig_387): enriches the DEMAND dimension (social/sales metrics) — it does NOT produce supplier economics, local price, saturation or compliance, and its calls consume Kalodata credits (chargeable). Does not resolve the binding gates, and not free.
+- **CJ** (cj-execute edge, BE387): could resolve supplier stock + landed economics for a product with a verified identity match, but (a) free quota is exhausted → per-run chargeable authorization, and (b) identity match is itself unresolved (GPD.16). Not free.
+- **AliExpress** (adapter present, BE366/367): fail-closed, contract unverified, display rights NOT cleared, chargeable. Cannot supply evidence without spend or clearance.
+Conclusion: none of the three can advance a product's gates at zero credit.
+
+## Task 2 & Task 6 — Remaining blockers vs entitlements + minimum additional evidence to pass INSUFFICIENT/WATCH
+Per the published products' decisions, the binding blockers are, in order: SUPPLIER_STOCK_UNKNOWN, ECONOMICS_UNKNOWN, MARKET_PRICE_NOT_LOCALLY_VALIDATED, MARKET_SATURATION_UNKNOWN, COMPLIANCE_UNVERIFIED, FULFILMENT_ROUTE_UNCONFIRMED. Minimum evidence to move ONE product forward:
+- **INSUFFICIENT → WATCH** (a formed, lower-confidence band): resolve **saturation/competition** for that product+country (a DataForSEO/Bright Data competitor pull, or reuse where stored). Cheapest single lever.
+- **WATCH → a genuinely useful (sourceable + economic) opportunity:** additionally resolve **supplier identity+stock+landed economics** (CJ) and **local market price** (PricesAPI). Compliance + fulfilment then follow from the supplier record.
+All of these require chargeable provider calls that are currently suspended/pinned (CJ/DataForSEO/Bright Data per-run authorization; PricesAPI → 7 Jan). No scoring threshold was lowered and no confidence fabricated.
+
+## Task 7 — Provider capability gap matrix (for comparison against the Similarweb meeting outcome)
+Evidence dimension × provider — can it supply? / rights status / cost status. ("✓" = can supply; "partial" = narrow; "—" = no.)
+| Evidence dimension (decision gate) | Kalodata (+Product Detail) | CJ | AliExpress | DataForSEO (search) | DataForSEO Merchant | Bright Data | PricesAPI | eBay | Reddit | Similarweb (prospective — confirm at meeting) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Demand / social attention | ✓ (sole current source) | — | — | partial | — | partial | — | — | partial | likely ✓ (traffic/audience) |
+| Search demand | — | — | — | ✓ | — | — | — | — | — | likely ✓ |
+| Competition / saturation | — | — | — | ✓ | ✓ (analyse-only) | ✓ | partial (sellers) | partial | partial | likely ✓ |
+| Advertiser / ad activity | — | — | — | — | — | partial | — | — | — | possible (digital/ads intel) |
+| Local market price | — | partial | partial | — | partial | partial | ✓ | partial | — | partial |
+| Supplier identity + stock | — | ✓ | ✓ (unverified) | — | — | — | — | — | — | — |
+| Supplier economics / landed cost | — | ✓ | partial | — | — | — | — | — | — | — |
+| Compliance / conformity | — | partial (from supplier) | partial | — | — | — | — | — | — | — |
+| Product images (display rights) | ✓ cleared+cached | present but cache-restricted | not cleared | — | — | derived cleared | derived cleared | not cleared | — | depends |
+| **Rights status** | research-display WRITTEN (2026-11-11); resale/advertising blocked | research-display granted; images restricted | NOT cleared | GPD.01 upstream unresolved | display NOT cleared (analyse-only) | derived cleared; commercial off | derived cleared; commercial off | narrow/uncleared | narrow | **TBD at meeting** |
+| **Cost status** | chargeable (pilot credits) | chargeable (per-run) | chargeable | chargeable | chargeable | chargeable | **PINNED to 7 Jan** | chargeable | low/narrow | **TBD (subscription?)** |
+Reading: the catalogue's quality ceiling is set by the supplier-economics + local-price + saturation gaps. **CJ** is the only stored path to supplier economics; **PricesAPI** the only clean local-price path (pinned); **DataForSEO/Bright Data** the saturation/competition paths (rights/cost constrained). **Similarweb** would most plausibly strengthen the demand, search-demand and competition dimensions (and possibly advertiser), but would NOT replace the supplier-economics gate — that stays a CJ/AliExpress responsibility. Use this matrix to judge, after the Similarweb meeting, whether Similarweb closes enough of the demand/competition gaps to make a subset of products advanceable at acceptable cost, and to decide the CJ-vs-AliExpress call for supplier economics.
+
+## Restrictions honored / state
+Read-only. Zero Lovable, zero chargeable provider calls, no duplicate discovery, no new integration build, no threshold lowering, no fabricated confidence, no cross-country evidence reuse, no unauthorized source activation, PricesAPI pinned to 7 Jan, live billing disabled. No provider re-enquiry (DataForSEO-merchant / Bright Data existing responses respected). The 102 catalogue rows, provider rights, mig_495, legal acceptance, trial entitlement and founder-only restrictions are unchanged. L07-B commercial acceptance stays OPEN. Build Evidence row 635.
