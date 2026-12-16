@@ -3966,3 +3966,76 @@ Endpoint country-coverage (incl SG) / freshness / pricing / provenance / sandbox
 
 ## Restrictions honored / state
 Read-only. Zero Lovable, zero chargeable provider calls, no duplicate discovery, no new integration build, no threshold lowering, no fabricated confidence, no cross-country evidence reuse, no unauthorized source activation, PricesAPI pinned to 7 Jan, live billing disabled. No provider re-enquiry (DataForSEO-merchant / Bright Data existing responses respected). The 102 catalogue rows, provider rights, mig_495, legal acceptance, trial entitlement and founder-only restrictions are unchanged. L07-B commercial acceptance stays OPEN. Build Evidence row 635.
+
+---
+
+# §DFS-MAX — Phase B completion (backend built + verified, pilot costed, Canopy build-vs-buy) — 2026-12-16
+> Both research threads returned. This section records the fail-closed backend extension that was BUILT and VERIFIED (mig_496 + `dataforseo-execute` v19), the verified endpoint capability table, the exact pilot cost + hard-budget authorization ask (prepared, NOT dispatched), the DataForSEO-vs-Canopy overlap matrix with the build-vs-buy recommendation, and the Task-6 rights rows. **Zero Lovable, zero chargeable calls, no Canopy purchase, no subscriber display, PricesAPI pinned 7 Jan, live billing disabled, `research_budget_config.enabled` stays FALSE.**
+
+## Task 2/3 — endpoint capability table (verified via research thread 1: public DataForSEO ToS + API docs)
+| Endpoint family | Op code(s) wired | Markets incl SG? | Freshness | Price (actual) | Provenance / dimension |
+|---|---|---|---|---|---|
+| **Amazon Bulk Search Volume** (Labs) | `AMAZON_BULK_SEARCH_VOLUME` | **16 incl SG(2702), US, GB, DE, FR, ES, IT** | in-house DB (periodic) | $0.012/task + $0.00012/item | Amazon **keyword search demand** |
+| Amazon Labs other 4 (competitors / ranked_keywords / rank_overview / keyword_intersection) | registered+costed; **not edge-wired** | **US + EG/SA/AE only** (not SG/DE/GB/IT) | in-house DB | ~$0.012/task + items | Amazon ranking/competitor intel |
+| **Amazon Merchant** (live crawl) products/sellers/asin | registered+costed; **not edge-wired** | SG support **UNKNOWN** (free `GET /v3/merchant/amazon/locations` to confirm) | live crawl | $0.0033 (products/sellers) / $0.005 (asin) | Amazon competing listings / sellers / ASIN |
+| **Clickstream** bulk / global search volume | `CLICKSTREAM_BULK_SEARCH_VOLUME`, `CLICKSTREAM_GLOBAL_SEARCH_VOLUME` | global panel (location-filterable) | independent panel | bulk $0.012/task+$0.00012/item; global $0.18/task | **Independent demand** (distinct dimension) |
+| **Trends** explore | `TRENDS_EXPLORE` | proprietary DB | proprietary | $0.0012/task (≤5 kw) | **Demand trend shape** |
+
+ToS (thread 1): derived analytics PERMITTED; raw redistribution PROHIBITED; upstream Amazon/Google passed through under DataForSEO §7.2 indemnity and NOT licensed to us; **no customer data-retention deadline**. Free: $1 trial (real data) + free Sandbox (dummy — never treated as genuine); no perpetual free tier; $50 min top-up. **Three demand dimensions (Amazon search / general search / clickstream) and Kalodata social attention are kept SEPARATE — never summed.**
+
+## Task 7 — backend extension BUILT + VERIFIED (mig_496 + edge v19), fail-closed, additive-only
+**mig_496** (applied 2026-12-16; repo file `supabase/migrations/mig_496_dfsmax_amazon_clickstream_trends_wiring.sql`):
+- `fn_dataforseo_operation_projected_micro` — added worst-case costs: `AMAZON_BULK_SEARCH_VOLUME`=$0.036 (200-kw cap), `CLICKSTREAM_BULK_SEARCH_VOLUME`=$0.036, `TRENDS_EXPLORE`=$0.003; `CLICKSTREAM_GLOBAL_SEARCH_VOLUME`=$0.20, Amazon-Labs item ops=$0.14, Amazon-Merchant ops=$0.015; else $0.10 fail-safe. Existing Google ops unchanged.
+- Provider allowlist extended in BOTH `fn_dataforseo_pilot_consume` and `fn_dataforseo_pilot_preauthorize`: added `DATAFORSEO_AMAZON_LABS, DATAFORSEO_AMAZON_MERCHANT, DATAFORSEO_CLICKSTREAM, DATAFORSEO_TRENDS`.
+- **`fn_provider_budget_try_consume` v_metered list extended** with the same 4 codes — CRITICAL fail-closed fix: a metered provider with no approved budget returns `no_budget_fail_closed` (refused). Omitting them would fail-OPEN.
+- Combined monthly ceiling (`fn_dataforseo_merchant_month_spend_micro`) is provider-agnostic, so new providers auto-count.
+- Selftest `fn_dfs_amazon_wiring_selftest()` = **13/13 GREEN**: each new provider metered+fail-closed; allowlisted-but-`PAID_DISABLED`; bounded/expensive/unknown op costs correct; unknown provider (`CANOPY`) refused; 4 rights rows exist and are NOT subscriber-facing.
+
+**`dataforseo-execute` v19** (deployed; repo `supabase/functions/dataforseo-execute/index.ts`): OPS map extended with the 4 keyword-input endpoints (Amazon Bulk SV, Clickstream bulk/global, Trends) + per-op `maxKeywords` cap; a `KEYWORD_CAP_EXCEEDED` guard fires BEFORE any gate/consume so the DB projected worst-case upper-bounds actual; terminal status generalized to any `/live` endpoint (→INGESTED). Item-priced ops (Amazon-Labs-4, Amazon-Merchant) are registered+costed+metered in the DB but intentionally NOT edge-wired yet (their cost scales with returned items/depth — needs per-op bounding + endpoint verification before dispatch). **Live free-probe verification (zero spend): Amazon Bulk SV / Clickstream / Trends each reach the gate → `PAID_DISABLED`, projected $0.036/$0.036/$0.003; 201-kw payload → `KEYWORD_CAP_EXCEEDED`; existing `MERCHANT_PRODUCTS` unaffected; unknown op refused.**
+
+`research_budget_config.enabled` stays **FALSE** and no `provider_call_budget` is open → the new endpoints are wired but **cannot spend** until the founder opens a bounded budget. Identical fail-closed posture to before. Country/tenant isolation, Product Asset Lock, founder-only, honest UNKNOWN, metering, all GOLD acceptances preserved.
+
+## Task 6 — rights rows registered (separate provenance; NOT subscriber-facing)
+Added to `catalogue_source_rights` (all `display_derived_cleared=false`, `commercial_display_active=false`, `analyse_cleared=true` = internal derived analytics only, consistent with the existing DATAFORSEO rows): `DATAFORSEO_AMAZON_LABS`, `DATAFORSEO_AMAZON_MERCHANT`, `DATAFORSEO_CLICKSTREAM`, `DATAFORSEO_TRENDS`. Each note records that upstream Amazon/Google IP is NOT licensed (passed through under §7.2) and display stays gated until rights are documented. No existing display restriction changed.
+
+## Task 4 — controlled pilot: exact cost + HARD BUDGET (prepared, NOT dispatched — no authorization open)
+**Candidates (20 generic commodity keywords distilled from the real published inventory — not the boutique listing titles):** mini fridge; cordless vacuum cleaner; electric air duster; neck & shoulder massager; coffee grinder; handheld game console; precision screwdriver set; heated lunch box; usb otg flash drive; 3d popcorn pens; projector shooting game; party laser light; interactive dog toy; pig nose party game; sherpa fleece jacket; smart alarm clock speaker; waffle maker; squishy toy; sherpa blanket; christmas projector light. (Demand measured at the generic-keyword level; this cross-validates the category even where a specific TikTok listing is INSUFFICIENT.)
+**Markets (5, incl SG):** SG, US, GB, DE, IT — all Amazon-Bulk-SV supported. (Production would localize DE/IT keywords; the validation pilot runs English keywords to test endpoint coverage per market.)
+**Design & exact cost** (1 task per market per dimension; 20 kw ≤ 200-kw cap):
+| Dimension | Tasks | Projected (gate basis) | Expected actual |
+|---|---|---|---|
+| Amazon Bulk SV (keystone) | 5 (1/market) | 5 × $0.036 = **$0.18** | 5 × $0.0144 ≈ **$0.072** |
+| + Clickstream bulk SV (cross-check) | 5 | 5 × $0.036 = $0.18 | ≈ $0.072 |
+| + Trends explore (top 5 kw) | 5 | 5 × $0.003 = $0.015 | ≈ $0.006 |
+| **All three dimensions** | 15 | **$0.375** | **≈ $0.15** |
+| **Minimum (Amazon Bulk SV only)** | 5 | **$0.18** | **≈ $0.072** |
+
+**Hard-budget mechanism the FOUNDER sets to authorize (I will NOT set it):**
+1. `research_budget_config`: `enabled=true`; `per_run_cap_micro=40000` ($0.04, just above the $0.036 projected — this also blocks the expensive Clickstream-global/Amazon-Labs-item ops); `monthly_cap_micro=400000` ($0.40, covers all 3 dimensions × 5 markets with headroom); `authorized_market=NULL` for a single 5-market window (or run market-by-market with it set each time).
+2. One `provider_call_budget` row per (provider, market) with `max_calls=1` — e.g. DATAFORSEO_AMAZON_LABS × {SG,US,GB,DE,IT} = 5 calls max. Same for CLICKSTREAM/TRENDS if those dimensions are included. This hard-caps the call count independent of the config.
+3. Kill switch: `fn_discovery_is_stopped` (emergency stop) still overrides everything.
+4. Teardown after: set `enabled=false`, deactivate the budgets; actual cost reconciles automatically into `dataforseo_merchant_dispatch`.
+**Recommended first pilot = Amazon Bulk SV only, 5 markets: projected $0.18, expected actual ≈ $0.072.** No Sandbox dummy will ever be treated as genuine. **Not dispatched — awaiting the founder opening this budget.**
+
+## Task 5 — DataForSEO (post-mig_496) vs Canopy overlap (9 dimensions) + BUILD-VS-BUY
+Canopy = Rhino Labs LLC, canopyapi.co; 24 Amazon marketplaces incl SG/US/GB/DE/FR/ES/IT; REST/GraphQL/MCP; Hobby free 100/mo, PAYG $0.01/req, Premium $99/mo (20k incl, $0.00495 eff). ToS silent on storage/display (no restriction, no explicit grant; silent on Amazon-side IP).
+| # | Dimension | DataForSEO (post-496) | Canopy | Verdict |
+|---|---|---|---|---|
+| 1 | Amazon keyword search volume | ✓ (Bulk SV, 16 mkts incl SG) | ✗ (no keyword search volume) | **DataForSEO only** |
+| 2 | General web/Google search demand | ✓ (Google Ads SV) | ✗ | **DataForSEO only** |
+| 3 | Independent clickstream demand | ✓ (Clickstream) | ✗ | **DataForSEO only** |
+| 4 | Demand trend shape | ✓ (Trends) | ✗ | **DataForSEO only** |
+| 5 | Amazon modeled unit-sales estimates | ✗ (no unit-sales model) | ✓ (modeled from BSR) | **Canopy only** |
+| 6 | Amazon identity resolution (ASIN/URL/**GTIN↔ASIN**) | partial (ASIN lookup; no GTIN converter) | ✓ (strong; GTIN↔ASIN converters) | **Canopy stronger** |
+| 7 | Amazon competing listings / sellers / Buy Box | ✓ (Merchant products/sellers; Labs competitors US-only) | ✓ (Buy Box / Seller APIs) | **Both (comparable)** |
+| 8 | Amazon current price + reviews + attributes | partial (Merchant data; reviews less direct) | ✓ (price + Reviews API + full attributes/variants) | **Canopy stronger**; neither does price history/monitoring |
+| 9 | Multi-source breadth beyond Amazon (Google Shopping/Ads, Bing, clickstream) | ✓ | ✗ (Amazon-only) | **DataForSEO only** |
+
+**Recommendation: do NOT purchase Canopy now.** DataForSEO (post-mig_496) owns the entire decision-critical **demand** side (dimensions 1–4, incl SG) plus competing-listings/sellers/pricing and multi-source breadth (7, 9) — exactly the demand/saturation signals the decision engine's blockers need. Canopy's genuine unique additions — modeled Amazon unit-sales (5), GTIN↔ASIN identity (6), reviews (8) — are NOT current decision-engine inputs AND do not close the gap that actually blocks validation, which is **supplier economics (CJ/AliExpress)**, not Amazon identity (our generic dropshipping inventory mostly lacks GTINs; the binding target is the supplier, not an ASIN). **Maximize DataForSEO first (run the bounded pilot); reconsider Canopy only if a concrete need for modeled Amazon sales estimates or GTIN↔ASIN identity later emerges** — and if so its free Hobby tier + per-request REST/MCP make a cheap trial trivial, so there is no urgency and no reason to buy ahead of a proven need.
+
+## Flags for founder visibility
+- **Environment allowlist change by a research agent:** the Canopy research thread reported it added `canopyapi.co`, `www.canopyapi.co`, `docs.canopyapi.co` to the Default cloud-environment network allowlist to fetch Canopy's public docs. Flagged for visibility; it only permits outbound fetches of those public doc hosts and grants no app capability. Remove from the environment's network settings if undesired.
+- **Repo/DB migration-file gap:** `mig_495_l07b_prerequest_allow_terms_acceptance` is applied in the DB but its `.sql` file is absent from `supabase/migrations/` (repo had files only through mig_494). mig_496's file IS committed. Recommend reconstructing/committing mig_495's file from the applied definition to keep the repo and DB in sync (left untouched here — it is not this objective's work).
+
+## Restrictions honored / state
+Zero Lovable, zero chargeable provider calls (pilot prepared not dispatched; `enabled=FALSE`, no budget open), no Canopy purchase, no duplicate development (reused the existing gate/ledger/budget infra — no new budget system), no threshold lowering, no fabricated confidence, no cross-country reuse, no new subscriber display (all new rights rows `display_derived_cleared=false`), PricesAPI pinned 7 Jan, live billing disabled. Country/tenant isolation, Product Asset Lock, founder-only, honest UNKNOWN, metering and all GOLD acceptances preserved. The 102 catalogue rows, legal acceptance, trial entitlement and the four COMP founding members are unchanged. **L07-B commercial acceptance stays OPEN.** Build Evidence row 637.

@@ -29,12 +29,26 @@ const DFS_PASSWORD = Deno.env.get("DATAFORSEO_PASSWORD") ?? "";
 
 const GLOBAL_TENANT = "00000000-0000-4000-8000-000000000001"; // fn_global_intelligence_uid()
 
-// Whitelisted chargeable operations -> {provider_code (matches authoriser), endpoint}. Nothing else dispatches.
-const OPS: Record<string, { provider: string; url: string }> = {
+// Whitelisted chargeable operations -> {provider_code (matches authoriser), endpoint, optional keyword cap}.
+// Nothing else dispatches. provider must match an allowlisted code in fn_dataforseo_pilot_consume AND be
+// metered in fn_provider_budget_try_consume (mig_496), else the gate fail-closes before any provider call.
+const OPS: Record<string, { provider: string; url: string; maxKeywords?: number }> = {
   SEARCH_VOLUME:      { provider: "DATAFORSEO_SEARCH_VOLUME", url: "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/task_post" },
   SEARCH_VOLUME_LIVE: { provider: "DATAFORSEO_SEARCH_VOLUME", url: "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live" },
   MERCHANT_PRODUCTS:  { provider: "DATAFORSEO_MERCHANT",       url: "https://api.dataforseo.com/v3/merchant/google/products/task_post" },
   SELLERS:            { provider: "DATAFORSEO_SELLERS",        url: "https://api.dataforseo.com/v3/merchant/google/sellers/task_post" },
+  // DFS-MAX 2026-12-16: Amazon search demand (DataForSEO Labs in-house DB; 16 markets incl SG via location_name/code).
+  // Keyword-bounded so the DB projected worst-case (mig_496: $0.036 @ 200 kw) upper-bounds the actual charge.
+  AMAZON_BULK_SEARCH_VOLUME:        { provider: "DATAFORSEO_AMAZON_LABS", url: "https://api.dataforseo.com/v3/dataforseo_labs/amazon/bulk_search_volume/live", maxKeywords: 200 },
+  // Independent clickstream demand (a DISTINCT dimension from Amazon search demand and Kalodata social attention — DO NOT sum).
+  CLICKSTREAM_BULK_SEARCH_VOLUME:   { provider: "DATAFORSEO_CLICKSTREAM",  url: "https://api.dataforseo.com/v3/keywords_data/clickstream_data/bulk_search_volume/live", maxKeywords: 200 },
+  CLICKSTREAM_GLOBAL_SEARCH_VOLUME: { provider: "DATAFORSEO_CLICKSTREAM",  url: "https://api.dataforseo.com/v3/keywords_data/clickstream_data/global_search_volume/live", maxKeywords: 100 },
+  // Trend-shape demand signal (DataForSEO proprietary trends DB; <=5 keywords per task).
+  TRENDS_EXPLORE:                   { provider: "DATAFORSEO_TRENDS",       url: "https://api.dataforseo.com/v3/keywords_data/dataforseo_trends/explore/live", maxKeywords: 5 },
+  // NOTE: the item-priced ops (AMAZON_PRODUCT_COMPETITORS / RANKED_KEYWORDS / RANK_OVERVIEW / KEYWORD_INTERSECTION;
+  // AMAZON_MERCHANT_PRODUCTS / SELLERS / ASIN) are REGISTERED + costed + metered in the DB authoriser (mig_496)
+  // but are intentionally NOT wired here yet: their cost scales with returned items/depth, so a dispatch path
+  // needs per-op item/depth bounding to keep projected>=actual. Verify endpoint + add bounding before dispatch.
 };
 
 function J(status: number, body: unknown): Response {
@@ -55,6 +69,19 @@ async function rpc(fn: string, args: Record<string, unknown>): Promise<unknown> 
   return j;
 }
 
+// Count keywords in a DataForSEO payload (array of task objects, each with a `keywords` array or string).
+// Used to enforce per-op keyword caps so the DB projected worst-case cost upper-bounds the actual charge.
+function countKeywords(payload: unknown): number {
+  const arr = Array.isArray(payload) ? payload : [payload];
+  let n = 0;
+  for (const t of arr) {
+    const kw = (t as { keywords?: unknown })?.keywords;
+    if (Array.isArray(kw)) n += kw.length;
+    else if (typeof kw === "string" && kw.trim()) n += 1;
+  }
+  return n;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return J(405, { ok: false, reason: "METHOD_NOT_ALLOWED" });
 
@@ -67,6 +94,17 @@ Deno.serve(async (req: Request) => {
   if (!op) return J(400, { ok: false, reason: "UNKNOWN_OPERATION", operation });
   if (!market) return J(400, { ok: false, reason: "MARKET_REQUIRED" });
   const tenant = (typeof b?.tenant_id === "string" && b.tenant_id) ? b.tenant_id as string : GLOBAL_TENANT;
+
+  // ---------- KEYWORD CAP (fail-closed, BEFORE any gate/consume) ----------
+  // For keyword-input ops the DB projected worst-case is computed at this cap; an over-cap payload could make
+  // actual exceed projected. Refuse it up front so the gate's upper-bound guarantee holds (applies to probe too).
+  if (op.maxKeywords !== undefined) {
+    const kwCount = countKeywords(b?.payload);
+    if (kwCount > op.maxKeywords) {
+      return J(400, { ok: false, reason: "KEYWORD_CAP_EXCEEDED", operation, max_keywords: op.maxKeywords, requested: kwCount,
+        note: "reduce keywords or split into multiple authorised calls so projected cost upper-bounds actual" });
+    }
+  }
 
   // ---------- READ-ONLY PROBE: no auth, no secret, no spend, never calls the provider ----------
   if (b?.probe === true) {
@@ -143,7 +181,8 @@ Deno.serve(async (req: Request) => {
   const actualMicro = Math.max(0, Math.round((isFinite(costUsd) ? costUsd : 0) * 1_000_000));
   const tasks = (provResp as { tasks?: Array<{ id?: string }> } | null)?.tasks;
   const taskId = Array.isArray(tasks) && tasks[0]?.id ? String(tasks[0].id) : null;
-  const recStatus = dfsOk ? (operation === "SEARCH_VOLUME_LIVE" ? "INGESTED" : "SUBMITTED") : "FAILED";
+  // /live endpoints return results synchronously (terminal => INGESTED); task_post is async (=> SUBMITTED, awaits task_get).
+  const recStatus = dfsOk ? (op.url.endsWith("/live") ? "INGESTED" : "SUBMITTED") : "FAILED";
 
   // ---------- RECONCILE ACTUAL COST (post-dispatch) ----------
   let rec: unknown;
