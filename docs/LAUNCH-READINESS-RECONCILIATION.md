@@ -4114,3 +4114,41 @@ Resolves SATURATION (competing-listings count + distinct sellers) + an Amazon-pr
 
 ## Restrictions honored
 No spend (enabled=FALSE, no budget, governed path proven to fail-close at $0). Reused the existing chokepoint/dispatcher/budget infra; no new budget system; no duplicate development. Edge + authoriser + dispatcher remain the only paths; country/tenant isolation, Product Asset Lock, founder-only, metering, PricesAPI 7 Jan, disabled live billing, and all GOLD acceptances preserved. L07-B OPEN. Build Evidence row 639.
+
+# §DFS-MAX — Phase E: Amazon competition micro-pilot EXECUTED (BE640) — 2026-12-16
+> Founder authorized the Merchant competition micro-pilot (build on BE639 / mig_499 / edge v20). Executed under a transparent reservation with a preserved **$0.05 maximum ACTUAL spend**. **Actual spend = $0.0132** (7 governed dispatches: 4 successful @ $0.0033, 3 field-contract errors @ $0). Evidence is genuine, country-isolated, internal-only. Config fully restored to the disabled baseline; gate re-verified `PAID_DISABLED`. **No code or migration changed this turn** — pure execution + temporary, now-restored config. No GOLD flip.
+
+## Budget reconciliation (point 1 — surfaced, not silently overridden)
+- Pre-pilot month merchant spend (`fn_dataforseo_merchant_month_spend_micro(GLOBAL_TENANT)`) = **$0.774**; static restored monthly ceiling at the time = **$0.526**. The $0.774 already EXCEEDED the stale static ceiling by $0.248 — this is **not an overrun**: every prior December dispatch was individually authorized and the gate is fail-closed via `enabled=false` between runs (the month-spend row is an accumulator, the ceiling a per-run gate input, so a historical total above a later-lowered static cap is expected and harmless while disabled). Surfaced transparently.
+- Authorization applied for this run: `enabled=true`, `monthly_cap_micro=900000` ($0.90 — the transparent REPORTED reservation = MTD $0.774 + headroom), `authorized_market=NULL`; `per_run_cap` left at **$0.075** (> Merchant projected $0.03). The **$0.05 ACTUAL ceiling** was enforced by three independent controls: a **9-call single-use `provider_call_budget` hard cap** (US 5 / GB 3 / SG 1, 2h expiry, GLOBAL_TENANT), **post-call-1 actual-cost verification**, and a staged cumulative-actual stop. The $0.90 monthly figure is a conservative reservation only; actual spend never approached it.
+
+## What ran (7 governed dispatches via the vault dispatcher → edge chokepoint; depth default 100)
+| net_id | market | op | keyword/ASIN | task_sc | actual |
+|---|---|---|---|---|---|
+| 386 | US | PRODUCTS | mini fridge (`language_code:'en'`) | 40501 Invalid Field language_code | $0 |
+| 387 | US | PRODUCTS | mini fridge (no language) | 40501 Invalid Field language_name | $0 |
+| 388 | US | PRODUCTS | mini fridge (`language_code:'en_US'`) | 20000 OK — 115 items | $0.0033 |
+| 390 | GB | PRODUCTS | mini fridge (`language_code:'en_GB'`) | 20000 OK — 115 items | $0.0033 |
+| 391 | US | SELLERS | ASIN B0GCNN5MYR | 20000 OK — 1 offer | $0.0033 |
+| 392 | US | PRODUCTS | coffee grinder (`language_code:'en_US'`) | 20000 OK — 106 items | $0.0033 |
+| 389 | SG | PRODUCTS | mini fridge (`language_code:'en_SG'`) | 40501 Invalid Field language_code | $0 |
+
+**CONTRACT FACT (durable):** the Amazon **Merchant** `/v3/merchant/amazon/{products,sellers}/live/advanced` endpoints require `language_code` in **Amazon-locale form** (`en_US`, `en_GB`, …), NOT the Google-style `en`, and NOT `language_name`. DataForSEO returns `40501 "Invalid Field: 'language_code'/'language_name'"` (cost $0) on a wrong value/omission. `location_code` (2840 US / 2826 GB) is accepted; `depth` is optional (default 100; the edge DEPTH_CAP guard passes when depth absent). The edge/dispatcher pass the payload verbatim — callers must supply the correct locale `language_code`. (Confirmed against DataForSEO docs; the first two $0 errors were the discovery, not waste.)
+
+## Evidence validated (genuine, country-isolated)
+- **Product identity:** real ASINs + brand titles — US mini fridge **105 distinct ASINs** (EUHOMY, Frigidaire, Smeg FAB5, Antarctic Star, Upstreman…), GB **100 distinct ASINs**, US coffee grinder 106 items. Per-item: rating + `votes_count`, `bought_past_month` (velocity proxy; 89/115 US), `is_amazon_choice`/`is_best_seller`, `amazon_serp` (organic) vs `amazon_paid` (sponsored) distinction (8 sponsored each market = advertising presence).
+- **Comparable LOCAL prices:** US mini fridge **USD** $17.08–$3,199 (median **$119.99**); GB mini fridge **GBP** £15.99–£249.99 (median **£59.99**). Correct local currency per market, never mixed.
+- **Observed seller count:** Sellers endpoint works; ASIN B0GCNN5MYR returned **1 distinct observed seller** (`seller_name "Amazon.com"`, ships from Amazon.com, $179.99 was $199.99). Honest: one observed offer on one ASIN — a single data point, explicitly **not** aggregate market saturation.
+- **Country isolation CONFIRMED:** US∩GB ASIN overlap = **1 of 105/100** (~99% disjoint); distinct currencies and price levels per marketplace. No cross-country leakage.
+- **SG coverage determination (free check, $0):** Amazon Merchant with `location_code 2702` + `language_code 'en_SG'` → `40501 Invalid Field` → **SG is NOT a supported Amazon Merchant marketplace/language** in DataForSEO's Merchant endpoint (consistent with BE638's Amazon.sg = small/uncertain). SG demand remains Clickstream/TikTok-led; this closes the BE638 "Amazon.sg support UNKNOWN" item honestly.
+
+## Opportunity-assessment recalculation (point 7 — honest, no over-claim)
+- The Merchant competition evidence is **internal-only**: `auto_ingest=false`; the reaper handles only `SEARCH_VOLUME_LIVE`; the results live in `net._http_response`, NOT in any opportunity/competitor table. Therefore the customer-facing decision engine receives **no new input** and **no opportunity band changes** — the correct state.
+- Under existing confidence thresholds, competition is a **blocker/down-weight dimension, never a promoter**: a crowded Amazon SERP cannot advance an opportunity to a higher band. HIGH POTENTIAL still requires VERIFIED profitability (supplier landed cost + localized retail price + margin), all of which remain **UNKNOWN** here. So no band is advanced by this evidence.
+- For "mini fridge" US specifically the Amazon SERP is crowded and brand-dominated (100 organic + 8 sponsored, deep reviews, established incumbents) — recorded as an internal **competition-intensity caution** for that single keyword, explicitly **NOT** "complete market saturation." Consistent with BE638: these DFS-MAX dimensions (demand, competition) are not engine promoters.
+
+## Teardown (mandatory — VERIFIED)
+`research_budget_config` restored to original baseline: **enabled=false, per_run_cap_micro=75000, per_run_worstcase_micro=75000, monthly_cap_micro=526000, authorized_market='SG'**. All 3 pilot `provider_call_budget` rows (`approval_key LIKE 'dfsmax-comp-2026-12-16-%'`) set `active=false` (consumed US 5/5, GB 1/3, SG 1/1). Free re-probe: `AMAZON_MERCHANT_PRODUCTS`/US and /GB → **PAID_DISABLED, enforced=true**. Spend is impossible again.
+
+## Restrictions honored
+Actual spend $0.0132 ≤ $0.05 ceiling. No repeated integration work (no edge/migration change this turn; the language-locale fix is a payload fact, not a code change). No Lovable spend; no Canopy purchase; no fabricated evidence. Evidence internal (rights `DATAFORSEO_AMAZON_MERCHANT.display_derived_cleared=false`); no subscriber display. Country/tenant isolation, Product Asset Lock, founder-only, metering, PricesAPI 7 Jan, disabled live billing, all GOLD acceptances and the four COMP founding members preserved. L07-B OPEN. Build Evidence row 640.
