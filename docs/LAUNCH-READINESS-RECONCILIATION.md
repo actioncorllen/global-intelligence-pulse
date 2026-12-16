@@ -3838,3 +3838,44 @@ Band reality of the **publishable** bucket (KALODATA/CJ + generic): **265 INSUFF
 
 ## Preservation / restrictions honored
 Read-only investigation. Zero Lovable credits, zero chargeable provider calls, no duplicate discovery, no private-tenant research copied, no unauthorized image display, no release-gate/commercial-rights bypass, no cross-country leakage, PricesAPI untouched (pinned 7 Jan), no live billing. The 5 existing catalogue rows, provider rights, branded exclusion, mig_495, legal acceptance, the trial entitlement and founder-only restrictions are all unchanged. L07-B commercial acceptance stays OPEN. Build Evidence row 633.
+
+---
+
+# §L07-B-CATALOGUE-RECOVERY-PUBLISHED — 97 image-bearing research references published across 9 markets + intelligence-quality root cause — 2026-12-16
+> Founder authorized recovery of existing authorized inventory (no new discovery spend). Four phases executed: rights reconciliation, authorized publication of ~97 image-bearing products, subscriber verification, and intelligence-quality diagnosis. Zero Lovable, zero chargeable provider calls. L07-B commercial acceptance stays OPEN pending the founder's authenticated browser validation.
+
+## Phase 1 — Commercial rights reconciliation (verified; no global enable)
+The `display_derived_cleared` vs `commercial_display_active` "discrepancy" is intentional — they are two different gates:
+- **`display_derived_cleared`** = the Shared catalogue's research-display permission (what `fn_catalogue_browse` keys on). **KALODATA**: written permission on file — Andrew Lin <andrew.lin@kalodata.com>, 2026-11-11, "Commercial API Licensing and Product Image Usage"; research-display + cached product images permitted; raw resale prohibited; advertising/storefront reuse blocked. **CJ**: founder-relayed CJ developer-support 2026-12-08; limited authenticated research-display of derived catalogue/supplier/variant/price/inventory permitted; image cache + raw/commercial redistribution restricted (so CJ images stay PENDING).
+- **`commercial_display_active`** is read ONLY by `fn_pricesapi_display_active` — it is the **PricesAPI commercial-price-display** gate (OFF, pinned to 7 Jan). It does NOT gate the catalogue.
+Conclusion: the catalogue shows research-derived intelligence (permitted in writing), not commercial display. Publishing touches neither flag; commercial display was NOT globally enabled; PricesAPI stays disabled; no DataForSEO/Bright Data upstream-rights enquiry was repeated.
+
+## Phase 2 — Authorized catalogue publication (executed via fn_catalogue_publish)
+Pre-publication validation (all passed) on the exact 97-product set: cleared provider (KALODATA, display_derived + image-cache), generic/non-IP (fn_is_branded_or_ip_sensitive not flagged), country-specific latest non-fixture decision, cached authorized **research-reference** image (RESEARCH_REFERENCE_ONLY/AUTHORIZED_FOR_AI_REFERENCE), not already published, band ≠ AVOID, honest classification (decision WATCH / band INSUFFICIENT), platform-owned source (no private-tenant research). The set was 100% KALODATA (CJ excluded so images actually render). Published via the existing `fn_catalogue_publish` (which independently re-validates brand/rights/decision, fail-closed) tagged `platform_recovery_2026-12-16`:
+- Result: **97/97 PUBLISHED, every one image_state=AUTHORIZED_RESEARCH_REFERENCE.** Per market: US 27, GB 15, IT 13, DE 12, SG 12, ES 6, PH 5, FR 4, MY 3.
+- Catalogue grew from **5 → 102 rows** across **9 markets**.
+
+## Phase 3 — Subscriber verification (reader filter reproduced read-only)
+Subscriber-visible inventory + image counts (via the exact `fn_catalogue_browse` visibility predicate: withdrawn_at null + provider display_derived_cleared; image_available needs display_cache_images_cleared + AUTHORIZED(_RESEARCH_REFERENCE) + image_ref):
+| Market | Visible | With image | decision |
+|---|---|---|---|
+| US | 30 | 29 | all WATCH |
+| GB | 15 | 15 | all WATCH |
+| DE | 14 | 14 | all WATCH |
+| IT | 13 | 13 | all WATCH |
+| SG | 12 | 12 | all WATCH |
+| ES | 6 | 6 | all WATCH |
+| PH | 5 | 5 | all WATCH |
+| FR | 4 | 4 | all WATCH |
+| MY | 3 | 3 | all WATCH |
+Totals: 102 visible, 101 with image (the single US image-less item is the pre-existing CJ Phone Camera Clip — correct, CJ image-cache restricted). Verified: **country isolation holds** (each market returns only its own market rows); **zero AVOID leaked**; evidence provenance = attribution KALODATA / rights_basis DISPLAY_DERIVED_CLEARED; items are honestly classified research-stage (band INSUFFICIENT, decision WATCH, metrics = PROVIDER_ESTIMATE); **PricesAPI withholding intact** (`fn_pricesapi_display_active()=false` — no commercial price shown); no profitability "winner" claim is made (these are research-stage). Founder authenticated browser validation step: sign in (actionncube67), open Product Discovery → the per-market Shared catalogue should now show the counts above with Kalodata research-reference images, each clearly labelled research-stage (INSUFFICIENT / WATCH), on desktop and mobile.
+
+## Phase 4 — Intelligence-quality recovery (why 672 products → zero validated opportunities)
+Evidence completeness, not scoring code, is the cause. Coverage × band (latest non-fixture decisions): INSUFFICIENT (500) avg coverage **0.031**, confidence **NONE**; WATCH (151) + TRENDING_WATCH (25) coverage flat **0.70**, confidence LOW/MEDIUM; AVOID (5) coverage 0.70. **Max coverage anywhere = 0.70** — no product has the multi-dimensional evidence to validate. A representative published US product's decision shows the engine fail-closing correctly: all component sub-scores null / confidence NONE; all 6 hard gates (supplier, economics, compliance, fulfilment, saturation, market_price) = WATCH; decision_blockers = SUPPLIER_STOCK_UNKNOWN, ECONOMICS_UNKNOWN, MARKET_PRICE_NOT_LOCALLY_VALIDATED, COMPLIANCE_UNVERIFIED, FULFILMENT_ROUTE_UNCONFIRMED, MARKET_SATURATION_UNKNOWN_FAIL_CLOSED; economics_state UNKNOWN. Classification:
+- **Missing evidence (the cause):** the Kalodata pilot supplied one social-attention signal per product and nothing else; every validation dimension is UNKNOWN, so the engine fail-closes to INSUFFICIENT. This is CORRECT behaviour (it refuses to inflate on a single signal).
+- **NOT an implementation defect:** the engine, hard gates and coverage model work and are honest.
+- **NOT an unsupported source:** Kalodata is supported, just narrow (social attention only).
+- **Minimum additional evidence to lift a product to a commercially useful band (per product):** (1) supplier binding + landed economics (CJ product match → stock/freight) resolves SUPPLIER_STOCK_UNKNOWN + ECONOMICS_UNKNOWN; (2) local market price validation (PricesAPI) resolves MARKET_PRICE_NOT_LOCALLY_VALIDATED; (3) competitor saturation (DataForSEO/Bright Data) resolves MARKET_SATURATION_UNKNOWN; (4) acquisition-channel/advertiser evidence resolves the null platform score. **All four require chargeable provider calls that are currently suspended/pinned** (PricesAPI → 7 Jan; CJ/DataForSEO/Bright Data per-run authorization). No scoring threshold was lowered and no confidence was fabricated. So: the catalogue is now populated with honest research-stage opportunities, but producing *validated* opportunities is gated on the authorized chargeable evidence acquisition that remains pinned — not on any code change.
+
+## Restrictions honored / state
+Zero Lovable, zero chargeable provider calls, no duplicate discovery, no private-tenant research exposure, no unauthorized image display (CJ images stayed PENDING), no rights/commercial-display bypass, no cross-country leakage, PricesAPI disabled, no live billing. The 5 pre-existing rows, provider rights, branded exclusion, mig_495, legal acceptance, trial entitlement and founder-only restrictions are unchanged. L07-B commercial acceptance stays OPEN pending the founder's authenticated browser validation of the released markets. Build Evidence row 634.
