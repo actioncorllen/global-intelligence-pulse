@@ -4152,3 +4152,48 @@ No spend (enabled=FALSE, no budget, governed path proven to fail-close at $0). R
 
 ## Restrictions honored
 Actual spend $0.0132 ≤ $0.05 ceiling. No repeated integration work (no edge/migration change this turn; the language-locale fix is a payload fact, not a code change). No Lovable spend; no Canopy purchase; no fabricated evidence. Evidence internal (rights `DATAFORSEO_AMAZON_MERCHANT.display_derived_cleared=false`); no subscriber display. Country/tenant isolation, Product Asset Lock, founder-only, metering, PricesAPI 7 Jan, disabled live billing, all GOLD acceptances and the four COMP founding members preserved. L07-B OPEN. Build Evidence row 640.
+
+# §7JAN — 7 January 2027 execution-readiness record (PREPARATION ONLY — no execution, no spend, no build, no GOLD change) — 2026-12-16
+> Read-only readiness record for the authorized-execution window that opens with the pinned PricesAPI activation. Scope: supplier verification, market pricing, and a single real GPD.17 profitability chain. Every figure below is read from production as of today; nothing here authorizes a paid call, a PricesAPI purchase, a new build, or a GOLD flip. GPD.17 and CX.03 stay OPEN until real evidence is validated after authorized execution.
+
+## 1. Existing functionality reused (NOTHING to rebuild)
+`fn_supplier_economics` (landed = supplier price + real freight; evidence-gated); BE575 evidence-backed estimated-net engine + customer panel (applied, FE sighting pending); CX.02 4-state supplier status (engineering COMPLETE); the canonical identity engine (BE246) + `commerce_concrete_supplier_resolution` binding ledger; `market_price_observations` (PricesAPI retail + eBay analyse-only); the fail-closed `cj-execute` edge (BE387, 9 controls) and `pricesapi-execute` adapter; the governed budget chokepoint (`research_budget_config` + `provider_call_budget` + ledger). No new integration is required — the chain is built; it lacks **data**, not code.
+
+## 2. Candidate products + available evidence (live, today)
+Supplier catalogue = **1,318 CJ rows** (source cjdropshipping; 1,061 with supplier_cost; 1,314 supplier_id; all with SKU; **2** carry an official product_url). Genuine non-fixture supplier **bindings = 3** (`bound=true, CONCRETE_RESOLVED`): Leather Patch (GB ×2 opportunities) and Phone Macro Lens Clip (US). Cleared PricesAPI retail exists for ~11 product/market cells (fresh 13–16 Dec).
+- **PRIMARY — US Phone Macro Lens Clip (the only product with BOTH sides today).** Supplier: CJ `2053309935553925122`, SKU `CJSY287601001AZ`, variant "CPL Filter, Round Hole", supplier_cost **$7.00 USD**, 150 g, ships CN_US/US; bound to opportunity `4f6ea36a-9b26-45f8-813f-56af57edf057`. Market: PricesAPI US "phone camera macro lens clip CPL ND filter" median **$18.01** (6 listings, 15 Dec). Both sides present → strongest single 7-Jan GPD.17 target.
+- **SECONDARY — GB market-rich, supplier-thin (retail present, binding missing/weak):** Rain Cloud humidifier £40.16 (54 listings); cool-mist humidifier £42 (23); star projector £11.98 (5). Supplier side NOT bound (Rain Cloud = NO_SUPPLIER_BINDING).
+- **TERTIARY — US market-present, supplier-unbound:** projection alarm clock $16.99 (44); wooden sheep yarn holder $27.99 (40); dog flying saucer toy $11.43; pot lid holder $11.36; red-light mask $139.
+- **EXCLUDE from first chain:** Leather Patch (bound, $0.95) — GB binding but ships CN/CN_US only (no GB freight path) and no GB retail observation; BE575-era CJ exact-SKU candidates delisted. Branded/high-IP items stay out of generic scope.
+
+## 3. Exact missing supplier information (per the PRIMARY candidate)
+1. **Official supplier URL** — `has_official_url=false` for CJ 2053309935553925122 (only 2 of 1,318 rows have one; neither is this product). Authoritative identity needs the official CJ product URL via an authorized `cj-execute` getProductDetail call.
+2. **Exact-product (not comparable) retail** — the $18.01 US figure is a keyword-aggregate market reference across 6 listings, NOT confirmed as the identical product/variant's selling price (the §V4 comparable-vs-exact caveat). Exact-product retail must be confirmed before a realized margin, else it stays an estimate.
+3. **Current (fresh) supplier price + variant stock** — the stored $7.00 needs a current re-read + in-stock confirmation for the exact variant at execution time (freshness ≠ availability).
+4. **Authoritative identifier** (GTIN/UPC/MPN or official-URL-anchored identity) to satisfy the strict engine, not visual/approximate similarity.
+
+## 4. Pricing & freight dependencies
+- **Retail (market side):** PricesAPI, chargeable — gated by the pinned 7-Jan $49 plan; commercial-display gate LIVE (mig_491); comparable ≠ exact.
+- **Freight (supplier side):** real or appropriately-qualified US freight for CJ 2053309935553925122 via the governed `cj-execute` freight path (CN_US/US supported). PricesAPI does **not** provide supplier identity or freight — a distinct CJ dependency.
+- **Landed cost = fresh supplier price + real freight**; margin computed only against confirmed exact-product retail, else PROFITABILITY_UNKNOWN.
+
+## 5. Approved spending limits + required authorizations (all currently CLOSED)
+- `research_budget_config.enabled=FALSE` (verified today: per_run 75000, worstcase 75000, monthly 526000, authorized_market SG) — DataForSEO/Merchant gate fail-closes PAID_DISABLED.
+- **PricesAPI:** $49 plan approved-in-principle, purchase **pinned 7 Jan 2027**; chargeable acquisition + monitoring SUSPENDED 18 Dec→7 Jan. No purchase, activation, or monitoring enablement is authorized by this record.
+- **CJ:** no open `provider_call_budget`; a bounded CJ sourcing pass (official URL + freight + variant) needs explicit founder authorization + a single-use budget at execution time.
+- Required authorizations before any execution: (a) PricesAPI purchase/activation; (b) a bounded CJ call budget; (c) founder go for each. Preserve teardown-after-use discipline.
+
+## 6. Existing tests to reuse (no new suites)
+`fn_supplier_economics` selftest; net-profit 6/6; profitability 6/6; pricesapi 7/7; competitor-evidence 6/6; eb01 4/4; CX.02 supplier-status 5/5; adopt-carry supplier-binding selftest; price-normalization (mig_477) integrity tests. Re-run these after authorized execution to confirm no regression and that the realized chain flows through the customer core reader.
+
+## 7. Criteria for real-world GPD.17 acceptance (do NOT close on a calculation alone)
+Accept ONLY when, for one resolved product-country (PRIMARY candidate): exact supplier SKU+variant ✓; genuine official supplier URL ✓; current supplier price ✓; actual/qualified freight ✓; current **exact-product** retail (same product+country) ✓; transaction/tax/fulfilment costs applied ✓; defensible acquisition assumptions ✓; conservative/base/adverse scenarios computed ✓ — with realized profit kept separate from estimates. If supplier identity OR landed cost remains unverified, **retain PROFITABILITY_UNKNOWN** (never a synthetic fixture, estimated freight, or comparable-as-exact retail). Founder acceptance + a signed-in FE sighting of the panel are required to flip GPD.17/CX.03.
+
+## 8. Remaining legal & commercial blockers
+- **GPD.01 display-rights** — demand/competition (DataForSEO Merchant/Labs/Clickstream/Trends: analyse_cleared=true, all display flags FALSE) cannot be shown to subscribers without the upstream clearance + founder release decision. Internal-only preserved.
+- **PricesAPI commercial display** gate LIVE; display only post-activation under cleared terms.
+- **Package 6** — founder pricing approval + Stripe live-price objects + Irish Revenue/CRO + subscription-tax (external/legal).
+- **L07-B** — authenticated subscriber consent/re-accept browser pass + counsel read of clauses 9A–9D.
+- **SG Amazon Merchant** coverage INDETERMINATE (free GET locations/languages not yet run) — not a GPD.17 blocker.
+
+**Preservation confirmed:** PricesAPI 7-Jan pin intact; budgets disabled; DataForSEO display restrictions intact; Package 5/6 + AWD.01 sequencing unchanged; EXT.01–EXT.08 deferred/not started; GOLD acceptance unchanged (no flip). Preparation only — no paid calls, no PricesAPI activation, no new build, no GOLD change.
