@@ -32,7 +32,7 @@ const GLOBAL_TENANT = "00000000-0000-4000-8000-000000000001"; // fn_global_intel
 // Whitelisted chargeable operations -> {provider_code (matches authoriser), endpoint, optional keyword cap}.
 // Nothing else dispatches. provider must match an allowlisted code in fn_dataforseo_pilot_consume AND be
 // metered in fn_provider_budget_try_consume (mig_496), else the gate fail-closes before any provider call.
-const OPS: Record<string, { provider: string; url: string; maxKeywords?: number }> = {
+const OPS: Record<string, { provider: string; url: string; maxKeywords?: number; maxDepth?: number }> = {
   SEARCH_VOLUME:      { provider: "DATAFORSEO_SEARCH_VOLUME", url: "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/task_post" },
   SEARCH_VOLUME_LIVE: { provider: "DATAFORSEO_SEARCH_VOLUME", url: "https://api.dataforseo.com/v3/keywords_data/google_ads/search_volume/live" },
   MERCHANT_PRODUCTS:  { provider: "DATAFORSEO_MERCHANT",       url: "https://api.dataforseo.com/v3/merchant/google/products/task_post" },
@@ -45,10 +45,14 @@ const OPS: Record<string, { provider: string; url: string; maxKeywords?: number 
   CLICKSTREAM_GLOBAL_SEARCH_VOLUME: { provider: "DATAFORSEO_CLICKSTREAM",  url: "https://api.dataforseo.com/v3/keywords_data/clickstream_data/global_search_volume/live", maxKeywords: 100 },
   // Trend-shape demand signal (DataForSEO proprietary trends DB; <=5 keywords per task).
   TRENDS_EXPLORE:                   { provider: "DATAFORSEO_TRENDS",       url: "https://api.dataforseo.com/v3/keywords_data/dataforseo_trends/explore/live", maxKeywords: 5 },
-  // NOTE: the item-priced ops (AMAZON_PRODUCT_COMPETITORS / RANKED_KEYWORDS / RANK_OVERVIEW / KEYWORD_INTERSECTION;
-  // AMAZON_MERCHANT_PRODUCTS / SELLERS / ASIN) are REGISTERED + costed + metered in the DB authoriser (mig_496)
-  // but are intentionally NOT wired here yet: their cost scales with returned items/depth, so a dispatch path
-  // needs per-op item/depth bounding to keep projected>=actual. Verify endpoint + add bounding before dispatch.
+  // DFS-MAX BE639 (competition micro-pilot prep): Amazon Merchant live crawl for SATURATION (competing listings +
+  // distinct sellers). Depth-bounded (edge caps `depth`) so the DB projected worst-case ($0.03, mig_499) upper-bounds
+  // the per-call charge. Keyword-input (products: one search keyword per task; sellers: one ASIN per task).
+  AMAZON_MERCHANT_PRODUCTS: { provider: "DATAFORSEO_AMAZON_MERCHANT", url: "https://api.dataforseo.com/v3/merchant/amazon/products/live/advanced", maxDepth: 100 },
+  AMAZON_MERCHANT_SELLERS:  { provider: "DATAFORSEO_AMAZON_MERCHANT", url: "https://api.dataforseo.com/v3/merchant/amazon/sellers/live/advanced",  maxDepth: 100 },
+  // NOTE: the remaining item-priced ops (AMAZON_MERCHANT_ASIN; Amazon Labs PRODUCT_COMPETITORS / RANKED_KEYWORDS /
+  // RANK_OVERVIEW / KEYWORD_INTERSECTION) are REGISTERED + costed + metered in the DB authoriser (mig_496) but are
+  // intentionally NOT wired here: add per-op bounding + verify endpoint before any dispatch.
 };
 
 function J(status: number, body: unknown): Response {
@@ -82,6 +86,18 @@ function countKeywords(payload: unknown): number {
   return n;
 }
 
+// Max `depth` requested across a DataForSEO payload (array of task objects). Used to bound item-priced
+// Merchant crawls so the DB projected worst-case cost upper-bounds the actual per-call charge.
+function maxDepth(payload: unknown): number {
+  const arr = Array.isArray(payload) ? payload : [payload];
+  let d = 0;
+  for (const t of arr) {
+    const v = Number((t as { depth?: unknown })?.depth ?? 0);
+    if (isFinite(v) && v > d) d = v;
+  }
+  return d;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return J(405, { ok: false, reason: "METHOD_NOT_ALLOWED" });
 
@@ -103,6 +119,17 @@ Deno.serve(async (req: Request) => {
     if (kwCount > op.maxKeywords) {
       return J(400, { ok: false, reason: "KEYWORD_CAP_EXCEEDED", operation, max_keywords: op.maxKeywords, requested: kwCount,
         note: "reduce keywords or split into multiple authorised calls so projected cost upper-bounds actual" });
+    }
+  }
+
+  // ---------- DEPTH CAP (fail-closed, BEFORE any gate/consume) ----------
+  // For item-priced crawls the DB projected worst-case is computed at this depth cap; an over-cap `depth`
+  // could make the actual charge exceed projected. Refuse it up front (applies to probe too).
+  if (op.maxDepth !== undefined) {
+    const d = maxDepth(b?.payload);
+    if (d > op.maxDepth) {
+      return J(400, { ok: false, reason: "DEPTH_CAP_EXCEEDED", operation, max_depth: op.maxDepth, requested: d,
+        note: "reduce depth so projected cost upper-bounds actual" });
     }
   }
 
@@ -182,7 +209,7 @@ Deno.serve(async (req: Request) => {
   const tasks = (provResp as { tasks?: Array<{ id?: string }> } | null)?.tasks;
   const taskId = Array.isArray(tasks) && tasks[0]?.id ? String(tasks[0].id) : null;
   // /live endpoints return results synchronously (terminal => INGESTED); task_post is async (=> SUBMITTED, awaits task_get).
-  const recStatus = dfsOk ? (op.url.endsWith("/live") ? "INGESTED" : "SUBMITTED") : "FAILED";
+  const recStatus = dfsOk ? (op.url.endsWith("/live") || op.url.endsWith("/advanced") ? "INGESTED" : "SUBMITTED") : "FAILED";
 
   // ---------- RECONCILE ACTUAL COST (post-dispatch) ----------
   let rec: unknown;

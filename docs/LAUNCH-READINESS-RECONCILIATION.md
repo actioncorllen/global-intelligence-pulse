@@ -4090,3 +4090,27 @@ All 10 responses live only in `net._http_response` (internal). The `DATAFORSEO_A
 
 ## Restrictions honored
 Reused existing credentials/adapters/budgets/dispatch controls; temporarily authorized only the 2 ops × 5 markets, restored immediately. Country/tenant isolation preserved; evidence internal; no Lovable; no Canopy; no duplicate development (two genuinely-missing dispatcher fixes only); no fabricated evidence; search volume not conflated with sales; PricesAPI pinned 7 Jan; live billing disabled; all GOLD acceptances and provider rights preserved. **L07-B commercial acceptance stays OPEN.** Build Evidence row 638.
+
+---
+
+# §DFS-MAX — Phase D: Amazon competition micro-pilot PREPARED (BE639) — 2026-12-16
+> Founder chose "Prep competition pilot". The saturation path (Amazon Merchant competing-listings + distinct-sellers) is now WIRED FAIL-CLOSED and verified end-to-end at **$0 spend** — one authorization (enable + a budget) away from running. No spend incurred; `research_budget_config.enabled` stays FALSE.
+
+## What was wired (additive, fail-closed; edge stays sole chokepoint)
+- **dataforseo-execute v20** — OPS map gained `AMAZON_MERCHANT_PRODUCTS` + `AMAZON_MERCHANT_SELLERS` (`/v3/merchant/amazon/{products,sellers}/live/advanced`, provider `DATAFORSEO_AMAZON_MERCHANT`) with a **`maxDepth` cap (100)** + a new **DEPTH_CAP guard** that fires BEFORE any gate/consume (so the DB projected worst-case upper-bounds the actual per-call charge). `/advanced` endpoints treated as terminal (INGESTED).
+- **mig_499** — raised the Merchant per-op projected cost to **$0.03 (30000)** (conservative upper bound at depth ≤100), and extended the canonical 6-arg `fn_dataforseo_execute_dispatch` op allowlist with the two Merchant ops. Providers were already allowlisted + metered (mig_496).
+
+## Verification (zero spend)
+- Free edge probes: `AMAZON_MERCHANT_PRODUCTS`/US and `AMAZON_MERCHANT_SELLERS`/GB → gate `PAID_DISABLED`, projected $0.03; `depth=200` → `DEPTH_CAP_EXCEEDED` (before gate); demand op still `PAID_DISABLED`.
+- **Governed-path fail-closed proof:** dispatched one `AMAZON_MERCHANT_PRODUCTS`/US via the vault dispatcher (net_request_id 385) → edge HTTP **402 PAID_DISABLED**, **0 merchant dispatch rows**, month spend **unchanged $0.774**, enabled=false. The whole governed Merchant path works and spends nothing until a budget is opened.
+
+## EXACT run plan (for a future founder authorization — NOT executed)
+Resolves SATURATION (competing-listings count + distinct sellers) + an Amazon-price reference. Does NOT resolve supplier economics (CJ) or the clean localized retail price (PricesAPI, 7 Jan).
+- **Candidates (5, strongest US/GB Amazon demand from the demand pilot):** mini fridge, coffee grinder, waffle maker, cordless vacuum cleaner, handheld game console.
+- **Markets:** **US + GB first** (large Amazon marketplaces, location_code 2840/2826 proven). **SG deferred/conditional** — Amazon.sg Merchant support is UNKNOWN; confirm first via the free `GET /v3/merchant/amazon/locations` (no spend) before adding SG; SG demand is TikTok-dominant so lead with Clickstream there regardless.
+- **Calls & cost (depth 100):** Stage 1 = `AMAZON_MERCHANT_PRODUCTS` × 5 concepts × {US,GB} = **10 calls**, projected $0.30 / expected actual ≈ $0.033 ($0.0033/call). Optional Stage 2 = `AMAZON_MERCHANT_SELLERS` on the top ASIN of 2–3 concepts for distinct-seller depth (~6 calls, +~$0.02). **Hard ceiling $0.40.**
+- **Hard-budget config the founder sets:** `research_budget_config` enabled=true, per_run_cap $0.04 (> $0.03 projected), monthly_cap $0.774+$0.40 ≈ $1.20, authorized_market=NULL; single-use `provider_call_budget` rows for `DATAFORSEO_AMAZON_MERCHANT` × {US,GB} (max_calls = concept count). **Staged run:** 1 products test call first → read actual cost from the response → fan out only if the real $/call matches the model (same discipline as the demand pilot). Teardown (enabled=false, budgets deactivated) immediately after.
+- Evidence stays internal (rights `display_derived_cleared=false`); not auto-ingested; not subscriber-facing.
+
+## Restrictions honored
+No spend (enabled=FALSE, no budget, governed path proven to fail-close at $0). Reused the existing chokepoint/dispatcher/budget infra; no new budget system; no duplicate development. Edge + authoriser + dispatcher remain the only paths; country/tenant isolation, Product Asset Lock, founder-only, metering, PricesAPI 7 Jan, disabled live billing, and all GOLD acceptances preserved. L07-B OPEN. Build Evidence row 639.
