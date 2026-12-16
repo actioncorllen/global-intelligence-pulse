@@ -3785,3 +3785,56 @@ mig_495, the verified December legal acceptance record (user_terms_acceptance st
 
 ## Status
 Backend routing + FE nav fix complete and deployed. **L07-B REMAINS OPEN** until the founder confirms in the real authenticated browser: Explore → Product Discovery (not the public landing, not the website form), on desktop AND mobile. The trial entitlement stays active until that and the remaining subscriber checks pass. Build Evidence row 632.
+
+---
+
+# §L07-B-CATALOGUE-AVAILABILITY-DIAGNOSIS — Shared catalogue near-empty across 18 markets: root cause + recovery proposal (read-only, zero spend) — 2026-12-16
+> Founder's authenticated browser test confirmed Product Discovery is reachable without a website (Explore fix verified), but the US Shared catalogue shows only 3 products (2 with images) and other markets show ZERO. Launch-critical. This section is a read-only investigation: no Lovable, no chargeable provider calls, no release-gate change, no publish. L07-B commercial acceptance stays OPEN.
+
+## The Shared catalogue mechanism (verified)
+Subscriber-visible global catalogue = table `platform_catalogue`, read by `fn_catalogue_browse(market,filter,search,page,pagesize)`. Reader gates (all must pass): authenticated + ACTIVE entitlement + market is `ecommerce_market_universe.ecommerce_eligible=true` + `platform_catalogue.withdrawn_at IS NULL` + source provider `catalogue_source_rights.display_derived_cleared=true`. Images render only when the provider's `display_cache_images_cleared=true` AND image_state∈(AUTHORIZED, AUTHORIZED_RESEARCH_REFERENCE) AND image_ref present; else forced to PENDING_AUTHORIZED_MEDIA. **Reader and the publish gate `fn_catalogue_publish` both work correctly — this is NOT a reader/rights-code defect.**
+
+## Task 1 — Country-by-country inventory (actual DB figures, 2026-12-16)
+`platform_catalogue` currently = **5 rows**: US ×3 (Garbage Bags, Sheep Yarn Holder, Phone Camera Clip), DE ×2 (Mini-fridge, Air duster); 16 eligible markets = 0. Phone Camera Clip (CJ) is image_state=PENDING (no image) → US shows 3, 2 with images, exactly as the founder observed.
+
+Discovered inventory vs publishable, per market (latest non-fixture decision per product+country; PUBLISHABLE = source provider KALODATA/CJ which are display_derived_cleared, AND not branded/IP, AND band≠AVOID; excludes already-published):
+| Market | Discovered | Publishable | …with authorized image | …text-only | In catalogue now | Reason bulk is withheld |
+|---|---|---|---|---|---|---|
+| US | 146 | 79 | 27 | 52 | 3 | unreleased backlog |
+| GB | 200 | 67 | 15 | 52 | 0 | unreleased backlog |
+| DE | 177 | 73 | 12 | 61 | 2 | unreleased backlog |
+| IT | 22 | 13 | 13 | 0 | 0 | unreleased backlog |
+| SG | 41 | 12 | 12 | 0 | 0 | unreleased backlog |
+| ES | 10 | 6 | 6 | 0 | 0 | unreleased backlog |
+| PH | 10 | 5 | 5 | 0 | 0 | unreleased backlog |
+| FR | 11 | 4 | 4 | 0 | 0 | unreleased backlog |
+| MY | 10 | 3 | 3 | 0 | 0 | unreleased backlog |
+| IE | 21 | 0 | 0 | 0 | 0 | ALL inventory DataForSEO-merchant/Reddit (display rights NOT cleared) |
+| AU | 23 | 0 | 0 | 0 | 0 | ALL inventory DataForSEO-merchant (rights not cleared) |
+| AT/BE/CA/NL | 1/3/2/4 | 0 | 0 | 0 | 0 | provider-blocked |
+| CH/HK/PL | 0 | 0 | 0 | 0 | 0 | no discovery yet |
+**Publishable backlog total ≈ 262 products across 9 markets (~97 with authorized research-reference image).**
+
+## Task 2 — Why the markets are empty (diagnosis: unreleased inventory + intentional rights gates; NO defect)
+Three independent causes, none a software defect:
+1. **Unreleased inventory (operational).** `fn_catalogue_publish` is a per-product manual publish; it has only ever been invoked ~5 times. 672 products were discovered / 681 decisions made, but the backlog was never published. The publish gate blocks only on: unsupported market, branded/IP, or uncleared provider display rights — it does NOT gate on opportunity quality, so the gap is operational, not restrictive.
+2. **Intentional provider rights gates.** Of 672 discovered products, canonical source = KALODATA 434, DATAFORSEO_MERCHANT 160, FASTMOSS 47, REDDIT 10, DATAFORSEO 9, UNKNOWN 7, CJ 4, INDUSTRY_BLOG 1. Only KALODATA + CJ have `display_derived_cleared=true`. The other 234 (DataForSEO-merchant, FastMoss [retired], Reddit, DataForSEO, Unknown) are correctly fail-closed out of the shared catalogue. This is why IE and AU (100% DataForSEO-merchant) have zero publishable rows.
+3. **Branded/IP exclusion (policy).** Branded products are founder-only excluded (generic-only commercial model).
+Reconciliation with commercial display permissions: **`catalogue_source_rights.commercial_display_active = false` for EVERY provider** (including KALODATA/CJ). The Shared catalogue browse does NOT depend on `commercial_display_active` — it keys on `display_derived_cleared` (KALODATA and CJ both true, with KALODATA also image-cache-cleared), so the OFF commercial-display master flag is consistent with the system staying pre-commercial while still browsable as research. Kalodata research reconciles cleanly: display_cleared + display_derived_cleared + display_cache_images_cleared + provider_display_grant all true for KALODATA → its research references display legitimately.
+
+## Task 3 — Recover existing product value (proposed counts for authorization; nothing published)
+- **Proposed release counts per country (above table): US 79, DE 73, GB 67, IT 13, SG 12, ES 6, PH 5, FR 4, MY 3 = ~262**, of which ~97 carry an authorized research-reference image (the rest publish as honest text-only cards, image_state PENDING_AUTHORIZED_MEDIA). All exclude AVOID band and already-published rows. Publishing them runs the existing `fn_catalogue_publish` over the eligible backlog — it changes an intentional (manual) release gate, so it is presented for founder authorization and NOT executed here.
+- **Missing Phone Camera Clip image — investigated:** the product has **ZERO stored image assets** (product_image_assets empty for it), and CJ's `display_cache_images_cleared=false`. So no existing authorized asset can supply its image; PENDING_AUTHORIZED_MEDIA is correct fail-closed behaviour. Fixable only by (a) CJ image-display clearance + ingestion, or (b) an authorized non-CJ reference image for the exact product — neither exists without new rights/acquisition. No code change made.
+- **Technical defects corrected:** NONE demonstrated. The reader, the publish gate, the image gate, and the per-provider rights filter all behave correctly. The emptiness is backlog + intentional gates, not a bug.
+
+## Task 4 — Commercial readiness (honest; no inflated scores, no fabrication)
+Band reality of the **publishable** bucket (KALODATA/CJ + generic): **265 INSUFFICIENT, 2 AVOID, 1 TRENDING_WATCH — ZERO WATCH-band.** The stronger-evidence products exist but are blocked: 110 WATCH + 24 TRENDING_WATCH are PROVIDER_BLOCKED (DataForSEO-merchant, rights uncleared); 41 WATCH are BRANDED (founder-only). So:
+- **Every market's existing authorized inventory is research-stage.** Publishing the backlog populates US/GB/DE/IT/SG/ES/PH/FR/MY with research-reference products (honestly labelled band=INSUFFICIENT / decision=WATCH / metrics=PROVIDER_ESTIMATE), giving subscribers something to browse and research — but **there are no commercially-validated "winners" anywhere in the system.** IE and AU have no rights-cleared inventory at all.
+- **Minimum remaining work to make Strateloq genuinely valuable to paying dropshippers (recommendation):**
+  1. (Zero spend, founder authorization) Publish the ~262-product eligible backlog → catalogue is no longer empty across 9 markets. Still research-stage.
+  2. (External, highest leverage) Resolve DataForSEO-merchant display-rights (GPD.01-adjacent legal decision) to unlock the 110 WATCH + 24 TRENDING_WATCH stronger-evidence products — this is the single biggest quality lever and needs no new discovery.
+  3. (Chargeable, from 7 Jan) Fresh Kalodata/PricesAPI discovery to generate genuinely validated opportunities and to cover IE/AU (which have none). PricesAPI stays pinned to 7 Jan; no spend now.
+- **Do NOT recommend commercial activation.** Meaningful subscriber catalogue availability is achievable (step 1) but the inventory is research-stage only; commercial value depends on steps 2–3.
+
+## Preservation / restrictions honored
+Read-only investigation. Zero Lovable credits, zero chargeable provider calls, no duplicate discovery, no private-tenant research copied, no unauthorized image display, no release-gate/commercial-rights bypass, no cross-country leakage, PricesAPI untouched (pinned 7 Jan), no live billing. The 5 existing catalogue rows, provider rights, branded exclusion, mig_495, legal acceptance, the trial entitlement and founder-only restrictions are all unchanged. L07-B commercial acceptance stays OPEN. Build Evidence row 633.
