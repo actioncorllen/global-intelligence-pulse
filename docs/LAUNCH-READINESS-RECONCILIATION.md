@@ -4039,3 +4039,54 @@ Canopy = Rhino Labs LLC, canopyapi.co; 24 Amazon marketplaces incl SG/US/GB/DE/F
 
 ## Restrictions honored / state
 Zero Lovable, zero chargeable provider calls (pilot prepared not dispatched; `enabled=FALSE`, no budget open), no Canopy purchase, no duplicate development (reused the existing gate/ledger/budget infra — no new budget system), no threshold lowering, no fabricated confidence, no cross-country reuse, no new subscriber display (all new rights rows `display_derived_cleared=false`), PricesAPI pinned 7 Jan, live billing disabled. Country/tenant isolation, Product Asset Lock, founder-only, honest UNKNOWN, metering and all GOLD acceptances preserved. The 102 catalogue rows, legal acceptance, trial entitlement and the four COMP founding members are unchanged. **L07-B commercial acceptance stays OPEN.** Build Evidence row 637.
+
+---
+
+# §DFS-MAX — Phase C: controlled LIVE demand-evidence validation (BE638) — 2026-12-16
+> Founder-authorized controlled pilot executed via the governed vault-backed dispatcher + the mig_496 edge chokepoint. 20 generic commodity concepts × 5 markets (US, GB, DE, IT, SG) × 2 dimensions (Amazon Bulk Search Volume + standalone Clickstream Bulk Search Volume) = **10 live /live calls, all succeeded**. Hard ceiling $0.36; **actual spend $0.144** (10 × $0.0144), exactly the estimate. Original disabled configuration restored immediately after. No Lovable, no Canopy, no subscriber display, PricesAPI pinned 7 Jan, live billing disabled.
+
+## Execution mechanism (reuse-first; two genuinely-missing backend fixes)
+The only compliant path to the edge is the **governed vault-backed dispatcher** `fn_dataforseo_execute_dispatch` (founder-only, service_role-only, reads the executor token from Vault — the engineering session never reads it). Two gaps were found and fixed:
+- **mig_497** — extended the (then-live) 5-arg dispatcher op allowlist. Superseded by:
+- **mig_498** — the CANONICAL dispatcher is the 6-arg auto-ingest variant (mig_451); its default 6th arg made every 5-arg call ambiguous (the 5-arg had been dead since mig_451). mig_498 extended the **6-arg** op allowlist with `AMAZON_BULK_SEARCH_VOLUME` + `CLICKSTREAM_BULK_SEARCH_VOLUME` and **dropped the stale 5-arg overload**. Auto-ingest unchanged: only `SEARCH_VOLUME_LIVE` enqueues; the new ops dispatch but are **NOT auto-ingested** (result stays in `net._http_response`, internal — display rights not documented).
+- Authorization (temporary): `research_budget_config` enabled=true, per_run_cap $0.04, monthly_cap raised $0.526→$1.00 (to clear the $0.63 month-to-date Google-Ads spend + the $0.36 pilot), authorized_market=NULL; **10 single-use `provider_call_budget` rows** (2 providers × 5 markets, max_calls=1) = the real hard cap. **Teardown verified**: enabled=false, caps/market restored ($0.526/SG), 0 active pilot budgets, gate back to `PAID_DISABLED`.
+
+## Task 2 — genuine-evidence validation (per-market demand matrix)
+20-concept totals and two representative concepts ("mini fridge"/localized; "coffee grinder"/localized), Amazon vs Clickstream:
+| Mkt | Amazon cov | Amazon total | Clickstream cov | Clickstream total | fridge A / C | grinder A / C |
+|---|---|---|---|---|---|---|
+| US | 19/20 | 376,012 | 20/20 | 176,627 | 134,789 / 82,643 | 41,177 / 24,070 |
+| GB | 18/20 | 39,411 | 20/20 | 80,083 | 12,566 / 35,064 | 4,301 / 13,946 |
+| DE | 15/20 | 88,483 | 20/20 | 78,715 | 5,460 / 15,581 | 5,049 / 13,239 |
+| IT | 12/20 | 12,488 | 20/20 | 21,078 | 1,496 / 2,443 | 261 / 1,326 |
+| SG | 11/20 | 3,213 | 20/20 | 1,879 | 710 / 681 | 411 / 329 |
+
+Findings (genuine, not fabricated):
+1. **Keyword relevance + local-language matching: CONFIRMED.** Localized German/Italian keywords returned genuine volumes (DE "mini kühlschrank" Amazon 5,460 / Clickstream 15,581; IT "mini frigo" 1,496 / 2,443). The per-market localized keyword is the correct unit.
+2. **Amazon vs Clickstream are DISTINCT dimensions — never summed.** US: Amazon > Clickstream (marketplace purchase intent higher — fridge 134,789 vs 82,643). GB/DE: Clickstream > Amazon (broader web demand; Amazon marketplace thinner — GB fridge Amazon 12,566 vs Clickstream 35,064). The two signals genuinely diverge in both magnitude and rank.
+3. **Monthly history:** Clickstream returns **12 months** of `monthly_searches` for all 20kw × 5 markets (seasonality); Amazon Bulk SV returns a **single point estimate, no history**.
+4. **Coverage / missing-data:** Amazon degrades US 95% → GB 90% → DE 75% → IT 60% → **SG 55%** (Amazon.sg is a small marketplace); **Clickstream = 100% in all 5 markets incl SG.** => Clickstream is the superior demand source where Amazon is thin (esp. SG, which is TikTok-Shop-dominant — consistent with the boutique SG inventory finding).
+5. **Freshness:** both are in-house/panel DB (not live-crawl); treated as periodic, labelled by `freshness_as_of` at observation time; captured 2026-12-16.
+6. **Country isolation PRESERVED:** each market call returned only that market's volumes (US total 376,012 vs SG 3,213 Amazon); per-market budgets + per-call location_code enforced isolation; no cross-market bleed.
+7. **Search volume is demand/intent, NOT confirmed sales**, and competing listings (not run here) would not be distinct sellers — recorded as a demand signal only.
+
+## Task 2 — decision-engine impact (honest)
+The evidence is NOT auto-ingested (kept internal), so no stored decision changed. More importantly: the decision engine's open blockers are SUPPLIER_STOCK_UNKNOWN, ECONOMICS_UNKNOWN, MARKET_PRICE_NOT_LOCALLY_VALIDATED, COMPLIANCE_UNVERIFIED, FULFILMENT_ROUTE_UNCONFIRMED, MARKET_SATURATION_UNKNOWN — **demand is not among them**. Strong demand evidence improves candidate **ranking/prioritization** (e.g., "mini fridge"/"coffee grinder"/"waffle maker" are top US demand; SG demand is thin on Amazon so Clickstream must lead there) but by itself **advances no product from INSUFFICIENT/WATCH to validated** — the opportunity-band ceiling (0.70) stays set by the unresolved supplier-economics (CJ), local-price (PricesAPI, 7 Jan) and saturation gaps. No band was or should be flipped on demand alone.
+
+## Task 3 — competition capability status + smallest next pilot (NOT executed, no spend)
+Verified wired-and-executable vs merely-registered:
+- **Edge-wired + executable now:** `AMAZON_BULK_SEARCH_VOLUME`, `CLICKSTREAM_BULK_SEARCH_VOLUME` (+ `CLICKSTREAM_GLOBAL_SEARCH_VOLUME`, `TRENDS_EXPLORE`) — all DEMAND.
+- **Registered + costed + metered in the authoriser (mig_496) but NOT edge-wired → NOT executable** (edge returns UNKNOWN_OPERATION): `AMAZON_MERCHANT_PRODUCTS/SELLERS/ASIN` and Amazon Labs `PRODUCT_COMPETITORS / RANKED_KEYWORDS / PRODUCT_RANK_OVERVIEW / PRODUCT_KEYWORD_INTERSECTION`. These are the competition/saturation + Amazon-price endpoints.
+- **Smallest competition pilot to resolve observed-seller + Amazon-price limitations (prepared):** wire `AMAZON_MERCHANT_PRODUCTS` (competing listings + listing prices) + `AMAZON_MERCHANT_SELLERS` (distinct seller count = true saturation) in the edge OPS with depth bounding; first run free `GET /v3/merchant/amazon/locations` to confirm SG support; then ~3–5 top US/GB candidates × {products,sellers} ≈ 6–10 live calls at ~$0.0033–$0.005 each ≈ **$0.02–$0.05**, on its own single-use budget. Resolves SATURATION (seller count) + an Amazon-price reference; does NOT resolve supplier economics (CJ) or the clean localized retail price (PricesAPI). **Not wired, not costed-live, not executed — outside this authorization.**
+
+## Rights / internal-only
+All 10 responses live only in `net._http_response` (internal). The `DATAFORSEO_AMAZON_LABS` and `DATAFORSEO_CLICKSTREAM` rights rows remain `display_derived_cleared=false` → this demand evidence is **NOT subscriber-facing** until commercial display permissions are documented. No existing display restriction changed.
+
+## Task 4 — migration integrity resolved
+`mig_495_l07b_prerequest_allow_terms_acceptance.sql` recovered VERBATIM from authoritative migration history (version 20261215230515) and committed — repo↔DB resynced; not reapplied (already applied), no speculative SQL. mig_497 + mig_498 committed as applied.
+
+## Spend reconciliation (actual)
+10 dispatch rows, all `INGESTED`, `actual_cost_micro=14400` each = **$0.144 total** (ledger `dataforseo_merchant_dispatch`). Hard ceiling $0.36 not approached. Dec month-to-date DataForSEO: $0.63 (prior Google-Ads) + $0.144 (this pilot) = **$0.774**. No overage; config restored to disabled.
+
+## Restrictions honored
+Reused existing credentials/adapters/budgets/dispatch controls; temporarily authorized only the 2 ops × 5 markets, restored immediately. Country/tenant isolation preserved; evidence internal; no Lovable; no Canopy; no duplicate development (two genuinely-missing dispatcher fixes only); no fabricated evidence; search volume not conflated with sales; PricesAPI pinned 7 Jan; live billing disabled; all GOLD acceptances and provider rights preserved. **L07-B commercial acceptance stays OPEN.** Build Evidence row 638.
