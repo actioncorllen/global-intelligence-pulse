@@ -4547,3 +4547,42 @@ Root cause: DrawerStatCards hero grid `@xs:grid-cols-2 @lg:grid-cols-4` forces 4
 
 ### Spend / safety
 Actual expenditure this package: $0 providers, 0 Lovable credits. No new integrations, no paid calls, no licensing changes, no billing actions (live paid subscriptions remain disabled). Product Asset Lock, tenant isolation, country isolation, subscriber restrictions preserved. One backend migration (mig_505); no duplicate migrations/units.
+
+---
+
+## §BE647 cross-market — Cross-market product research acceptance (verification) — 2026-12-17
+
+Folded into BE647 (no separate build). Test product: adopted FR copy "Kit Perso & Trousse" / Personalized Kit & Pouch — commerce_products 0faaa80e, tenant 1b0fa0a6. Strictly distinguishes country ROUTING vs research EXECUTION vs genuine market EVIDENCE. No provider spend.
+
+### 1. Research in another market (GB / DE / US)
+- **Routing works (verified):** `fn_market_comparison` and `fn_ecommerce_product_intelligence_core` take an explicit market/country parameter and resolve a per-country context. `fn_research_request_core(user,product,market,…)` routes per market (market-specific currency/eligibility, per-market dispatch manifest built from provider_capability_registry filtered by the selected market).
+- **Retrieval works (verified):** readers return the stored per-country evaluation or an honest not-evaluated state; `fn_research_request_core` has freshness cache-reuse (CACHE_REUSED, no dispatch/charge) and in-flight dedup (idempotent).
+- **Genuine market EVIDENCE for GB/DE/US: NONE yet (honest).** Evidence inventory for 0faaa80e: FR only — 1 ADOPTED_RESEARCH decision (null band), 0 commerce_signals, 0 product_market_evaluations. GB/DE/US have no evaluations/signals.
+- **Initiating fresh research = provider calls (NOT executed; no authorization to spend).** `fn_research_request_core` on `on_demand_user_request` meters a plan research_action AND dispatches real provider calls via fn_research_dispatch (unless pulse.suppress_dispatch=on). I did NOT call it — per "do not claim successful live research if only routing/retrieval tested" and "no unauthorized provider expenditure".
+- **Identity consistent across markets (verified):** one commerce_products identity (product_identity/title); market is a parameter, never part of identity; research identity derived from the same title via fn_product_search_identity for every market.
+- **Independent per-country evaluation + FR never reused (verified):** `fn_market_comparison` reads product_market_evaluations strictly per `country_code` AND `tenant_id`; its contract states "same product, independent per-country evaluations; evidence never transferred across markets". FR has no evaluation row, so nothing could leak even in principle; GB/DE/US queries filter country_code=GB/DE/US.
+- **Missing evidence honestly UNKNOWN/NOT_EVALUATED (verified):** comparison output for 0faaa80e × [FR,GB,DE,US] = all four `evaluation_state=ANALYSIS_REQUIRED`, decision/score/confidence/price all null, `score_verified=false`.
+- **Persist + reopen (verified):** product_opportunity_decisions (incl. the FR ADOPTED_RESEARCH row) and commerce_research_run persist and reopen; a completed research run is reused within freshness.
+
+### 2. Market comparison engine
+- Verified `fn_market_comparison` displays independently-evaluated markets side by side, market-isolated. Per-country states: EVALUATED / ANALYSIS_REQUIRED / LIMITED_EVIDENCE / UNSUPPORTED from ecommerce_market_universe.
+- Saturated-in-one vs early-in-another is representable: each country carries its own `competition_saturation_gap` and `buyer_intent` subscores + decision independently; no shared state.
+- **Best-market is evidence-gated, not raw score:** `score_verified = (score IS NOT NULL AND confidence IN ('MEDIUM','HIGH'))`; `research_evidence_state=INSUFFICIENT_EVIDENCE` when score null or confidence low. A raw score never qualifies a market without MEDIUM/HIGH evidence confidence + eligibility.
+
+### 3. Product image continuity on the comparison page
+- Root cause of the broken image: the market-comparison/market-explorer surface does NOT consume the BE645 signed-image delivery (`kalodata-research-image-url` is wired only in business-discovery), AND the BE645 adopted asset was market-scoped to FR, so a GB/DE/US view could not resolve it.
+- **Backend fix applied (mig_506, zero-cost):** `fn_adopt_carry_research_image` now carries the adopted research-reference image MARKET-AGNOSTIC (market=NULL, product-level), and existing adopted rows backfilled to NULL. Verified: 0faaa80e `has_display_image=true` in FR/GB/DE/US. Rights unchanged (PROVIDER_DISCOVERY_REFERENCE/REFERENCE_ONLY, tenant-private, KALODATA attribution, PAL intact); signed delivery reused (fn_product_image_signed_ref → kalodata-research-image-url, market-agnostic).
+- **FE wiring outstanding (folds into the one pending BE644 build — no separate/overlapping build):** the market-comparison product header must reuse the same signed-image hook (`fetchSignedResearchImageUrl`/`useResearchImage`) so it renders the authorized asset. Added to the pending authorized FE build scope (now: BE644 four metric cards + comparison-page image continuity).
+- Selftests after mig_506: product_image 10/10, kalodata_product_images 11/11, discovery_media_integrity 7/7, catalogue_adopt_research ok; product_gallery 14/15 (the one red is the pre-existing `no_ai_or_web_sources` DATAFORSEO_MERCHANT allow-list nit from 2026-12-12, unrelated).
+
+### Fresh-research authorization request (exact provider/market/purpose/cost)
+To acquire GENUINE GB/DE/US market evidence for this product (so the comparison shows real side-by-side results, not ANALYSIS_REQUIRED):
+- Provider(s): KALODATA (TikTok-Shop product-native commerce/social-attention — the product's native source) + DataForSEO SEARCH (search-volume demand) per market.
+- Markets: GB, DE, US (3).
+- Purpose: populate product_market_evaluations (price/sellers/competition/demand/advertising/supplier/profitability) independently per market via `fn_research_request_core` (on_demand).
+- Cost: ~3 markets × (1 Kalodata product-rank credit + 1 DataForSEO search-volume task). Exact credits/$ to be confirmed from the live Kalodata balance + DataForSEO pricing (both free to check) before dispatch. Meters a plan research_action per market. NOT executed pending authorization.
+
+### GPD.04 / GPD.19 / GPD.21 reconciliation (no premature closure, no flag change)
+- **GPD.04 (multi-market decision):** cross-market routing + per-country independence + honest NOT_EVALUATED verified at the mechanism level; genuine multi-market evidence for this product remains unacquired (provider-call dependency). No ACCEPTED change.
+- **GPD.19 (research journey continuity):** adopt → My research → per-market research retrieval/routing verified; image continuity extended across markets (mig_506). Supplier-positive/live-research legs remain evidence/authorization-dependent as before. No ACCEPTED change.
+- **GPD.21 (market comparison):** comparison engine verified market-isolated + evidence-gated best-market + honest states; comparison-page image continuity backend-fixed, FE wiring pending the BE644 build + founder browser acceptance. No ACCEPTED change.
