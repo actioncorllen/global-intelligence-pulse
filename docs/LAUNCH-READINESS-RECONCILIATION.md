@@ -4372,3 +4372,46 @@ Cross-validation currently runs on the **authorized** sources (DataForSEO search
 
 ## GOLD reconciliation (no unwarranted flips)
 GPD.07 FALSE (social distinct; no hype promotion), GPD.09 FALSE (advertiser observations rights-withheld), GPD.11 FALSE (saturation now driven only by rights-cleared sources; LIMITED_COVERAGE honesty preserved), GPD.14 TRUE unchanged (explainable verdicts + per-leg reasons intact), GPD.17 FALSE (profitability gate confirmed; no profit claim from ad/social). Build Evidence row BE643.
+
+
+---
+
+# §BE643 CLOSEOUT — final triage + frontend readiness (2026-12-17)
+
+> Reuse-first closeout. **No code change this turn** (triage + verification only; BE642 commit e91794d and BE643 commit 36669d3 preserved). $0, no provider calls, no Lovable spend. Conclusion: all zero-cost backend work is complete; the only outstanding work is one consolidated Lovable frontend build (authorization requested below).
+
+## §4 technical-defect triage (status of each named item)
+| Item | Status | Evidence |
+|---|---|---|
+| Migration numbering collisions | **NOT A DEFECT** | mig_234/234b, 363/363b, 473/473b/473c are intentional `b`/`c` suffixed follow-on migrations (distinct files, applied in order) — a deliberate convention, not a collision. mig_500–503 are unique. DB tracks by timestamp version; all applied. No rename (would risk migration-history desync for zero benefit). |
+| Three W004 synthetic regression failures | **NOT A PRODUCTION DEFECT — stale synthetic fixtures** | `fn_w004_opportunity_scenarios_selftest` is self-labelled "synthetic fixtures only; real-data GOLD benchmark NOT implied". `INV_ADVERTISERS_NOT_SELLERS` expects advertiser_diversity=8 but rights-withholding (BE264) correctly returns 0; `C_STRONG_DEMAND_LOW_COMPETITION` + `F_COUNTRY_DIVERGENCE` positive-controls expect decision=TEST but the stricter post-BE364/365/BE575 engine correctly returns WATCH without a FULLY_VERIFIED supplier. Authoritative GOLD suites green: fn_stage1_product_opportunity_invariants_selftest 8/8, fn_opportunity_verdict_consistency_selftest 9/9. Recommend a dedicated fixture-refresh unit (verified-supplier positive control + rights-aware advertiser expectation) rather than rushing assertions in a closeout. |
+| HIGH_GROWTH pagination selftest defect | **RESOLVED / GREEN** | `fn_stage2_cj_pagination_selftest` = 10/10 pass, ok=true (full-page continue, partial-page stop, rate-limit stop, provider-fail stop, empty-page stop, max-pages stop, finalize dedup/errors, candidate cap, shape, malformed page). No defect present. |
+| BE581 product rendering ("All showed two products but neither rendered") | **Backend COMPLETE+VERIFIED; FE render = OPEN (folded into FE build)** | Founder tenant currently has 0 ADOPTED_RESEARCH decision rows (BE581 test rows were cleaned up), so nothing to reproduce today. Backend adopt fix (mig_500/501) verified 9/9. The "appears-but-doesn't-render" is a FE concern: an adopted product's decision row is intentionally non-promoting (opportunity_band null, score null, overall_evidence_confidence NONE, lifecycle ADOPTED_RESEARCH) — the ProductExplorer card must render a clear "Adopted for research — evidence pending" state for a null-band row instead of blank. Included in the consolidated FE build. No founder acceptance of BE581 is on record, so it stays PARTIAL. |
+
+## §2 rights-at-decision enforcement — COMPLETE
+All-source rights-at-decision/scoring enforcement is now in place: display reader (fn_product_ad_evidence, BE264/BE641) + scoring profile (fn_build_evidence_profile_v2, BE643/mig_503) both withhold uncleared Meta/TikTok advertising (analyse_cleared=false) from customer-facing scores/confidence/corroboration/recommendations. DataForSEO/eBay/Kalodata/CJ consume only within their cleared internal-analysis rights; derived commercial DISPLAY stays separately gated (display_derived_cleared). No rights flags changed. No gap found beyond the one fixed in BE643.
+
+## §3 automatic cross-source research coverage (reused production evidence; no re-validation)
+- Eligible discovered products (with an opportunity decision): **722** (734 commerce_products total).
+- Auto-submitted for cross-source research: **547 research runs**, each creating a 6-category attempt set incl ADVERTISING + SOCIAL (fn_research_orchestrator_selftest 10/10).
+- ADVERTISING attempts by state: SOURCE_UNAVAILABLE 475, SEARCHED_EVIDENCE_FOUND 33, SEARCHED_NO_EVIDENCE 29, NOT_SEARCHED 10 (across 14 routed markets: DE 179, GB 151, US 137, IT 14, FR 11, ES/MY/PH/SG 10 each, NL 5, BE 4, IE 3, CA 2, AT 1).
+- Corroborated by ≥2 independent authorized sources: measured per product by fn_problem_corroboration_state (MULTI_SOURCE_CORROBORATED).
+- Rights-restricted: Meta/TikTok paid-advertising leg (analyse_cleared=false) — withheld from display + scoring.
+- Verified supplier economics: effectively 0 customer products today (strongest candidate Rain Cloud GB = PROFITABILITY_UNKNOWN; no exact-variant VERIFIED_SUPPLIER product exists — GPD.16/17 external dependency).
+- Qualifying as HIGH POTENTIAL: 0 (correctly — none has verified supplier economics + acceptable estimated profitability).
+
+## §5 Consolidated frontend scope (ONE Lovable build; reuse existing panels; MISSING functionality only)
+Backend for all of these is already live; only the FE rendering is outstanding.
+1. **External research links (BE642)** — in the product intelligence panel: "Explore Meta Ad Library" (deep-link) + "Explore TikTok Ads" (Commercial Content Library) + keywords-to-paste; `target="_blank" rel="noopener noreferrer"`; labelled DISTINCT from verified observations. Backend `fn_product_ad_research_links` live (selftest 13/13). **~4–6 cr.**
+2. **BE581 adopted-research card render fix** — ProductExplorer must render an adopted product whose decision row is non-promoting (band null / INSUFFICIENT_EVIDENCE / lifecycle ADOPTED_RESEARCH) with an "Adopted for research — evidence pending" state instead of a blank card. **~2–3 cr.**
+3. **Evidence transparency polish (verify-not-rebuild; add only if missing)** — cross-source confidence + corroboration chip (fn_evidence_confidence / corroboration_state), per-source freshness + attribution, and the advertising **NOT_AUTHORISED** honesty label; reuse the existing ad-evidence panel + BE643 profile. GPD.12/14 verdict-explanation + confidence are already displayed (ACCEPTED). **~2–3 cr.**
+
+**Minimum consolidated estimate: ≤10 Lovable credits** (items 1+2 are the must-haves, ~≤8 cr; item 3 is small polish reusing existing data). No panel rebuilds; no backend change needed to ship.
+
+## §4 (report) external / commercial blockers (unchanged, external)
+- **Meta Ad Library + TikTok Commercial Content Library** commercial-use rights clearance (analyse_cleared) — until then the paid-advertising leg stays internal-only/withheld (GPD.09 OPEN/OPTIONAL).
+- **GPD.16 exact-SKU identity + GPD.17 verified landed/shipping** — no product has a VERIFIED_SUPPLIER exact-variant + landed cost, so profitability stays PROFITABILITY_UNKNOWN and no HIGH POTENTIAL can be awarded (correct).
+- Lovable credit authorization for the consolidated FE build above.
+
+## §6 (report) next actionable task toward evidence-backed profitable discovery
+Obtain **verified supplier economics for one genuinely exact-variant candidate** (one bounded CJ freight/stock call on a product whose identity the strict engine accepts), producing the first VERIFIED_SUPPLIER product with a complete landed cost → the first evidence-backed ESTIMATED-net-profitable verdict (moves GPD.16/17 and enables a genuine HIGH POTENTIAL). This is the single highest-leverage next step; it needs a bounded provider-call authorization, not more zero-cost work.
