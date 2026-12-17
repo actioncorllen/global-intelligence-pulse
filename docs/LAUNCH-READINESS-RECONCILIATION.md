@@ -4239,3 +4239,73 @@ KALODATA display-derived-cleared gate still enforced in adopt (rights-revoked pa
 The backend fix is live in production (Supabase prod `nxaunmyihhjixxxljcqt`) and the current Lovable source is correctly wired. If the founder still sees the issue after a hard refresh, confirm the **deployed** FE bundle is the current build (the adopt-invalidate wiring must be in the published app). Follow-up (not a launch blocker): entitled accounts were missing `public.users` rows because COMP/manually-created accounts bypass the normal signup provisioning — recommend ensuring invite/entitlement provisioning always creates the `public.users` profile row (the adopt self-heal now covers the catalogue path regardless).
 
 **GPD reconciliation (no unrelated criteria changed):** GPD.19 (Decision → supplier research → Save/Monitor continuity) — this P0 repaired the Shared-catalogue→My-research link within that journey; ACCEPTED unchanged (revised research journey remains founder-accepted 24 Nov). GPD.20 (GOLD closeout: security / isolation / rights) — fix preserves rights gating, tenant + country isolation, and the non-promotion invariant; no security regression; ACCEPTED unchanged. Build Evidence row 641.
+
+
+---
+
+# §BE641 — GPD.09 Automatic Product Advertising Intelligence: acceptance verification (2026-12-17)
+
+> **Verification-only pass. No code, migration, provider call, or Lovable spend. $0. No GOLD ACCEPTED flip.** Scope: establish whether every eligible discovered product automatically receives product-specific, country-isolated advertising research from **authorised** Meta Ad Library + TikTok sources, and distinguish a *connected integration* from a *genuinely operational authorised* system.
+
+## Headline determination
+The advertising-intelligence **mechanism is complete, correct, country-isolated and rights-fail-closed**, and products **do** enter advertising research automatically. It is **NOT** a genuinely operational *authorised* automatic advertising system, because **neither Meta Ad Library nor TikTok is rights-cleared** (`catalogue_source_rights.analyse_cleared = false` for both `META_AD_LIBRARY` and `TIKTOK`). The customer-facing reader therefore withholds **all** advertiser observations (`NOT_AUTHORISED`), exactly as designed. This is an **external rights dependency**, not an engineering gap. **GPD.09 stays OPEN / ACCEPTED = FALSE** (OPTIONAL launch scope per BE349 P3 — not a launch blocker). No new integration build authorised.
+
+## 1. Existing implementation (reuse-first; nothing rebuilt)
+- **Reader:** `fn_product_ad_evidence(product_id, country)` (SECURITY DEFINER, auth.uid owner-scoped) — per-platform Meta + TikTok evidence, rights-gated.
+- **Classifiers:** `fn_ad_coverage_class` (OBSERVED / ZERO_WITH_ADEQUATE_COVERAGE / SOURCE_UNSUPPORTED / SEARCH_FAILED / SOURCE_BLOCKED / UNKNOWN / **NOT_AUTHORISED**), `fn_ad_saturation` ("high ad volume may indicate demand, competition or saturation — not demand alone").
+- **Identity match:** `fn_meta_ad_relevance` → `fn_classify_ad_product_match` (MATCHED / LIKELY_MATCH / AMBIGUOUS / NO_MATCH; accessory + irrelevant → NO_MATCH).
+- **Query generation:** `fn_generate_meta_ad_queries` — product-specific only; rejects generic single-term queries (≥2 meaningful tokens required); gated by `collect_allowed`.
+- **Ingestion:** `fn_ingest_meta_ads` (dry-run default; dedup by page_id; stores references + patterns, not verbatim creative; **never zeroes on a credential/API error** — returns `not_ad_array`), `ingest_advertising_activity` (auto path: resolve → ingest → `ADVERTISING_ACTIVITY` + `COMPETITOR_ACTIVITY` signals), `fn_ingest_tiktok_commercial_content`.
+- **Market state:** `fn_meta_ad_library_market_state` (EU/EEA/UK only), `fn_source_availability('TIKTOK',…)`.
+- **Kill switch:** `fn_pause_all_advertising` (founder-only; revokes spend authority + activations — campaign-side safety).
+- **Kalodata social (separate):** `fn_gpd07_social_attention_display` — hard-coded label *"TikTok social attention / promotional activity, not verified market demand."* Never presented as confirmed paid advertising.
+- **Meta/TikTok edges** (`meta-facebook-oauth-*`, `meta-insights-reader`, `meta-capi-adapter`, `tiktok-commercial-token`) are the operator's own campaign/CAPI surface — **not** Ad Library research — and are founder-gated.
+- **FE decoder:** `src/lib/business-discovery/product-ad-evidence-contract.ts` — header: *"REFERENCE_ONLY, display-only: never feeds commerce/creative/publishing/Asset-Lock gates. Fails closed; unknown values stay null — never 0."* Under the current `NOT_AUTHORISED` state it renders "Advertising competition: Unknown", never "0".
+
+## 2. Automatic lifecycle (discovery → advertising research)
+Orchestrator `fn_research_request_core → fn_research_dispatch → fn_research_ingest_source → fn_research_maybe_finalize/fn_finalize_research_run` creates a **6-category** attempt set per run, **including an ADVERTISING attempt**, with no founder/subscriber action (`fn_research_orchestrator_selftest` 10/10, incl. `request_creates_6_category_attempts`). Current coverage:
+- **547 research runs; 547 ADVERTISING source-attempts** across 14 routed markets (DE 179, GB 151, US 137, IT 14, FR 11, ES 10, MY 10, PH 10, SG 10, NL 5, BE 4, IE 3, CA 2, AT 1).
+- Attempt states: **SOURCE_UNAVAILABLE 475, SEARCHED_EVIDENCE_FOUND 33, SEARCHED_NO_EVIDENCE 29, NOT_SEARCHED 10.**
+- Stored observations: **440 `ADVERTISING_ACTIVITY` rows (META_AD_LIBRARY), 11 products, all GLOBAL_TENANT, all GLOBAL_SAFE** (the BE228 proof cohort). **TikTok advertising observations = 0.**
+- **No scheduled live advertising-collection job** (5 active crons: discovery-reconcile, credit-sweep, saved-monitor, DFS-drain, Kalodata-daily — none runs Meta/TikTok ads). Correct: live collection is deliberately not scheduled while sources are rights-uncleared.
+
+**Classification of discovered products (per acceptance point 2):** with both sources `NOT_AUTHORISED`, every product's customer-facing advertising result is **"research restricted by provider rights"** (`combined_competition_state = ADVERTISING_COMPETITION_UNKNOWN`, advertiser/creative totals `null`). Internally the 11 GLOBAL-tenant products hold genuine Meta observations (research-complete-with-matches at the raw level); customer-visible founder/founding-member products hold none → **honest UNKNOWN, never zero**. US additionally classifies as **source-unsupported market**.
+
+## 3. Identity + country integrity (verified)
+`fn_product_ad_evidence_selftest` **16/16** (rights-aware): advertiser dedup by page_id collapses **47 raw rows → 16 distinct**; country isolation **DE 16 / GB 6 / JP 0** (no borrowing); US **SOURCE_UNSUPPORTED never OBSERVED**; **ADVERTISER ≠ SELLER** (`observed_sellers` intentionally null); UNKNOWN-not-zero on missing/ambiguous. Reader demonstrated on the one product holding 440 observations (`e453eed4`) across GB/DE/IE/IT/US → every market `NOT_AUTHORISED`, counts `null`, verdict UNKNOWN (US also `market_state=SOURCE_UNSUPPORTED`). Kalodata social kept distinct and labelled (not paid ads).
+
+## 4. Advertising outputs (contract)
+Reader exposes, **only for an analyse-cleared source**: distinct observed advertisers (page_id dedup), distinct observed creatives (ad_id), Meta `max_days_observed_active`, TikTok ad first/last shown, per-market evidence, market_state, coverage_state, rights_authorised, `evidence_as_of` freshness, capability note. **Campaign identifiers are not claimed; advertisement counts are never equated with campaigns or profitability.** All currently withheld (`null`) because no source is cleared.
+
+## 5. Opportunity-assessment integration (supporting-only; verified)
+Advertising is a **down-weight competition signal**, never standalone demand/profit/saturation. Authoritative gate suites green: `fn_stage1_product_opportunity_invariants_selftest` **8/8**, `fn_opportunity_verdict_consistency_selftest` **9/9**, `fn_stage1_early_opportunity_selftest` **20/20**, `fn_product_competitor_evidence_selftest` **6/6**. Low observed advertising ⇒ `LIMITED_COVERAGE`, not low saturation (GPD.11). With advertiser counts withheld (`NOT_AUTHORISED`), advertising cannot drive any customer verdict at all.
+
+## 6. Production validation (stored evidence; $0; no live calls)
+- **18 ELIGIBLE markets** confirmed in `ecommerce_market_universe` (AT, AU, BE, CA, CH, DE, ES, FR, GB, HK, IE, IT, MY, NL, PH, PL, SG, US); the other 17 rows are `LIMITED_EVIDENCE`.
+- **Advertising-intelligence configured AVAILABLE in 7** (DE, ES, FR, GB, IE, IT, NL); UNSUPPORTED elsewhere incl. US/SG/MY/PH/CA/AU/HK/PL/AT/BE/CH — consistent with Meta all-ads reach.
+- **Routing matrix** (`fn_meta_ad_library_market_state` + TikTok availability) across all routed markets: Meta AVAILABLE for EU/EEA/UK, SOURCE_UNSUPPORTED for CA/MY/PH/SG/**US**; TikTok social AVAILABLE everywhere.
+- **Priority-5 markets** (GB, DE, IE, IT, US): all return a correct, rights-withheld result; US correctly flags source-unsupported. Meta observations exist only under GLOBAL tenant for 11 products; customer-visible products honestly UNKNOWN.
+- **Evidence provenance distinguished:** the 440 Meta rows are **genuine historical stored observations** (BE228-era, system tenant). **No live-provider validation is claimed** — none was run. TikTok has **no** stored ad observations (mechanism present, data absent).
+
+## 7. Rights + expenditure
+Only authorised pathways used → **none**, because `META_AD_LIBRARY` and `TIKTOK` are both `analyse_cleared=false / display_cleared=false`. **No paid calls, no subscriptions, no scraping, no Lovable spend.** To make GPD.09 operational from authorised sources requires (external): (a) written commercial-use rights clearance from Meta (Ad Library EU/EEA/UK) and/or TikTok Commercial Content Library → set `analyse_cleared=true` for the cleared provider; then (b) a bounded collection run (reuse `ingest_advertising_activity` / `fn_ingest_meta_ads`; Meta Ad Library API is free, TikTok Commercial Content Library is free — the cost is engineering-run, not per-call provider fees, so **minimum provider cost ≈ $0**; the gate is legal clearance, not budget).
+
+## 8. Fix-to-completion
+**No demonstrated GPD.09 production defect found** — nothing to fix; nothing changed. Two pre-existing non-GPD.09 selftest misses, diagnosed and left for their own units (reporting them honestly, not gaming production to pass synthetic fixtures):
+- `fn_w004_opportunity_scenarios_selftest` **3/11 fail** — self-labelled *"synthetic fixtures only; real-data GOLD benchmark NOT implied."* Misses are stale-fixture drift: `C_STRONG_DEMAND_LOW_COMPETITION` + `F_COUNTRY_DIVERGENCE` expect verdicts the post-BE364/365 cautious engine no longer emits (both correctly WATCH); `INV_ADVERTISERS_NOT_SELLERS` expects advertisers>0 but the BE264 rights gate now correctly withholds advertiser counts (→0). The authoritative gate suite (`fn_stage1_product_opportunity_invariants_selftest`) is 8/8 GREEN.
+- `fn_tiktok_read_state_reconcile_selftest` **10/11** — one adjacent `H_pme_unchanged` miss in the social-video read-state harness, outside the GPD.09 advertiser reader.
+
+## 9. Final acceptance tallies
+- **Eligible discovered products:** 722 with an opportunity decision (734 commerce_products total).
+- **Auto-submitted for advertising research:** all products in a research run — **547 ADVERTISING attempts**.
+- **Research completed with matching advertisements (raw/internal):** 11 products (META, GLOBAL tenant); **customer-facing: 0** (rights-withheld).
+- **Verified advertising observations (customer-facing):** **0** — all `NOT_AUTHORISED`.
+- **No matching advertisements observed:** 29 attempts `SEARCHED_NO_EVIDENCE`.
+- **Pending:** 10 `NOT_SEARCHED`. **Failed:** 0 `SOURCE_FAILED` in current attempts. **Restricted (rights/market):** 475 `SOURCE_UNAVAILABLE` + 100% of customer-facing results `NOT_AUTHORISED` (rights).
+- **Per-country (Meta observations, products):** DE 8, IT 3, NL 3, BE 3, CA 2, GB 2, AT 1, FR 1, IE 1, US 1.
+- **Meta vs TikTok:** Meta 440 rows / 11 products (internal, withheld); **TikTok 0**.
+- **Root causes / corrections:** none required — correct rights-fail-closed behaviour.
+- **Regression:** ad-evidence 16/16, gpd07-social 8/8, opportunity-verdict-consistency 9/9, stage1-invariants 8/8, stage1-early-opportunity 20/20, research-orchestrator 10/10, competitor-evidence 6/6, tiktok-executor 10/10, meta-facebook-organic-read 11/11; (w004 3 fail + tiktok-reconcile 1 fail pre-existing, non-GPD.09).
+- **Remaining external blocker:** Meta Ad Library + TikTok Commercial Content Library commercial-use rights clearance (founder/legal). Until then advertising stays internal-only and GPD.09 stays OPEN/OPTIONAL.
+
+**GOLD reconciliation:** GPD.09 EVIDENCE updated with this verification; **ACCEPTED unchanged FALSE** (original "authorised advertiser observations" requirement unmet — sources not rights-cleared). No unrelated GOLD criteria changed. Build Evidence row BE641.
