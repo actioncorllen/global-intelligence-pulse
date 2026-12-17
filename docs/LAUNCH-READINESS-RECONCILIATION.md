@@ -4415,3 +4415,28 @@ Backend for all of these is already live; only the FE rendering is outstanding.
 
 ## §6 (report) next actionable task toward evidence-backed profitable discovery
 Obtain **verified supplier economics for one genuinely exact-variant candidate** (one bounded CJ freight/stock call on a product whose identity the strict engine accepts), producing the first VERIFIED_SUPPLIER product with a complete landed cost → the first evidence-backed ESTIMATED-net-profitable verdict (moves GPD.16/17 and enables a genuine HIGH POTENTIAL). This is the single highest-leverage next step; it needs a bounded provider-call authorization, not more zero-cost work.
+
+
+---
+
+# §BE644 — Consolidated frontend build EXECUTED + deployed (2026-12-17)
+
+> Authorized consolidated Lovable build (max 10 credits). **Actual spend: 5.5 build credits** (agent build 4.7 + publish ~0.8; workspace build baseline today was 0). ONE build, no separate builds. Commit `501735db` on the Lovable project (12db6c84…); deploy initiated (deployment a1ecb56a → pulse-implementation.lovable.app, fronted by strateloq.com). **No backend/Supabase/migration change** (diff is 10 FE files only). BE642 (e91794d) and BE643 (36669d3) backend preserved. Full FE suite **1,264 tests pass (144 files)**; build OK.
+
+## Delivered (three authorized items, one build)
+**BE581 — My research rendering.** ProductExplorer Grid cards, Table rows, and the product drawer now render ADOPTED research products (decision row with opportunity_band null / score null / overall_evidence_confidence NONE / lifecycle ADOPTED_RESEARCH) with an "Adopted for research — evidence pending" chip, using the existing compact no-image fallback (image_status TEXT_FALLBACK no longer substitutes another image). Unscored/INSUFFICIENT_EVIDENCE rows with no other status show "Evidence pending" instead of blank/"—". Counts, facets, country summaries and empty-states still use server values; promotion logic untouched. (Resolves the "All showed two products but neither rendered" defect at the render layer.)
+
+**BE642 — external advertising research.** New `src/lib/business-discovery/ad-research-links-contract.ts` (decoder + `URLSearchParams` Meta-URL builder, fail-closed host allowlist facebook.com/meta.com/tiktok.com, https-only, selected-market match) + `src/hooks/use-product-ad-research-links.ts`, mirroring the ad-evidence pair. A new "External research" drawer section (below Advertising & competition) surfaces "Explore Meta Ad Library" + "Explore TikTok Ads" links (new tab, rel=noopener noreferrer), the TikTok keywords-to-paste, and the server disclaimer, scoped to the selected market and labelled DISTINCT from verified observations. Consumes the live `fn_product_ad_research_links`.
+
+**BE643 — evidence transparency.** Advertising coverage_state `NOT_AUTHORISED` now reads "Advertising competition: Unknown / not authorised" (headline + per-source), with a note "this is not a count of zero". Each advertising source shows name + observation date (reads per-source `observed_at` when present, else the section's as-of date). Existing verdict explanations reused unchanged.
+
+## Partial / residual (honest)
+- **Cross-source confidence + corroboration on the Product Explorer drawer: NOT added.** The agent confirmed the Explorer item contract exposes no confidence/corroboration field (confidence is already shown in the workspace drawer under "Market confidence", GPD.12 ACCEPTED; no corroboration key is decoded for products). Surfacing it on the Explorer drawer would require a backend reader change, which is out of this FE-only, no-backend scope. Recorded as a future backend-reader item.
+- **New copy is English-only** (no German translations yet) — falls back to English.
+- **Founder browser acceptance still required** (esp. BE581 per the instruction "verify actual founder browser acceptance before closing BE581"): I cannot sign in to strateloq.com; verification here is via the 1,264-test suite + build, not a live signed-in sighting.
+
+## Tracker reconciliation (no GOLD ACCEPTED flips)
+GPD.09 FALSE unchanged (external links + transparency are a convenience/honesty layer, not authorised automatic advertiser observations). GPD.19 / GPD.20 unchanged (BE581 render deployed; stays pending founder browser acceptance). Build Evidence row BE644.
+
+## Credits / constraints honoured
+5.5 / 10 credits; one consolidated build; no separate builds; no backend/audit/test rebuild; tenant + country isolation, provider rights (NOT_AUTHORISED withholding), subscriber restrictions preserved; no provider calls; existing tests green; no GOLD flags changed.
