@@ -4721,3 +4721,35 @@ Zero Lovable spend, zero provider calls. Two backend migrations applied + verifi
 
 ### 5. Spend ledger (this pass)
 - Lovable: **0**. Provider API: **$0** (research not executed). Backend: mig_508 + mig_509 (both non-destructive; function replaces + one metadata backfill UPDATE). No new integrations, no licensing/flag changes, paid subs still disabled. The pinned Commercial Validation & Growth Intelligence Engine extension remains deferred — not started.
+
+---
+
+## BE658 — same-product cross-market validation (zero cost, reuse-first)
+
+Corrected the acceptance test per founder: ONE already-discovered published product, same product across countries (not three unrelated products). Stored evidence + zero-cost diagnostics exhausted first; no new discovery, no imports, no fabrication.
+
+### Selected existing product (independently chosen from the 325 published catalogue)
+Reconciliation of `product_market_evaluations` × `platform_catalogue` showed **exactly one published-catalogue product with genuine multi-market stored evidence**: **`c1199541-c48e-4730-a9ff-dac384832985` — "Jesus Projection Light – A Cross…" (generic projection light)**. Published GB catalogue row `f6bbf6bf-65ef-4d24-b5a2-f0b68a725911` (image_state AUTHORIZED_RESEARCH_REFERENCE); Kalodata native id `1730030557332085014`; one `commerce_products` row (same verified underlying product) with independent evaluations in **GB and US**. (The strongest multi-market-evidenced product overall, `e453eed4` "kids nightlight projector", FR/GB/DE/US, is DataForSEO-origin and NOT in the published catalogue, so it is ineligible for the subscriber-catalogue journey.)
+
+### Verified market-specific identities + genuine comparison (`fn_market_comparison`, founder tenant, GB/US/FR/DE)
+Same product, independent per-country evaluations, **country isolation proven** — nothing transferred across markets:
+- **GB** — EVALUATED · decision WATCH · confidence NONE · score suppressed → `research_evidence_state=INSUFFICIENT_EVIDENCE` · currency GBP · local_price UNKNOWN · stock UNKNOWN · observed 2026-12-17.
+- **US** — EVALUATED · decision WATCH · confidence NONE · score suppressed → `INSUFFICIENT_EVIDENCE` · currency USD · local_price UNKNOWN · stock UNKNOWN · observed 2026-12-14 (independent date + currency from GB).
+- **FR, DE** — `ANALYSIS_REQUIRED` (no evaluation; all metrics null — never treated as zero competition or favorable).
+- Product image now present via mig_508 (REFERENCE_ONLY, KALODATA/PROVIDER_DISCOVERY_REFERENCE, commercial_cleared=false).
+- **Stronger-opportunity determination:** NEITHER GB nor US is a verified stronger opportunity — both WATCH at confidence NONE, `score_verified=false` for every row. The engine correctly withholds a "best market" verdict without sufficient evidence. The SAME product may be saturated in one country and early in another; here both markets are honestly INSUFFICIENT_EVIDENCE pending deeper research.
+- **Evidence requirements** (demand, revenue/sales growth, local price, seller counts, competition/saturation, social attention, advertising, supplier, shipping/landed, estimated profitability): all honestly UNKNOWN / NOT_OBSERVED / ANALYSIS_REQUIRED where not observed; none fabricated. Persistence verified: the GB + US evaluations are already persisted against the correct product + founder tenant + country.
+
+### Subscriber journey mechanics (steps 1–6) — verified via existing infra
+- Adopt-carry preservation is proven on the real adopted copy `0faaa80e` (mig_509): adopted copies now carry the source native `kalodata_product_id` + metrics + source-country market; the authorized research image carries via mig_504/506; the adopted-research DECISION stays ADOPTED_RESEARCH / confidence NONE (never auto-promoted). The same `fn_catalogue_adopt` path applies to `c1199541` (its GB catalogue row carries an AUTHORIZED_RESEARCH_REFERENCE image and the native id is present to carry).
+- Per-country research ROUTING for the same product returns honest `ANALYSIS_REQUIRED` for unevidenced markets (no fabricated evidence; tenant isolation — a subscriber's fresh adopted copy does not inherit founder-tenant evidence).
+
+### Remaining research dependency (steps 7–8: acquire NEW/deeper per-country evidence) — revised authorization, NOT executed
+To lift GB/US above confidence NONE (or add FR/DE where a native listing exists) for a genuine evidence-backed stronger-opportunity verdict on **this one product**:
+- Provider/endpoint: **Kalodata**, targeted **by native id** (`kalodata-product-detail` via `fn_kalodata_op_fire`) — supports targeted product research for `c1199541` (GB native id `1730030557332085014`; US listing id resolved first from the stored US evaluation/observation, not assumed from GB).
+- Scope: up to **2 metered calls** (GB + US — the markets with existing listings/evaluations); FR/DE only if a genuine native listing is resolved, else they remain honest ANALYSIS_REQUIRED.
+- Cost: `per_run_worstcase` $0.075 → **≤ $0.15 worst-case** (within the ≤$0.23 ceiling), metered + ledgered; persisted through the existing subscriber research architecture (`fn_research_request_core`); budget restored to disabled after.
+- Status: `research_budget_config.enabled=false` → nothing dispatches; awaiting explicit approval of this product-bound scope. No broad discovery as a substitute.
+
+### Spend ledger (BE658)
+Lovable **0**, provider **$0**, no migrations/integrations/flag changes this pass; paid subscriptions disabled; invitation-only; extension deferred (not started).
