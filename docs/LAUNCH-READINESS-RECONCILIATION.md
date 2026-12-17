@@ -4197,3 +4197,45 @@ Accept ONLY when, for one resolved product-country (PRIMARY candidate): exact su
 - **SG Amazon Merchant** coverage INDETERMINATE (free GET locations/languages not yet run) — not a GPD.17 blocker.
 
 **Preservation confirmed:** PricesAPI 7-Jan pin intact; budgets disabled; DataForSEO display restrictions intact; Package 5/6 + AWD.01 sequencing unchanged; EXT.01–EXT.08 deferred/not started; GOLD acceptance unchanged (no flip). Preparation only — no paid calls, no PricesAPI activation, no new build, no GOLD change.
+
+# §BE581 — P0 production defect: "Add to My research" does not surface the product — FIXED + VERIFIED (2026-12-17)
+> Unit label disambiguation: the GOLD tracker already has a **BE580** row (WR.01 Deep Ocean redesign HOLD, unrelated); this P0 fix is tracked as **BE581**. The two applied migrations are `mig_500` / `mig_501` (numerically unique); their internal `be580` provenance tag predates discovery of the label clash and is cosmetic only.
+> Founder report (strateloq.com/workspace?view=opportunities): the Shared catalogue shows four FR-market Kalodata products; clicking **Add to My research** does not make them appear under My research. Traced end-to-end; **two independent backend root causes** found and fixed (mig_500 + mig_501); all nine mandatory acceptance tests pass; no FE change needed (the existing FE is correct). No provider calls, no Lovable spend, no new architecture.
+
+## Complete workflow traced (Shared catalogue → Add → persist → My research → render)
+- **FE**: `SharedCatalogue` (`src/components/business-discovery/shared-catalogue.tsx`) → `adoptCatalogueProduct()` → `rpc("fn_catalogue_adopt",{p_catalogue_id})` (`platform-catalogue-contract.ts:385`). On `ok`, `useCatalogueAdopt` invalidates `["ecommerce","product-explorer"]` + saved-products. **FE is correctly wired** (calls the right RPC with the catalogue id; invalidates the My-research query).
+- **Backend adopt**: `fn_catalogue_adopt(p_catalogue_id)` gates on auth → entitlement → catalogue row (not withdrawn) → `catalogue_source_rights.display_derived_cleared` (KALODATA = **true**; rights pass) → inserts a TENANT_PRIVATE working copy into `commerce_products`.
+- **My research reader**: "My research" is the **ProductExplorer** (AGENTS.md: "My research remains the unchanged ProductExplorer"), fed by `fn_ecommerce_workspace_intelligence().product_decisions`, built from **`product_opportunity_decisions` JOIN `commerce_products`**.
+
+## Root causes (both backend; FE/grants/rights/entitlement all verified correct)
+1. **Write FK failure for some entitled accounts.** `commerce_products.user_id` → FK `public.users(id)`. Two of five currently-entitled accounts (a COMP founding member + a trialing subscriber) had an `auth.users` row + entitlement + member + business_profile but **no `public.users` row**, so the adopt INSERT aborted with `violates foreign key constraint commerce_products_user_id_fkey`. The RPC errored → FE "Couldn't add" → **nothing persisted** (matches the observed 0 adopted FR rows in production).
+2. **Read/write mismatch (visibility).** Even when the adopt INSERT succeeds, `fn_catalogue_adopt` wrote **only** a `commerce_products` row and **no `product_opportunity_decisions` row**; ProductExplorer lists only products that have a decision row. So an adopted catalogue product was invisible in My research **before and after a browser refresh**. Confirmed on the one pre-existing adopted product (CJ lens clip, product `5daf3831`): it had `decision_rows = 0`.
+
+## Fix (smallest safe, architecture-consistent; reused existing reader + tables)
+- **mig_501** — `fn_catalogue_adopt` now self-heals the caller's own `public.users` row (`id`, `email` from `auth.users`, `ON CONFLICT (id) DO NOTHING`) right after the entitlement check, so the FK is always satisfiable for an authenticated+entitled user; plus a one-time backfill of `public.users` for the 2 affected entitled accounts.
+- **mig_500** — `fn_catalogue_adopt` also upserts a minimal, non-promoting `product_opportunity_decisions` row for the adopted product (`opportunity_band` NULL, score NULL, `overall_evidence_confidence='NONE'`, `decision='RESEARCH'`, `lifecycle_state='ADOPTED_RESEARCH'`), idempotent on the natural key `(tenant_id,product_id,country_code,score_version)`. The existing reader then renders it as `research_evidence_state = INSUFFICIENT_EVIDENCE`, `opportunity_score_verified=false` — eligible for private research, **never auto-promoted** to a high-potential opportunity. Runs on both the fresh-adopt and idempotent-replay paths (pre-fix adoptions self-heal on next add); one-time backfill of the pre-existing orphan. Invariant selftest `fn_catalogue_adopt_research_selftest()` → `ok=true`.
+- No FE change required: `useCatalogueAdopt` already invalidates the ProductExplorer query, so the product appears immediately (no manual refresh).
+
+## Mandatory acceptance tests — all PASS (live, authenticated via request.jwt.claims; test rows cleaned up afterward)
+Founding member `83c7e6d2` + non-founder trialing subscriber `1b0fa0a6`, FR products "Calendrier de l'Avent Beauté" (`7ca154fc`) and "Kit Perso & Trousse" (`9aba2286`):
+1. Add a FR shared product → `status ok, adopted true`. ✓
+2. DB persistence → `commerce_products` row created (market FR). ✓
+3. Immediate visibility in My research → reader returns the product in `product_decisions`. ✓
+4. Refresh persistence → a fresh reader call (new request) still returns it. ✓
+5. Add a second product → both appear (`reader_visible_count = 2`). ✓
+6. Duplicate prevention → re-adopt returns `adopted:false`, same product_id, no second row. ✓
+7. Country filtering → `country_code='FR'` on both the working copy and the decision row. ✓
+8. Tenant isolation → member A's products have 0 decision rows under tenant B; B's rows all belong to B. ✓
+9. Non-founder subscriber → `1b0fa0a6` adopts successfully and sees it in their own My research. ✓
+   Plus: WATCH/INSUFFICIENT_EVIDENCE eligible but **not promoted** (`opportunity_band` null, `opportunity_score_verified` false); Saved Products + monitoring/pages untouched by adopt (0 rows created); invariant selftest green.
+
+## Clear confirmation / actionable errors (acceptance point 5)
+`fn_catalogue_adopt` returns explicit statuses the FE already maps to user-facing messages: `ok` (adopted true/false) → "Added to My research" / "Already in My research"; `rights_revoked` → actionable warning (nothing added); `not_found_or_withdrawn` → info + catalogue refresh; `not_entitled`/`unauthenticated` → sign-in/subscription prompts. The prior silent FK failure surfaced only as a generic "Couldn't add"; it is now eliminated at the source.
+
+## Rights / isolation / safety preserved
+KALODATA display-derived-cleared gate still enforced in adopt (rights-revoked path intact); tenant + country isolation verified; adopted products are internal private working copies (TENANT_PRIVATE), never promoted, never fed to publishing/PAL. No provider calls, no Lovable spend, no GOLD acceptance flip.
+
+## Honest residual note
+The backend fix is live in production (Supabase prod `nxaunmyihhjixxxljcqt`) and the current Lovable source is correctly wired. If the founder still sees the issue after a hard refresh, confirm the **deployed** FE bundle is the current build (the adopt-invalidate wiring must be in the published app). Follow-up (not a launch blocker): entitled accounts were missing `public.users` rows because COMP/manually-created accounts bypass the normal signup provisioning — recommend ensuring invite/entitlement provisioning always creates the `public.users` profile row (the adopt self-heal now covers the catalogue path regardless).
+
+**GPD reconciliation (no unrelated criteria changed):** GPD.19 (Decision → supplier research → Save/Monitor continuity) — this P0 repaired the Shared-catalogue→My-research link within that journey; ACCEPTED unchanged (revised research journey remains founder-accepted 24 Nov). GPD.20 (GOLD closeout: security / isolation / rights) — fix preserves rights gating, tenant + country isolation, and the non-promotion invariant; no security regression; ACCEPTED unchanged. Build Evidence row 641.
