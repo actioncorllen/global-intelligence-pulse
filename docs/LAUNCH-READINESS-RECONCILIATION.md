@@ -4309,3 +4309,35 @@ Only authorised pathways used → **none**, because `META_AD_LIBRARY` and `TIKTO
 - **Remaining external blocker:** Meta Ad Library + TikTok Commercial Content Library commercial-use rights clearance (founder/legal). Until then advertising stays internal-only and GPD.09 stays OPEN/OPTIONAL.
 
 **GOLD reconciliation:** GPD.09 EVIDENCE updated with this verification; **ACCEPTED unchanged FALSE** (original "authorised advertiser observations" requirement unmet — sources not rights-cleared). No unrelated GOLD criteria changed. Build Evidence row BE641.
+
+
+---
+
+# §BE642 — GPD.09 extension: product-specific EXTERNAL advertising-research deep-links (2026-12-17)
+
+> Extends the GPD.09 advertising surface with outbound links to the providers' **own public ad-transparency tools** (Meta Ad Library; TikTok Commercial Content Library), per discovered product, country-scoped. **Reuse-first, no new provider subscription/paid call.** Backend DONE + verified ($0); frontend PREPARED pending a small Lovable authorization. **This does NOT make GPD.09's automatic advertiser-observation criterion complete** — external research links are explicitly distinct from verified observations.
+
+## No duplication
+Confirmed absent before building: Lovable grep for `ads/library` and `fetchAdEvidence`/advertising panel found **no existing external-link feature**. The verified-observations reader `fn_product_ad_evidence` (BE641) and the ad panel in `src/components/business-discovery/product-explorer.tsx` (`useProductAdEvidence`, line ~1089) exist; this adds a **separate** links provider so the two concepts stay architecturally distinct (requirement 8).
+
+## Backend (DEPLOYED, $0) — mig_502
+`fn_product_ad_research_links(p_product_id uuid, p_country text)` (SECURITY DEFINER, STABLE, owner-scoped). Reuses `fn_generate_meta_ad_queries` (keyword normalisation — strips marketing filler, rejects generic single-term), `fn_product_identity_badge`, `fn_meta_ad_library_market_state`. Returns: resolved product name, product-specific keywords, country, Meta deep-link params, TikTok tool URLs + keywords-to-paste, and explicit `kind=EXTERNAL_RESEARCH_LINKS` / `distinct_from_verified_observations=true` / disclaimer. Displays **no** provider creative/image/snapshot — only builds URLs + keyword text (no scrape/download/cache).
+- **Meta link:** `https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=<CC>&q=<keyword>&search_type=keyword_unordered&media_type=all` (official public tool; `country` = ISO-2).
+- **TikTok:** `https://library.tiktok.com/ads` (official Commercial Content Library) — `preconfigured_search_supported=false` (TikTok exposes no stable keyword-search URL), so the tool opens and the product keywords are supplied to paste; alt tool `ads.tiktok.com/business/creativecenter/inspiration/topads`.
+- Access: `GRANT EXECUTE … TO authenticated` (approved subscribers who own their products); grants **no** campaign-creation ability (links only).
+
+`fn_product_ad_research_links_selftest()` — **13/13 PASS** (2026-12-17): UNAUTHENTICATED, CROSS_TENANT_REJECTED, INVALID_COUNTRY, OK_STATUS, META_BASE_URL, META_SEARCH_TYPE_KEYWORD_UNORDERED, META_COUNTRY_SELECTION (GB/DE), KEYWORD_PRODUCT_SPECIFIC ("kids nightlight projector", ≥2 tokens), COUNTRY_ISOLATION_SAME_PRODUCT (same product keyword, country param differs — no borrowing), TIKTOK_NO_PRECONFIGURED_SEARCH (+ keywords_to_paste present), DISTINCT_FROM_OBSERVATIONS, NO_CREATIVE_OR_IMAGE_FIELDS (no scraping), OPEN_IN_NEW_TAB.
+
+## Frontend (PREPARED — awaiting Lovable spend authorization; est. ≤6 credits)
+Exact build (reuses the existing ad-panel + contract patterns; no new architecture):
+
+1. **`src/lib/business-discovery/ad-research-links-contract.ts`** (new) — decoder + pure URL builder; `buildMetaUrl()` uses `URLSearchParams` so `q` is safely encoded (keyword encoding). Fails closed (returns null on error / non-ok).
+2. **`src/hooks/use-product-ad-research-links.ts`** (new) — `useProductAdResearchLinks(productId, market)`, mirrors `use-product-ad-evidence.ts`.
+3. **`src/components/business-discovery/product-explorer.tsx`** — in the advertising area, add an "External research" subsection, visually separated and labelled *"Live third-party searches — not Strateloq-verified advertising observations."*: two links (`Explore Meta Ad Library`, `Explore TikTok Ads`) with `target="_blank" rel="noopener noreferrer"`, plus the TikTok keywords-to-paste line; responsive (`flex-wrap`) for mobile.
+4. **`ad-research-links-contract.test.ts`** (new) — unit tests: `buildMetaUrl` encodes a multi-word `q` + sets `country`/`search_type`; decode returns null on non-ok; TikTok keywords surfaced; new-tab attributes present.
+
+## Requirement-by-requirement
+1. Meta Ad Library link per product — backend params ready; FE renders (prepared). 2. Dynamic from resolved name + keywords + country — ✓ backend. 3. TikTok link with supported params — ✓ (official tool; market-scoped where TikTok allows). 4. TikTok fallback (open tool + keywords separately) — ✓ `preconfigured_search_supported=false` + `keywords_to_paste`. 5. Approved subscribers, no campaign creation — ✓ owner-scoped EXECUTE; links grant nothing. 6. New tab — ✓ `open_in_new_tab` + FE `rel="noopener noreferrer"`. 7. Country isolation + identity integrity — ✓ per product+country, `identity_state` surfaced. 8. Distinct from verified observations — ✓ separate function + explicit labels/disclaimer. 9. No scrape/download/cache/redistribute — ✓ URLs + keyword text only; selftest asserts no creative/image fields. 10. Verify generation/encoding/country/mobile/access — backend verified (generation, country, access, distinctness); encoding + mobile covered by the prepared FE + unit tests, confirmable once the authorized build lands.
+
+## GPD.09 reconciliation
+GPD.09 **ACCEPTED unchanged FALSE**. External research links are a convenience that routes subscribers to providers' own tools; they are **not** automatic advertiser-observation discovery from authorised sources (that remains externally blocked on Meta/TikTok rights — see §BE641). No unrelated GOLD criteria changed. Build Evidence row BE642.
