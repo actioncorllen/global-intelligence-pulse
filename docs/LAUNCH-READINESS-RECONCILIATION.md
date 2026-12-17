@@ -4440,3 +4440,46 @@ GPD.09 FALSE unchanged (external links + transparency are a convenience/honesty 
 
 ## Credits / constraints honoured
 5.5 / 10 credits; one consolidated build; no separate builds; no backend/audit/test rebuild; tenant + country isolation, provider rights (NOT_AUTHORISED withholding), subscriber restrictions preserved; no provider calls; existing tests green; no GOLD flags changed.
+
+---
+
+## §BE645 — P0 Adopted Product Image Continuity (My research) — 2026-12-17
+
+**Symptom (founder production acceptance):** two adopted catalogue products appear in My research but render with NO product image:
+- "Kit Perso & Trousse" (Personalized Kit & Pouch) — commerce_products `0faaa80e` / catalogue `9aba2286` (FR)
+- "Le coffret routine Nurly" (The Nurly routine gift set) — commerce_products `b34c307e` / catalogue `c1535e8f` (FR)
+
+Both adopted by subscriber tenant `1b0fa0a6`.
+
+### Trace (catalogue → adopt → DB → rights → Explorer RPC → FE)
+1. **Authorized images exist.** `platform_catalogue` rows `9aba2286` / `c1535e8f` carry `image_state='AUTHORIZED_RESEARCH_REFERENCE'` with a cached object under `pulse-research-reference/7c8ddf9d…/kalodata/…jpg`; `catalogue_source_rights(KALODATA).display_cache_images_cleared=true`. Storage objects physically present (36,713 / 31,298 bytes).
+2. **`product_image_assets` existed ONLY for the founder's source candidates** (`fe991083` / `2f778d72`, tenant `7c8ddf9d`, CACHED/AVAILABLE/PROVIDER_DISCOVERY_REFERENCE) — NOT for the adopted copies.
+3. **`fn_product_explorer`** resolves the display image solely from `product_image_assets WHERE product_id=<copy> AND tenant_id=<adopter>`; with no such row `has_display_image=false` → item emitted `image_status='TEXT_FALLBACK'` (adopted rows still surface via `lifecycle_state='ADOPTED_RESEARCH'`). Hence "appears but no image".
+4. **FE (`product-explorer-contract.ts`)** accepts a cover only via `delivery_mode='SELF_HOSTED_SIGNED'` + `asset_id` + `resolve_endpoint='kalodata-research-image-url'` → requires a tenant-owned asset row.
+
+### Root cause
+`fn_catalogue_adopt` created the adopted `commerce_products` copy + `product_opportunity_decisions` row (+ supplier-binding carry) but **never created a `product_image_assets` row for the adopted copy**. The authorized image was never carried into the adopting tenant. A global `UNIQUE(storage_ref)` index also blocked a second tenant referencing the same authorized object.
+
+### Fix — mig_504 (backend-only; zero-cost; no provider call; no storage duplication; NO Lovable spend; reuse-first)
+1. Relaxed `product_image_assets` storage dedup: dropped global `UNIQUE(storage_ref)`, added `UNIQUE(tenant_id, product_id, storage_ref) WHERE storage_ref IS NOT NULL`. (No `ON CONFLICT` target depended on the old index.) The same authorized catalogue object is already shared to entitled subscribers via `fn_catalogue_image_signed_ref` + `catalogue-image-url`, so a per-tenant reference is rights-consistent.
+2. `fn_adopt_carry_research_image(tenant, product, catalogue_id)` — rights-gated carry (fail-closed): requires `display_cache_images_cleared` AND `image_state IN (AUTHORIZED, AUTHORIZED_RESEARCH_REFERENCE)` AND non-empty `image_ref`; clones the authorized reference from the published source product's primary CACHED asset into the adopting tenant's `product_image_assets` (`PROVIDER_DISCOVERY_REFERENCE`, `AVAILABLE`, `CACHED`, `SELF_HOSTED_SIGNED` via `kalodata-research-image-url`). `cross_tenant_rejected` if product not owned by tenant. Idempotent.
+3. Wired the carry into `fn_catalogue_adopt` (new + re-adopt paths); failure never blocks adoption.
+4. Backfilled every already-adopted catalogue product missing its tenant image row.
+
+### Delivery authorization (verified sound & tenant-safe)
+`kalodata-research-image-url` → `fn_product_image_signed_ref(asset_id)` authorizes by **asset-row tenant ownership** (`a.tenant_id=auth.uid()`) + product ownership + AVAILABLE + CACHED + storage_ref, then the service role mints a 300s signed URL for that object. Path-prefix ownership is NOT required (mirrors the shipped catalogue-image model).
+
+### Verification (reuse-first; no spend)
+- Both adopted products now return `has_display_image = true`; rows are tenant-private (`1b0fa0a6`), market `FR`, `PROVIDER_DISCOVERY_REFERENCE`, `AVAILABLE`, `CACHED`, `is_primary`, `captured_from=catalogue_adopt`; `self_hosted_ok=true`, `rights_ok=true`.
+- Founder source rows untouched (one each, tenant `7c8ddf9d`).
+- Full reconciliation of all 3 adopted catalogue products: `0faaa80e` → IMAGE_RESTORED; `b34c307e` → IMAGE_RESTORED; `5daf3831` (US, tenant `17bb631a`) → honest TEXT_FALLBACK, exact reason `IMAGE_RIGHTS_NOT_CLEARED` (catalogue `image_state=PENDING_AUTHORIZED_MEDIA`; no authorized image exists → fail-closed, correct).
+- Selftests: `fn_catalogue_adopt_research_selftest` ok (reader_visibility_probe=true); `fn_product_image_selftest` 10/10; `fn_kalodata_product_images_selftest` 11/11 (incl. tenant_isolation); `fn_product_image_metadata_selftest` 5/5; `fn_discovery_media_integrity_selftest` 7/7; `fn_catalogue_publication_image_selftest` all_pass.
+- `fn_product_gallery_selftest` 14/15: the single red (`no_ai_or_web_sources`) is **pre-existing and unrelated** — 4 `DATAFORSEO_MERCHANT` rows dated 2026-12-12 (the selftest's static allow-list predates the DataForSEO merchant image path). Not introduced by BE645; mine are `KALODATA` (allow-listed). Non-blocking; left for a separate test-allow-list touch.
+
+### Rights / isolation preserved
+Tenant isolation (asset row private to adopter; signed-ref edge enforces tenant+product ownership); country isolation (market=`FR` carried; Explorer market-scoped); Product Asset Lock (REFERENCE_ONLY / NOT_CLEARED; never hero/commercial — hero needs SUPPLIER_PROVIDED/OWNED); exact product identity (the exact catalogue product's own image; no substitution, no generation, no acquisition); no copyright bypass (image already authorized & cached; replicated within the same cleared rights basis).
+
+### Remaining founder acceptance
+Signed-in browser verification on strateloq.com: open My research (FR) → both adopted products now show their product image in Grid, Table and the detail drawer; persists after refresh. (Cannot sign in from this session.) No Lovable build required — FE already handles the `SELF_HOSTED_SIGNED` contract.
+
+**Files:** `supabase/migrations/mig_504_be645_adopted_image_continuity.sql`
