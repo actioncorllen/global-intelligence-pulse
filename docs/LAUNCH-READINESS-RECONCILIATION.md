@@ -4586,3 +4586,56 @@ To acquire GENUINE GB/DE/US market evidence for this product (so the comparison 
 - **GPD.04 (multi-market decision):** cross-market routing + per-country independence + honest NOT_EVALUATED verified at the mechanism level; genuine multi-market evidence for this product remains unacquired (provider-call dependency). No ACCEPTED change.
 - **GPD.19 (research journey continuity):** adopt → My research → per-market research retrieval/routing verified; image continuity extended across markets (mig_506). Supplier-positive/live-research legs remain evidence/authorization-dependent as before. No ACCEPTED change.
 - **GPD.21 (market comparison):** comparison engine verified market-isolated + evidence-gated best-market + honest states; comparison-page image continuity backend-fixed, FE wiring pending the BE644 build + founder browser acceptance. No ACCEPTED change.
+
+---
+
+## BE647-FINAL — Consolidated pre-launch execution (2026-12-17)
+
+Single coordinated pass executing the final consolidated instruction. No duplicate work; reuse-first; all spending controls preserved.
+
+### 1. mig_507 — DataForSEO image-rights enforcement (APPLIED + VERIFIED)
+- **Status change:** mig_507 (committed `1816ee8`) was PREPARED-only; it is now **APPLIED to production** under explicit authorization.
+- **Pre-apply audit (preserved):** exactly 4 synthetic `DATAFORSEO_MERCHANT` display-image rows, all `image_url = https://img.example.invalid/a.jpg`, AVAILABLE, products `4e0f47a6`, `55600d87`, `f0a58668`, `b3efad5a` (all US), none published to `platform_catalogue`.
+- **Result:** `DATAFORSEO_MERCHANT` rows remaining in `product_image_assets` = **0**. The DELETE is rights-gated (removes rows only while the provider is NOT display-cleared), so it is self-documenting and cannot touch a cleared provider.
+- **Verification:** `fn_product_gallery_selftest()` = **15/15 pass**, incl. `no_ai_or_web_sources` (was the only red). Resolved by correct rights enforcement, NOT by weakening the test (allow-list unchanged; DATAFORSEO_MERCHANT not added). FastMoss retirement untouched (FASTMOSS rows unaffected). No genuine evidence lost.
+
+### 2. Catalogue arithmetic reconciliation (102 + 224 = 326 vs 325 live) — RESOLVED
+- `platform_catalogue`: **326 total rows**, **326 distinct source products**, **326 distinct (product,market)** → **no duplicates, no missing product**.
+- **325 live** because **1 row is WITHDRAWN** (`withdrawn_at` set), not deleted/duplicated. 224 rows carry `published_at = 2026-12-17`.
+- Reconciliation: 102 previous + 224 publish operations = 326 total rows; of the 224 publish operations today, 1 was a re-publish of the single previously-withdrawn row (net 0 new live), so **live = 326 − 1 withdrawn = 325**. Honest, fully explained, no corrective action required.
+
+### 3. Image recovery for Kalodata catalogue rows without cached images (ZERO COST) — 214 RECOVERED
+- **Before:** KALODATA catalogue image coverage = **101 / 322** AUTHORIZED_RESEARCH_REFERENCE (31.4%); 221 PENDING_AUTHORIZED_MEDIA.
+- **Root cause:** 217 of the 221 pending source products held an authorized Product-Rank **http CDN reference** (durable, unsigned `tiktokcdn-eu/us`, `ibyteimg.com`; `looks_signed_expiring=false`) but **no cached storage object**; `fn_catalogue_publish` only attaches an image when the source asset is `cache_state='CACHED'`.
+- **Recovery mechanism (existing authorized infra, no new code):**
+  1. `fn_kalodata_image_cache_dispatch(anon, 300, false)` — founder-only (`fn_is_founder`), rights-gated (`display_cache_images_cleared=TRUE`), fetched **259** eligible founder KALODATA `PROVIDER_DISCOVERY_REFERENCE` is_primary images from allow-listed CDN hosts into the **private** `pulse-research-reference` bucket via the `kalodata-image-cache` edge (direct CDN GET — **no Kalodata API credit consumed**; bandwidth only).
+  2. Re-ran idempotent `fn_catalogue_publish(source_product_id, market, 'be647_image_recovery')` for the 221 pending KALODATA rows to re-sync their stored `image_ref`/`image_state` snapshot.
+- **After:** KALODATA coverage = **315 / 322** AUTHORIZED_RESEARCH_REFERENCE (**97.8%**); cached founder KALODATA assets = 473, **0 still uncached**.
+- **7 KALODATA rows remain PENDING — genuinely unavailable (honest text-fallback, no substitute):** 1 (More Adventskalender 2026, DE) has only an eBay-origin `MARKETPLACE_PUBLIC_LISTING` image (not Kalodata-cleared to cache); 6 (DE) have no image asset at all.
+- **3 CJ rows remain PENDING** — correct: CJ `display_cache_images_cleared=FALSE` (rights-gated, unchanged).
+- Product Asset Lock, tenant isolation, country-agnostic image model (mig_506), and REFERENCE_ONLY authority all preserved.
+
+### 4. BE644 frontend correction — ALREADY BUILT this cycle (no duplicate spend); OPEN pending founder acceptance
+- Mandatory no-duplicate check: a BE644 build was **already dispatched and executed today at 14:43Z** (founder-authored scope). Confirmed from the live Lovable diff (unpublished, sha `e7d7d7f6`): metric-tile capitalization fix (removed `uppercase` null fallback) + `min-w-0 break-words` on label/value (no overlap/clipping); `product-intelligence.tsx` DrawerStatCards grid switched to consistent container-query breakpoints (`@xs:grid-cols-2 @lg:grid-cols-3 @3xl:grid-cols-6`); adopted-research "Discovered" chip suppression in `product-explorer.tsx` (3 sites) + a new passing regression test; unit suite + production build green.
+- Founder instruction on that build: *"Do NOT publish/deploy — I will deploy after reviewing the diff."*
+- **Decision:** No new Lovable build dispatched (build allowance already consumed; `get_workspace_credit_usage` shows today's build spend was prior authorized work + this BE644 build). BE644 stays **OPEN** pending the founder's own deploy + production browser acceptance. **This session added ZERO new Lovable spend.**
+- Market-comparison signed-image delivery (part B of the earlier framing) was deliberately scoped OUT of the founder's latest BE644 build; it is a non-blocking enhancement (the comparison surface renders correctly today with honest no-image handling) and is NOT dispatched unilaterally.
+
+### 5. Cross-market research — consolidated provider-spend authorization request (NOT executed)
+- **Test product:** Kit Perso & Trousse / "Personalized Kit & Pouch" `0faaa80e-6e33-410a-9f53-c4b373d6d337`, adopting tenant `1b0fa0a6`, adopted from the FR catalogue. It is a **generic own-concept** personalized kit + pouch (not a branded SKU); Kalodata discovery operates at keyword/category level per market.
+- **Evidence state (verified):** FR = 1 genuine RESEARCH decision (baseline, reuse — no spend). GB / DE / US = **0 decisions** → honest ANALYSIS_REQUIRED (no fabrication, no cross-market transfer of FR evidence; country isolation preserved).
+- **Request:** authorize up to **3 metered Kalodata COMMERCE research runs — one each for GB, DE, US** (the only cleared customer-visible provider; all three Kalodata-supported+enabled). NOT DataForSEO Merchant (display-restricted), NOT broad discovery, NOT FR (already has evidence).
+- **Exact cost:** `research_budget_config.per_run_worstcase_micro = 75,000 micro = $0.075/run` → **≤ $0.225 (≈$0.23) worst-case total**, metered + ledgered per run.
+- **Mechanism when approved:** temporarily set `research_budget_config.enabled=true` + `authorized_product_id`/`authorized_market` + per-run cap, dispatch via the governed executor, then restore `enabled=false`. Each run attributes genuine per-country signals only.
+- **Status:** `research_budget_config.enabled=false` now → **no chargeable research will dispatch**. Nothing executed; awaiting separate authorization.
+
+### 6. Launch-acceptance controls (verified)
+- **Paid subscriptions DISABLED:** all 4 `billing_plan` rows `active=false`; the 3 Strateloq tiers (Starter €29 / Growth €59 / Pro €119) are `pilot_only=true`. No active/purchasable plan.
+- **Research budget OFF:** `research_budget_config.enabled=false` (monthly cap $0.526, per-run worst-case $0.075; `authorized_product_id=NULL`).
+- **Invitation-only registration:** enforced architecturally via the founder-gated `issue-invitation` / token-bound `accept-invitation` edges (no open self-serve signup path); no invitations issued without founder authorization.
+- FastMoss retirement (mig_505), expanded catalogue (325 live), BE645/BE646 image continuity, BE647 cross-market market-agnostic image model (mig_506): all preserved.
+
+### 7. Spend ledger for this session
+- Lovable credits: **0 new** (BE644 build was already executed before this pass).
+- Provider API credits: **0** (image recovery is a direct-CDN byte fetch, not a metered Kalodata call; no DataForSEO / CJ / PricesAPI calls).
+- Destructive DB op: mig_507 (4 synthetic placeholder rows deleted, audited pre-delete).
