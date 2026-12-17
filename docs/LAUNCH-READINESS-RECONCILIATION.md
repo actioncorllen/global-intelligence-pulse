@@ -4753,3 +4753,58 @@ To lift GB/US above confidence NONE (or add FR/DE where a native listing exists)
 
 ### Spend ledger (BE658)
 Lovable **0**, provider **$0**, no migrations/integrations/flag changes this pass; paid subscriptions disabled; invitation-only; extension deferred (not started).
+
+---
+
+## BE659 — targeted Kalodata research EXECUTED (founder-authorized ≤$0.15 / ≤2 calls) + full subscriber journey validation
+
+Founder authorized (BE659) a maximum $0.15 / ≤2 chargeable Kalodata calls on the existing discovered product **c1199541 "Jesus Projection Light / Cross Projection" in GB and US only**, subject to successful preflight. Preflight passed; both calls executed; spend locked back down. Reuse-first; no new integration/migration/flag change; paid subscriptions remain disabled; invitation-only preserved; extension remains deferred.
+
+### Preflight (all conditions satisfied before any dispatch)
+1. **Exact market-specific native listing ids verified from stored published records (not assumed):**
+   - GB listing `1730030557332085014` on `c1199541` (extended.market=GB, kalodata_metrics.market=GB/GBP) → published GB catalogue `f6bbf6bf`.
+   - US listing `1732937714272211045` on sibling `dbaefa13-5166-4bdd-b913-ca4b0e6d622d` (extended.market=US, kalodata_metrics.market=US/USD) → published US catalogue `6598e5de`.
+   - Each native id was paired **only with its own market** in the detail calls (no cross-market id assumption).
+2. **Same underlying product — confirmed at category level:** both listings sit in the **identical Kalodata category hierarchy L1 604968 / L2 872456 / L3 893576**, same launch date (2026-12-09), both `is_physical_sellable`. Classification: **SAME GENERIC PRODUCT, market-specific listings.** SKU-identical not assertable (detail descriptions returned empty `[]`; no attributes/variants/GTIN; prices differ £14.84 vs $46.34) — stated honestly, not overclaimed.
+3. **Endpoint / cost / consumption confirmed:** `kalodata-product-detail` (Open Center `tiktok/product/detail`), **1 internal discovery credit per call**, GB + US both `supported AND enabled` in `discovery_provider_market_config`. Persistence by the existing `fn_persist_kalodata_product_detail` (REFERENCE_ONLY; tenant-isolated ownership check).
+4. **Dispatcher capability — NOT assumed; verified honestly.** The general customer research dispatcher (`fn_research_request_core` → `fn_research_dispatch`) contains **no Kalodata routing** (confirmed by source inspection — it routes DataForSEO/Meta/TikTok/CJ/eBay). Kalodata targeted product-detail is dispatched by a **dedicated governed metered path**: `fn_kalodata_run_product_detail` → `fn_kalodata_op_reserve` (discovery-credit metered) → `fn_discovery_refresh_authorize` (`provider_call_budget` capacity gate) → `fn_kalodata_op_fire` (single-use nonce + pg_net → edge → persist → settle). No safe routing *correction* was required to execute the authorized calls; the capability already exists via this path. (Architecture note recorded: Kalodata is a founder/subscriber **refresh-credit** provider, not a general-dispatcher provider — the subscriber-facing readers consume the resulting evidence provider-agnostically.)
+5. **Persistence target confirmed:** under the subscriber tenant `1b0fa0a6-c842-4b95-bf1e-4406807cb727`, against the adopted copy + its market.
+
+### Genuine subscriber journey executed (test subscriber `1b0fa0a6`, entitlement TRIALING/active)
+1. Selected the existing published product from the shared catalogue (GB `f6bbf6bf` + US `6598e5de` — same generic product, two market listings).
+2. **Adopted into My Research** via the real `fn_catalogue_adopt` (as the subscriber): GB copy `f186631a-0532-4146-90f1-0eecac02b518` (native `1730030557332085014` carried via mig_509), US copy `22975cee-84d6-4540-9cca-a8341a4b3c32` (native `1732937714272211045` carried). Native identity + metrics + source-market carried; ADOPTED_RESEARCH decision seeded at confidence NONE (never auto-promoted); tenant-isolated.
+3. **Researched independently in GB and US** — exactly 2 metered governed calls:
+   - GB: `fn_kalodata_run_product_detail('GB', f186631a, 1730030557332085014, …)` → request `975285e7`, **SETTLED**, persisted detail `product_id=1730030557332085014`, master image EU CDN (`tiktokcdn-eu`).
+   - US: `fn_kalodata_run_product_detail('US', 22975cee, 1732937714272211045, …)` → request `a4d499d4`, **HTTP 200, SETTLED**, persisted detail `product_id=1732937714272211045`, master image SG CDN (`ibyteimg`).
+4. **Persisted** under the correct subscriber + product + country (ownership check passed on both; REFERENCE_ONLY).
+5. **Recompute via existing engines:** `fn_market_comparison` (as subscriber) renders both markets, surfaces the mig_508 REFERENCE_ONLY research image (`image_status=DISPLAY`, `display_cleared=true`, `commercial_cleared=false`), and returns both countries `ANALYSIS_REQUIRED` / `score_verified=false`. **Subscriber-facing reader confirmed to consume + display the acquired evidence + image.** Country-isolation note emitted ("evidence never transferred across markets").
+6. **Stronger-opportunity determination: NONE DECLARED.** Both markets `score_verified=false`, confidence NONE. No profitable/best-market verdict manufactured.
+
+### Before → after evidence (per market; honest UNKNOWN where unobserved)
+| Field | GB before → after | US before → after |
+|---|---|---|
+| Demand (units, 7-day provider est.) | 139 → 139 (unchanged) | 405 → 405 (unchanged) |
+| Revenue (GMV, 7-day provider est.) | £2,062.67 → £2,062.67 | $18,766.05 → $18,766.05 |
+| Sales/revenue growth | −48.2% → −48.2% | −33.95% → −33.95% |
+| Local selling price | £14.84 → £14.84 | $46.34 → $46.34 |
+| Observed sellers | UNKNOWN → UNKNOWN (seller_id/name null) | UNKNOWN → UNKNOWN |
+| Competition / saturation | UNKNOWN → UNKNOWN (not returned by detail) | UNKNOWN → UNKNOWN |
+| Social attention | video-channel GMV split stored → unchanged | video + showcase split stored → unchanged |
+| Product detail (NEW) | none → category 604968/872456/893576 + master image (EU CDN) | none → same category + master image (SG CDN) |
+| Evidence confidence (scored) | NONE → NONE | NONE → NONE |
+| Opportunity classification | WATCH / INSUFFICIENT → WATCH / ANALYSIS_REQUIRED (not promoted) | WATCH / INSUFFICIENT → WATCH / ANALYSIS_REQUIRED (not promoted) |
+| Supplier / profitability | not available → not available (Kalodata is not a supplier source) | not available → not available |
+
+Directional (non-verdict) read: the US listing shows a materially larger provider-ESTIMATE market (≈9× GMV in local currency, ~3× units, ~3× price point) and declines more slowly (−34% vs −48%). This is **not** a verified stronger-opportunity verdict — both are provider estimates, both recently launched (8 days), both declining, both at confidence NONE.
+
+### Precise remaining evidence dependency (why it stays WATCH / ANALYSIS_REQUIRED)
+The Kalodata `product/detail` endpoint supplies product **identity / category / image** and (via the rank lane, already stored) provider-ESTIMATE GMV/units/price/growth — it does **not** supply the scored-confidence inputs the evaluation engine requires: verified sales, independent search demand, seller counts, competition/saturation, advertiser activity, local competitor-price spread, or supplier/landed economics. `fn_persist_kalodata_product_detail` writes to `extended.kalodata_detail` (+ reference image); it does **not** write `product_market_evaluations` confidence/score. To reach a verified best-market verdict for this product needs independent demand/competition evidence (e.g. DataForSEO search-demand — a separate authorized provider/path) folded into the scored evaluation. No further Kalodata call changes this.
+
+### Spending controls — restored immediately after execution
+- **Provider calls:** exactly **2 Kalodata `tiktok/product/detail` calls** (1 GB + 1 US). No retries (no automatic chargeable retry path invoked).
+- **Actual expenditure:** **2 Kalodata discovery credits** ($0.075 per-run worst-case each → **≤ $0.15 total**, within the authorized ceiling). Lovable **0**. All other providers **$0**.
+- **Ledger:** GRANT +1, +1 → RESERVE −1, −1 → SETTLE 0, 0 → subscriber discovery-credit balance **net 0** (no residual/phantom credits).
+- **Budget restored:** both bounded `provider_call_budget` rows (`be659-gb`, `be659-us`) set `active=false`. `fn_discovery_refresh_quote` now returns INSUFFICIENT_CREDITS + PROVIDER_NOT_AUTHORIZED for this subscriber → **no further Kalodata spend possible**. `research_budget_config` untouched and remains `enabled=false` (it governs the DataForSEO path, not Kalodata).
+- Tenant isolation preserved; research-only image restrictions intact (REFERENCE_ONLY, commercial_cleared=false); invitation-only + consent unchanged; paid subscriptions disabled; extension not started.
+
+### Preserved (not repeated): a801beb (BE644 hero-card EDIT1+2), mig_508 (comparison research-image), mig_509 (adoption native-identity carry). The single remaining FE build (comparison header signed-image wiring + metric-card verification + regression + production build + deploy) stays pinned until Lovable credits are available.
