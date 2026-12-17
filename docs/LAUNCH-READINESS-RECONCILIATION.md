@@ -4639,3 +4639,38 @@ Single coordinated pass executing the final consolidated instruction. No duplica
 - Lovable credits: **0 new** (BE644 build was already executed before this pass).
 - Provider API credits: **0** (image recovery is a direct-CDN byte fetch, not a metered Kalodata call; no DataForSEO / CJ / PricesAPI calls).
 - Destructive DB op: mig_507 (4 synthetic placeholder rows deleted, audited pre-delete).
+
+---
+
+## BE647-FINAL-2 — BE644 corrective build + research preflight + beta acceptance (2026-12-17)
+
+### 1. BE644 corrective build (the FOUR hero metric cards) — EDITS 1+2 LANDED; EDIT 3 BLOCKED
+Reconciliation: the prior build `e7d7d7f6` corrected a DIFFERENT grid (the six-card second grid) and left the four hero cards (Market Price, Observed Sellers, Revenue Growth, Competition) at `@lg:grid-cols-4` — the cramped 4-across that the founder's screenshot showed broken. Root cause confirmed in source: `product-intelligence.tsx` `DrawerStatCards` first grid (line 858) = `grid grid-cols-1 gap-2 @xs:grid-cols-2 @lg:grid-cols-4`.
+- **Done — Lovable commit `a801beb` (0.93 credits; within the ≤3-credit cumulative allowance):**
+  - `product-intelligence.tsx`: the four hero cards' grid → `grid grid-cols-1 gap-3 @sm:grid-cols-2` → single-column on narrow/mobile, fixed **2×2** otherwise, never 3/4-across. The six-card grid below is untouched.
+  - `metric-tile.tsx`: label and value `break-words` → `break-normal hyphens-none` → whole words wrap only at spaces (no mid-word fragmentation). `MetricTile` already stacks icon → label → value vertically (requirement already met).
+  - The adopted-research chip change was NOT repeated (already shipped in `e7d7d7f6`).
+- **EDIT 3 (market-comparison header signed image) — NOT landed, genuinely blocked:**
+  - The Lovable **workspace ran out of credits** mid-build (`completion_reason: out_of_credits`) before EDIT 3 or the test/build run.
+  - Newly discovered dependency: the market-comparison contract (`src/lib/market-explorer/contract.ts`) exposes only a plain `image_url` + provenance — **no research-image asset id**, which `useResearchImage` / `fetchSignedResearchImageUrl` requires. So EDIT 3 is NOT a pure-FE change: the comparison RPC/contract must first surface the product's research-image asset id (backend/contract), then the header can reuse the signed-image path. This is a small backend+FE follow-up, not a one-line FE tweak.
+- **Not verified:** unit suite + production build did not run after the edits (credits exhausted). No publish/deploy (founder-controlled).
+- **Exact founder deploy action:** in the Lovable editor (project 12db6c84…), review the `a801beb` diff and click Publish/Deploy; then open the product drawer on strateloq.com and confirm the four cards render 2×2 with whole words. (I did not auto-deploy: the build is unverified and deploy is founder-reserved.)
+
+### 2. Cross-market research — authorized ≤$0.23, PREFLIGHT FAILED → $0 spent (no substitution)
+Authorization accepted (≤$0.23, Kalodata, GB/DE/US, product-concept "Personalized Kit & Pouch" `0faaa80e-6e33-410a-9f53-c4b373d6d337`), "subject to preflight verification". Preflight result:
+- **Identity:** the product has **no Kalodata-native product id** (`extended.provider_product_native` / `kalodata_product_id` / `provider_product_id` all NULL). Classification: **product-concept research** (not a targeted-product record).
+- **Endpoint support:** Kalodata's targeted-product endpoints (`kalodata-product-detail`) require a native Kalodata product id → **NOT APPLICABLE** to this product. The only Kalodata call available is keyword/category **discovery** (`fn_kalodata_run_discovery`), which (a) returns OTHER comparable products in a category — presenting them as this product's evidence would be the **prohibited substitution**, and (b) runs in the **founder tenant**, so it would not bind to the subscriber's adopted product or surface in its comparison.
+- **Customer-research orchestrator check:** `fn_research_request_core`→`fn_research_dispatch` for this product does **not** route to Kalodata at all. It uses DataForSEO (search-demand, USD-budget-gated by `fn_research_budget_reserve` → **fail-closed skip** while `research_budget_config.enabled=false`), Meta/TikTok (advertising, `analyse_cleared=FALSE` → NOT_AUTHORISED), and CJ/eBay (per-provider authorize) via the n8n executor. DataForSEO is the **restricted** provider the founder said not to use for customer-visible results.
+- **Decision (honoring the founder's guardrails):** **no chargeable call dispatched.** Actual expenditure **$0.00** (within the ≤$0.23 ceiling). `research_budget_config.enabled` is and remains **false** (nothing to restore). FR's baseline is preserved and **not misrepresented** — it is one `RESEARCH` (ADOPTED_RESEARCH) decision, i.e. an adopted-research baseline, **not a verified commercial evaluation**; GB/DE/US correctly remain ANALYSIS_REQUIRED with 0 decisions.
+- **To obtain genuine ≤$0.23 cross-market evidence:** choose a **Kalodata-native** product (one carrying a native `kalodata_product_id`, of which the workspace has many) as the cross-market test product; targeted per-market Kalodata research is then supported and bindable. I can identify such a candidate on request.
+
+### 3. Final founding-member beta acceptance
+- **Consent enforcement — PRESENT:** `user_consent`, `user_terms_acceptance`, `terms_policy_version`, `onboarding_policy` tables + `fn_edge_onboarding_allowed` / `fn_member_onboarding_state` / `fn_onboarding_complete` gate onboarding on terms/policy acceptance (copyright policy recorded under L02). Live signed-in attestation is a founder browser action.
+- **Registration invitation-only — PRESENT:** founder-gated `issue-invitation` + token-bound `accept-invitation`; no open self-serve signup. No invitations issued this session.
+- **Paid subscriptions — DISABLED:** all 4 `billing_plan` rows `active=false`; Strateloq tiers `pilot_only`. Unchanged.
+- **Subscriber browser verification** (discovery → research → compare → save → monitor; four-card layout; consent prompt): remains the founder's signed-in browser action (no QA browser session available here).
+
+### 4. Spend ledger (this pass)
+- Lovable: **+0.93 credits** (BE644 corrective build `a801beb`; cumulative BE644 corrective spend 0.93, within ≤3). Workspace balance then hit zero (external blocker for EDIT 3 + test/build).
+- Provider API: **$0.00** (research preflight failed its gate; no Kalodata/DataForSEO/CJ/PricesAPI call).
+- No migrations, no new integrations, no licensing/flag changes, paid subscriptions still disabled.
