@@ -4483,3 +4483,43 @@ Tenant isolation (asset row private to adopter; signed-ref edge enforces tenant+
 Signed-in browser verification on strateloq.com: open My research (FR) → both adopted products now show their product image in Grid, Table and the detail drawer; persists after refresh. (Cannot sign in from this session.) No Lovable build required — FE already handles the `SELF_HOSTED_SIGNED` contract.
 
 **Files:** `supabase/migrations/mig_504_be645_adopted_image_continuity.sql`
+
+---
+
+## §BE646 — Multi-provider discovery & release verification (read-only) — 2026-12-17
+
+Founder observation: customer workspace appears to contain only Kalodata products. Establish actual per-provider contribution using stored evidence + deployed functions. No spend, no new integrations, no Lovable, no paid calls.
+
+### Finding (root cause)
+The customer-visible shared catalogue is governed by `catalogue_source_rights.display_derived_cleared` at both publish (`fn_catalogue_publish` → `RIGHTS_NOT_CLEARED` if false) and read (`fn_catalogue_browse` joins rights and filters `display_derived_cleared=true`). Only **KALODATA** and **CJ** are `display_derived_cleared=TRUE`. Every other provider is fail-closed (licensing). So only Kalodata (+1 CJ) is customer-visible — correct licensing behaviour, **not** a technical defect and **not** a Kalodata hard-requirement.
+
+### Provider × discovery × release matrix (commerce_products → platform_catalogue)
+| Provider (canon) | display_derived_cleared | Discovered | With decision | Published (customer-visible) | Cleared-but-unpublished | Exclusion reason |
+|---|---|---|---|---|---|---|
+| KALODATA | TRUE | 497 | 497 | 101 | 396 | none (cleared); 396 awaiting founder publication curation |
+| DATAFORSEO_MERCHANT (Google Shopping/Amazon public listings) | FALSE | 160 | 160 | 0 | 0 | **LICENSING** — upstream merchant display/redistribution rights unconfirmed (reference-only until legal sign-off); + customer_source_release 5/5 released=false |
+| FASTMOSS | FALSE | 47 | 47 | 0 | 0 | LICENSING (redistribution unconfirmed) + provider retired |
+| CJ | TRUE | 10 | 6 | 1 | 9 | none (cleared); supplier-side; 9 awaiting curation; images not cleared (text-only) |
+| DATAFORSEO (search-volume demand) | FALSE (stored; note claims TRUE 2026-12-11) | 9 | 9 | 0 | 0 | demand intelligence, not a product origin; display flag FALSE |
+| REDDIT | FALSE | 10 | 4 | 0 | 0 | LICENSING (redistribution unconfirmed) |
+| INDUSTRY_BLOG | FALSE | 1 | 0 | 0 | 0 | not display-cleared; no decision |
+
+Discovered-by-country (commerce_products): KALODATA DE147/US136/GB133/SG20/IT19/MY10/ES10/FR10/PH10; DATAFORSEO_MERCHANT GB47/US25/DE25/AU23/SG21/IE19; DATAFORSEO DE6/GB3; FASTMOSS GB28/DE19; CJ US1+5(no market); REDDIT GB10; INDUSTRY_BLOG GB1.
+Published-by-country (platform_catalogue, live): KALODATA US28/GB15/DE14/IT13/SG12/ES6/PH5/FR4/MY3 (+1 US withdrawn); CJ US1. **Zero DataForSEO.**
+
+### Answers
+1. **Per-provider genuine products**: see matrix (Kalodata 497, DFS-Merchant 160, FastMoss 47, DFS-demand 9, CJ 10, Reddit 10, blog 1) — all owned by a single tenant (founder); none yet originate in a subscriber tenant except the 2 adopted Kalodata FR copies (BE581/BE645).
+2. **Eligible / released / restricted / awaiting**: Released (customer-visible) = 101 Kalodata + 1 CJ. Eligible-but-unreleased (cleared, awaiting publication) = 396 Kalodata + 9 CJ = 405. Restricted (licensing) = 160 DFS-Merchant + 9 DFS-demand + 47 FastMoss + 10 Reddit + 1 blog = 227. Awaiting evidence (no decision row) = ~12 (Reddit 6, CJ 4, blog 1, none 1).
+3. **DataForSEO Google/Amazon Merchant acquired genuine products?** YES for Google Shopping merchant — 160 genuine products across GB/US/DE/AU/SG/IE. DataForSEO Amazon Merchant/Amazon Labs/Clickstream/Trends rights rows exist (added 2026-12-16) but are configured analyse/internal-only and have **not** populated any customer-product rows.
+4. **Exact reason each DataForSEO cohort is excluded**: DFS-Merchant (160) → LICENSING (display rights unconfirmed) + release gate closed — NOT identity/images/evidence/technical. DFS-demand (9) → it is search-volume demand intelligence, not a product origin; display flag FALSE. Amazon Labs/Merchant/Clickstream/Trends → internal derived analytics only by rights (not subscriber-facing).
+5. **Independent DataForSEO route without restricted upstream?** DataForSEO's authorized dimension is derived **demand** (search volume); it can enrich a customer-visible product but cannot by itself originate a customer-visible product. The product-bearing routes (Google/Amazon Merchant) are precisely the licensing-blocked ones. → No standalone customer-visible DataForSEO products without resolving the upstream merchant display licence.
+6. **Other authorized providers independent of Kalodata?** **CJ** (display_derived_cleared=TRUE) can and already does (1 published row); 9 more CJ are eligible-but-unpublished. BrightData / PricesAPI / DataForSEO-demand are intelligence/enrichment layers (or candidate_source_enabled=FALSE), not enabled independent product origins.
+7. **Does architecture unnecessarily require a Kalodata image or Kalodata-origin record?** NO. `fn_catalogue_browse` / `fn_catalogue_publish` key on `source_provider` + `display_derived_cleared` generically; image is optional (no authorized image → `image_state=PENDING_AUTHORIZED_MEDIA`, still listed). A CJ row with no cleared image is already present. No Kalodata lock-in.
+
+### Demonstrated technical defects
+**None.** Single-provider appearance = (a) licensing gate (only Kalodata+CJ cleared) + (b) founder-gated publication curation (only 101/497 Kalodata, 1/10 CJ published). Both are intended controls. No rights flag changed; no licensing bypassed.
+
+### Options for the founder (no code/spend required by this task)
+- Broaden customer catalogue **today** within existing licence: publish more of the 396 cleared Kalodata and 9 cleared CJ products via `fn_catalogue_publish` (founder curation action).
+- DataForSEO Merchant breadth (160 products) stays blocked until the GPD.01 upstream merchant-display licensing decision is resolved (external/legal) — then flipping `DATAFORSEO_MERCHANT.display_derived_cleared` would make them publishable with the existing provider-agnostic pipeline.
+- Reconcile the `DATAFORSEO` (demand) rights note (claims cleared 2026-12-11) vs the stored `display_derived_cleared=FALSE` — founder/legal decision, not changed here.
