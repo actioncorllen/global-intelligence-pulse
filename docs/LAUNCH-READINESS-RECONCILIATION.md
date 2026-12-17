@@ -4674,3 +4674,50 @@ Authorization accepted (≤$0.23, Kalodata, GB/DE/US, product-concept "Personali
 - Lovable: **+0.93 credits** (BE644 corrective build `a801beb`; cumulative BE644 corrective spend 0.93, within ≤3). Workspace balance then hit zero (external blocker for EDIT 3 + test/build).
 - Provider API: **$0.00** (research preflight failed its gate; no Kalodata/DataForSEO/CJ/PricesAPI call).
 - No migrations, no new integrations, no licensing/flag changes, paid subscriptions still disabled.
+
+---
+
+## BE647-FINAL-3 — comparison-image backend + adoption-identity fix + cross-market selection + beta acceptance (2026-12-17)
+
+Zero Lovable spend, zero provider calls. Two backend migrations applied + verified; regression green; FE wiring prepared; revised research authorization presented.
+
+### 1. Comparison-image backend dependency — DONE (mig_508)
+- `fn_market_comparison` and `fn_product_country_explorer` now expose a product-level REFERENCE_ONLY research image, resolved with the SAME predicate + output shape `fn_product_explorer` uses, so the id is exactly what the signed-ref edge authorises.
+- Verified on `0faaa80e` (FR/GB/DE/US): `image_status=DISPLAY`, `image.asset_id=04cfc63b-62ce-4790-8b6b-e33545d08baf`, `delivery_mode=SELF_HOSTED_SIGNED`, `resolve_endpoint=kalodata-research-image-url`, `authority=REFERENCE_ONLY`, `display_cleared=true`/`commercial_cleared=false`, source KALODATA/PROVIDER_DISCOVERY_REFERENCE; 4 per-country rows preserved.
+- Preserved: tenant ownership (`i.tenant_id=p_tenant`), rights enforcement, Product Asset Lock (edge re-authorises tenant+product at mint), attribution, and country-specific COMMERCIAL EVIDENCE isolation (image is product-level/market-agnostic, NOT evidence; per-country decision/score/price rows untouched). Fail-closed TEXT_FALLBACK when no eligible asset.
+- **Exact remaining FE wiring (ready for when Lovable credits return; no metric-card rework — that is `a801beb`):** in the market-comparison view (`src/components/market-explorer/product-country-explorer.tsx`), read the new top-level `image` from the `fn_market_comparison` / `fn_product_country_explorer` payload (decode in `src/lib/market-explorer/contract.ts`), and when `image.delivery_mode==='SELF_HOSTED_SIGNED'` pass `image.asset_id` to the EXISTING `useResearchImage(assetId)` hook (`src/hooks/use-research-image.ts`), rendering the signed URL in the comparison header exactly as `reference-image-gallery.tsx` / `DrawerCoverHero` do; on missing/forbidden/unavailable keep the honest "No reference image available" placeholder. No new provider, no substitute, REFERENCE_ONLY.
+
+### 2. Cross-market research — root cause fixed + genuine candidates selected; revised authorization presented (NOT executed)
+- **Root cause = adoption metadata defect (fixed, mig_509).** The source founder product `fe991083` carries a verified native `kalodata_product_id=1729966808434579975` + `kalodata_metrics`, but `fn_catalogue_adopt` built the adopted copy's `extended` minimally and dropped them. `fn_catalogue_adopt` now carries the source record's native identity + metrics into the adopted copy (reused, never invented); existing adopted copies backfilled. Verified: `0faaa80e` now has native id `1729966808434579975` + metrics; **0 KALODATA adopted copies still missing a native id**; the adopted-research DECISION is UNCHANGED (RESEARCH / ADOPTED_RESEARCH / confidence NONE) — carrying the id does NOT upgrade the evaluation, so the FR baseline is never misrepresented. Regression: adopt-carry 3/3, product_image/gallery/catalogue-publication green, discovery_media 7/7.
+- **Market-identity caveat (honoured):** `1729966808434579975` is the **FR** listing id; it does NOT identify the product in GB/DE/US. A TikTok-Shop/Kalodata native id is market-specific, so cross-market validation uses a distinct native-id product per market (never one id assumed across markets); independent per-market evidence preserved.
+- **Independently selected Kalodata-native candidates (strongest by GMV per market, each with its own native id):**
+  - GB — "FYNE Friday 3 FOR £25" · native `1729917154493962623` · GMV ~£236,539 · 16,898 units · catalogue `22dfdf1b-18fa-4376-a792-227c499e92ea`
+  - DE — "More Adventskalender 2026" · native `1729939614720039802` · GMV ~€240,488 · 1,849 units · catalogue `7d2b9436-dc2a-4104-b0ce-e073da972690`
+  - US — "Boggs N' Ends - Sale" · native `1732847717719511578` · GMV ~$451,652 · 17,407 units · catalogue `e877839c-0038-489f-867f-7b944564ca9b`
+  (These are the top-GMV native-id listings per market; several are promo/bundle listings — a cleaner single-SKU per market can be substituted from the same catalogue without changing the mechanism.)
+- **REVISED authorization request (precise; NOT executed — the $0.23 was approved for Personalized Kit & Pouch GB/DE/US, which the preflight disqualified):**
+  - Provider/endpoint: **Kalodata**, targeted **product-rank/detail by native id** (`kalodata-product-detail` / `fn_kalodata_op_fire`) — supports genuine per-market targeted research because each product has its own native id in its own market.
+  - Scope: the 3 products above, **one metered call each in its own market** (GB, DE, US) — 3 calls total; no broad discovery; Kalodata only (no restricted DataForSEO in customer-visible results).
+  - Cost: `research_budget_config.per_run_worstcase_micro = 75,000` → **≤ $0.225 (≈$0.23) worst-case total**, metered + ledgered per call.
+  - Mechanism on approval: temporarily set `research_budget_config.enabled=true` + authorized_product/market + per-run cap, execute each market once (no auto-retry, no substitution), then restore `enabled=false`; verify genuine per-market evidence, persistence, comparison and country isolation.
+  - Status: `research_budget_config.enabled=false` now → nothing can dispatch; awaiting explicit approval of THIS revised scope.
+
+### 3. BE644 deployment readiness
+- `a801beb` preserved (hero cards 2×2 + whole-word wrapping). Zero-cost source validation: the two edits are confirmed present in the Lovable working tree (metric-tile `break-normal hyphens-none`; `product-intelligence.tsx` hero grid `@sm:grid-cols-2`). Not deployed (founder-reserved; build unverified because the workspace ran out of credits before tests/build ran).
+- When Lovable credits return: run ONE build that completes ONLY (a) the comparison-image wiring in §1 above and (b) the unit suite + production build verification. No duplicate metric-card build.
+
+### 4. Final founding-member beta acceptance
+- **Consent enforcement — present:** `user_consent` / `user_terms_acceptance` / `terms_policy_version` / `onboarding_policy` + `fn_edge_onboarding_allowed` / `fn_member_onboarding_state` / `fn_onboarding_complete` gate onboarding on terms/policy acceptance.
+- **Invitation-only registration — present:** founder-gated `issue-invitation` + token-bound `accept-invitation`; no open signup; no invitations issued.
+- **Paid subscriptions — DISABLED** (all `billing_plan` rows inactive; Strateloq tiers pilot-only). **Research budget — OFF.**
+- **Founder browser checklist (signed-in; the remaining human acceptance):**
+  1. Sign in as a founding-member subscriber (invitation-only path); confirm no open self-serve signup.
+  2. Onboarding requires accepting the copyright/terms policy before the workspace unlocks (consent gate).
+  3. Product Discovery: catalogue browses; product cards show the Kalodata reference image where available, honest text-fallback otherwise.
+  4. Open a product drawer: the four metric cards (Market Price / Observed Sellers / Revenue Growth / Competition) render **2×2** (single-column on mobile) with whole, readable words — after deploying `a801beb`.
+  5. Compare Countries: the header shows the product reference image — after the §1 FE wiring build; each country card is its own evaluation (honest ANALYSIS_REQUIRED where unevaluated).
+  6. Save → Saved → Monitor works; adopted products appear in My research immediately.
+  7. No billing/upgrade/paid path is reachable (subscriptions disabled); no Create-Ad / Creative founder-only surfaces appear for subscribers.
+
+### 5. Spend ledger (this pass)
+- Lovable: **0**. Provider API: **$0** (research not executed). Backend: mig_508 + mig_509 (both non-destructive; function replaces + one metadata backfill UPDATE). No new integrations, no licensing/flag changes, paid subs still disabled. The pinned Commercial Validation & Growth Intelligence Engine extension remains deferred — not started.
