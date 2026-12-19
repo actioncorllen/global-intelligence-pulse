@@ -244,7 +244,33 @@ No demonstrated failures; nothing to fix. Tenant isolation confirmed (eligible-s
 | Tenant isolation | eligible-source-but-tenant-owned fixture → `TENANT_PRIVATE` |
 | Regression (demand + merchant) | merchant_ingest, merchant_e2e, demand_sellers, **ebay_exemption (now passes, corpus 2079)**, competitor_evidence, ad_evidence, stage1_invariants, intelligence_contracts — all green |
 
-**Pending (one confirming query):** a Supabase MCP call timed out on a lock-wait while removing 3 `be662r-selftest:` fixture rows + an INVOKER sanity call; per the established pattern the statement rolled back, so those rows are likely still present (all `TENANT_PRIVATE`, not subscriber-exposed) and must be deleted + residue-confirmed next turn.
+**Pending (one confirming query):** a Supabase MCP call timed out on a lock-wait while removing 3 `be662r-selftest:` fixture rows + an INVOKER sanity call; per the established pattern the statement rolled back, so those rows are likely still present (all `TENANT_PRIVATE`, not subscriber-exposed) and must be deleted + residue-confirmed next turn. **→ RESOLVED in §15 (BE663 Package A): fixture rows deleted, residue = 0 confirmed.**
+
+---
+
+## 15. BE663 Package A — Final Shared-Pool Rights & Security Closeout (2026-12-19)
+
+Formal completion of the BE662 shared-pool reconciliation without waiting for external provider responses. No new migration required — mig_519 + mig_520 + mig_521 already implement the fail-closed correction; this is the full acceptance pass + cleanup + closeout.
+
+**1. Current state (verified).** GOLD tracker read: **11/22 ACCEPTED** (GPD.02/03/04/05/12/13/14/15/18/20/21), unchanged. Build Evidence row 668 = BE662/mig_519 (visibility trigger); row 669 = BE662/mig_520+521 (reconciliation). mig_519 column `shared_pool_display_cleared` present; both triggers live (`commerce_signals_visibility` INSERT + `commerce_signals_visibility_upd` UPDATE); `fn_stamp_commerce_visibility` SECURITY DEFINER. Controls: budget lock `enabled=false`, zero active provider budgets, `DATAFORSEO_CLICKSTREAM` all display flags false.
+
+**2. Rights determination (reused evidence, no external confirmation).** eBay Browse + Meta Ad Library have **no documented permission** authorizing direct subscriber access to their underlying records (eBay License Agreement reserves SaaS-subscriber display to written approval — none on file; Meta commercial SaaS display unconfirmed). Correction stands: `shared_pool_display_cleared=false` for both; the 2,519 raw rows re-stamped `TENANT_PRIVATE` (preserved); `sources_shared_pool_true=0` (subscriber shared pool empty = correct fail-closed state).
+
+**3. Acceptance matrix — all pass (0 provider / $0 Lovable):**
+| Test | Result |
+|---|---|
+| Direct subscriber REST | role `authenticated` reads **0** eBay, **0** Meta, **0** global `GLOBAL_SAFE` |
+| Subscriber-facing RPCs | `competitor_evidence` 6/6 (eBay excluded), `ad_evidence` 16/16 (Meta/TikTok NOT_AUTHORISED) |
+| Founder / service-role | service role reads all eBay/Meta (**2705** total; internal research preserved) |
+| INSERT / UPDATE / UPSERT / re-ingestion | global eBay + Meta + unknown-source fixtures + UPDATE-escalation → **all TENANT_PRIVATE** |
+| Rights revocation enforcement | flag-false source → fresh ingest forced `TENANT_PRIVATE` |
+| Country / tenant isolation | tenant-owned eligible-source fixture → `TENANT_PRIVATE`; selftests show cross-tenant rejected + per-country isolation |
+| Demand/merchant/competitor/advertising regression | merchant_ingest, merchant_e2e, demand_sellers, ebay_exemption (corpus 2079), competitor_evidence, ad_evidence, stage1_invariants, intelligence_contracts — **all green** |
+| Zero test-fixture residue | be662/be663 selftest rows deleted; residue = **0** |
+
+No demonstrated defect remained (the one eBay-selftest expectation defect was fixed in mig_521 and re-verified green here).
+
+**4. Closeout.** Package A COMPLETE. GOLD **11/22** preserved; GPD.06 OPEN; subscriber Clickstream DISABLED; budget locks + zero provider budgets intact; canonical scoring unchanged. $0 provider / $0 Lovable; no duplicate enquiries, no new integrations. **Remaining external dependency (does not block this fail-closed closeout):** eBay/Meta subscriber display can be re-enabled only on written eBay approval / confirmed Meta commercial-display terms. Build Evidence row 670. Package B (Intelligent Product Screening — LEAN.01/04/07) NOT started, pending founder review of Package A.
 
 ### 14.4 Closeout
 GOLD unchanged **11/22**; GPD.06 commercial acceptance **OPEN**; Clickstream subscriber display **DISABLED**; standing budget lock + zero active provider budgets intact; canonical scoring untouched (`fn_canonical_product_decision` does not read `commerce_signals`). **$0 provider / $0 Lovable; no duplicate enquiries, no new integrations.** mig_520 + mig_521 applied to prod; Build Evidence row 669. eBay/Meta subscriber display remains available to re-enable **only** on documented written eBay approval / confirmed Meta commercial display terms.
