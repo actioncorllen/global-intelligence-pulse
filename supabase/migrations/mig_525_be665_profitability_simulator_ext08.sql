@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.product_scenario_simulation (
   label text,
   inputs jsonb NOT NULL DEFAULT '{}'::jsonb,
   result_snapshot jsonb,
-  created_by uuid NOT NULL DEFAULT auth.uid(),
+  created_by uuid,  -- set explicitly by fn_save_profit_scenario (= auth.uid()); no DDL-time default
   created_at timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE public.product_scenario_simulation IS
