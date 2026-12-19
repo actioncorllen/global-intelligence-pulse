@@ -148,14 +148,15 @@ BEGIN
 
   -- C12: existing profitability + eligibility regression suites green
   v_pass := coalesce((public.fn_product_profitability_assessment_selftest()->>'all_pass')::boolean,false)
-        AND coalesce((public.fn_net_profit_vs_screening_selftest()->>'all_pass')::boolean,
+        AND coalesce((public.fn_net_profit_vs_screening_selftest()->>'ok')::boolean,
+                     (public.fn_net_profit_vs_screening_selftest()->>'all_pass')::boolean,
                      (public.fn_net_profit_vs_screening_selftest()->>'pass')::boolean,false)
         AND coalesce((public.fn_high_potential_gate_selftest()->>'all_pass')::boolean,false)
         AND coalesce((public.fn_be664_lean_screening_selftest()->>'all_pass')::boolean,false);
   v_checks := v_checks || jsonb_build_object('id','C12','name','existing profitability/eligibility/screen regression green',
     'pass',v_pass,'detail',jsonb_build_object(
       'profit_assessment', public.fn_product_profitability_assessment_selftest()->>'all_pass',
-      'net_vs_screening', coalesce(public.fn_net_profit_vs_screening_selftest()->>'all_pass', public.fn_net_profit_vs_screening_selftest()->>'pass'),
+      'net_vs_screening', coalesce(public.fn_net_profit_vs_screening_selftest()->>'ok', public.fn_net_profit_vs_screening_selftest()->>'all_pass', public.fn_net_profit_vs_screening_selftest()->>'pass'),
       'high_potential_gate', public.fn_high_potential_gate_selftest()->>'all_pass',
       'be664_screen', public.fn_be664_lean_screening_selftest()->>'all_pass'));
 

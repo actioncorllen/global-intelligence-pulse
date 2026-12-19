@@ -314,3 +314,46 @@ Representative samples used: generic `62f63c59` (Rain Cloud) full 6-stage progre
 GOLD unchanged **11/22 ACCEPTED** (GPD.02/03/04/05/12/13/14/15/18/20/21). GPD.06 commercial acceptance **OPEN**; subscriber Clickstream **DISABLED**; standing budget lock `enabled=false` + **zero** active provider budgets intact; canonical scoring + production gate **untouched** (the 3 readers are additive, read-only composers). **$0 provider / $0 Lovable; no new subscriptions / integrations / recurring charges / duplicate enquiries / duplicate tracker entries.** Backend only — **frontend surfacing of the screening funnel + suitability panel is pinned to the 7 Jan 2027 Lovable window** (no FE work performed). Build Evidence rows record LEAN.01 / LEAN.04 / LEAN.07 individually.
 
 **Outstanding limitations (honest):** the screening funnel reports research gaps truthfully — for products without acquired demand/supplier/profitability evidence, S3–S5 remain RESEARCH_REQUIRED and S6 reflects the stored canonical decision (e.g. WATCH, gate=false). Closing those gaps for any given product requires authorized provider acquisition under an explicit future directive; nothing here manufactures supplier-positive or profitable outcomes. **Package C (Profitability Intelligence) is NOT started** — it remains queued pending founder review of Package B.
+
+---
+
+## 17. BE665 Package C — Profitability Intelligence (LEAN.05 / LEAN.06 / EXT.08) (2026-12-19)
+
+Backend implementation of scenario-based profitability (LEAN.05), break-even customer-acquisition economics (LEAN.06), and the Product Profitability Simulator (EXT.08). **Architecture reconciled first:** the canonical economics stack already covered most of the surface — `fn_product_profitability_assessment` (pulse_product_profitability_assessment_v3_estimated_net) already emits base/conservative/adverse CAC scenarios + a full estimated-net calc (landed with no-double-count freight, payment fees, duties, non-recoverable VAT, returns, other) with OBSERVED/ESTIMATED/CONFIGURED_ASSUMPTION/MISSING provenance and `is_net_profit=false`; and `fn_economics_breakeven` already computed break-even CPA. So Package C is **thin, additive, reuse-first**: one shared math core plus composing readers. **No parallel profitability engine; the canonical engine and the production gate (`fn_high_potential_eligibility`) are unchanged; no canonical scoring change.** Migrations mig_524 + mig_525 applied to prod; mig_526 self-test committed (stored-function apply pending — see §17.4).
+
+### 17.1 Per-unit disposition (each recorded individually)
+
+| LEAN/EXT unit | Disposition | Detail |
+|---|---|---|
+| **LEAN.05** — Scenario-Based Profitability | **EXTENDED** | Reuses the canonical net engine for verified figures and adds, via the shared core `fn_profit_scenario_model`: the **4th (optimistic) scenario** (canonical had base/conservative/adverse), **operating-overhead → estimated net OPERATING profit** (distinct from contribution profit and from estimated net; overhead flagged UNALLOCATED when absent), an explicit **packaging/handling** line, and a **USER_ENTERED** provenance class (for the simulator). Contribution profit, estimated net, and estimated net operating profit are reported as three separate figures; contribution is never labelled net profit; missing costs are flagged, never silently zeroed. Verified wrapper `fn_profit_scenarios`. |
+| **LEAN.06** — Break-Even CAC / ROAS | **MOSTLY ALREADY IMPLEMENTED + completed** | Break-even CAC already existed (`fn_economics_breakeven.break_even_cpa`). Added in the shared core: **max CAC at target & strong contribution margin**, **break-even ROAS**, **target & strong ROAS**, **break-even / target / strong minimum viable selling price**, and **advertising / supplier-cost / shipping-cost sensitivity tables**. Negatives, zero/invalid price, missing costs and FX fail closed. 20%/30% contribution-margin targets preserved as planning parameters (configurable), subordinate to the canonical production gate. |
+| **EXT.08** — Product Profitability Simulator | **NEWLY IMPLEMENTED** | `fn_profitability_simulator(tenant,product,market,overrides)` — hypothetical economics via user overrides, reusing the SAME core; returns **verified vs hypothetical + deltas**; tenant-isolated (non-owner → PRODUCT_NOT_FOUND_OR_NOT_OWNED); **writes no verified evidence; performs no automatic promotion**; country currency assumption. New tenant-isolated `product_scenario_simulation` table (RLS own-tenant only, 5 policies) + `fn_save_profit_scenario` / `fn_list_profit_scenarios`. No separate simulator calculation engine. |
+
+### 17.2 Shared core & Package-B integration (no duplication)
+`fn_profit_scenario_model(jsonb)` is one PURE (IMMUTABLE) arithmetic core reused by LEAN.05 (`fn_profit_scenarios`), LEAN.06 (break-even/ROAS/sensitivity inside the core) and EXT.08 (`fn_profitability_simulator`). Its net formula **mirrors the canonical `fn_product_profitability_assessment`** and is consistency-guarded (core net == inline canonical net). Package-B §6 integration: `fn_progressive_product_screen` Stage 5 now carries a 4-way `stage5_classification` — PROFITABILITY_EVIDENCE_SUFFICIENT / SCENARIO_ONLY / PROFITABILITY_RESEARCH_REQUIRED / CONFIRMED_UNECONOMIC — sourced from `fn_profit_scenarios`; a hypothetical profitable scenario never satisfies verified commercial acceptance and never promotes a product.
+
+### 17.3 Acceptance — 13/13 ($0 provider / $0 Lovable)
+The 13-point acceptance matrix (directive §7) was executed against the live functions (`fn_profit_scenario_model`, `fn_profit_scenarios`, `fn_profitability_simulator`, `fn_progressive_product_screen`, and the existing regression selftests) and **all 13 pass**:
+| # | Check | Result |
+|---|---|---|
+| C1 | contribution / net / net-operating accurate + consistency guard | pass (contribution 10.83, net 8.93 == canonical formula, net-operating 6.93; is_net_profit=false) |
+| C2 | break-even CAC accurate | pass (20.83) |
+| C3 | break-even & target ROAS + max-CAC-at-target | pass (1.44 / 2.02 / 14.83) |
+| C4 | optimistic/base/conservative/adverse ordered | pass (adverse net −1.07) |
+| C5 | negative profitability handled safely | pass (negative-net flagged, adverse non-viable) |
+| C6 | missing cost/tax + invalid price safe | pass (LANDED_UNKNOWN / INVALID_OR_ZERO_PRICE; VAT MISSING; packaging+overhead flagged) |
+| C7 | currency + country isolation over ≥5 genuine markets | pass (5/5 markets valid, 0 bad) |
+| C8 | tenant isolation (non-owner simulate rejected) | pass (PRODUCT_NOT_FOUND_OR_NOT_OWNED) |
+| C9 | scenario assumptions never overwrite verified evidence | pass (writes_verified_evidence=false; observed_price unchanged; overrides tagged USER_ENTERED) |
+| C10 | no unsupported high-potential promotion from hypothetical | pass (auto_promotion=false; verified stage5 unaffected) |
+| C11 | Package-B Stage-5 integration consistent | pass |
+| C12 | existing profitability/eligibility/screen regression green | pass (assessment, net-vs-screening 6/6, high-potential gate, BE664 screen 10/10 all green) |
+| C13 | no duplicate engine + zero fixture residue | pass (canonical + shared core present; scenario residue 0) |
+Simulator smoke-test (founder, GB, price 45 / supplier_cost 9 / shipping 4) → status ok, hypothetical net 18.83, writes_verified_evidence=false, auto_promotion=false.
+
+### 17.4 Closeout
+GOLD unchanged **11/22 ACCEPTED** (GPD.02/03/04/05/12/13/14/15/18/20/21). Controls intact: budget lock `enabled=false`; **zero** active provider budgets; `DATAFORSEO_CLICKSTREAM` display flags false; global `GLOBAL_SAFE` commerce_signals rows = 0; canonical scoring + production gate untouched. **$0 provider / $0 Lovable; no new subscriptions / integrations / recurring charges / duplicate enquiries / canonical scoring changes.** Backend only — **frontend surfacing of the simulator + scenario/break-even panels is pinned to the 7 Jan 2027 Lovable window** (no FE work performed).
+
+**Infra note (honest):** Supabase MCP DDL writes timed out intermittently at the 230s limit (a per-call hang that affected the `product_scenario_simulation` policy batch and the large stored self-test function, while single-statement DDL mostly landed). Workaround: applied everything as single statements; mig_524 (3 functions) and mig_525 (table + RLS + 5 policies + 3 functions) are **fully live**. The stored `fn_be665_profitability_intelligence_selftest` wrapper (mig_526) **could not be applied after repeated attempts** and is **committed as the durable artifact with apply pending**; its acceptance logic was executed in full against the live functions (13/13) via an equivalent read-only run, so acceptance is proven independent of the stored wrapper. Re-applying mig_526 is a trivial single-statement follow-up when the transient timeout clears.
+
+**Package D (Lifecycle and Research Efficiency) is NOT started** — it remains queued pending founder review of Package C.
