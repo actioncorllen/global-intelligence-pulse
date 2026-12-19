@@ -215,3 +215,36 @@ No demonstrated failures; nothing to fix. Tenant isolation confirmed (eligible-s
 - **$0 provider / $0 Lovable; no new integrations or correspondence.**
 - **Migration:** mig_519 (file + applied prod). Build Evidence row 668 appended.
 - **Clickstream engineering work is now closed.** The §12.3 residual is resolved as a permanent control. Awaiting the outstanding licensing responses (European IP Helpdesk, IPOI, GS1 Ireland, Klarna, Affiliate.com) — no duplicate enquiries, no unrelated builds.
+
+---
+
+## 14. BE662 — Shared-Pool Rights Reconciliation (2026-12-19) · mig_520, mig_521
+
+**Discrepancy (founder-raised, correct):** mig_519 set `shared_pool_display_cleared=true` for `EBAY_BROWSE_API` and `META_AD_LIBRARY` on the rationale that those rows were *already* `GLOBAL_SAFE`. Existing accessibility is not licensing authorization. Both sources carry every commercial/display/analyse flag FALSE in the register.
+
+### 14.1 Rights determination (from the existing register — no re-audit, no new enquiry)
+- **eBay** (`EBAY_MARKETPLACE` rights_evidence): "displaying derived marketplace intelligence to SaaS subscribers, caching/display of listing images, and aggregated price/listing/seller statistics **require WRITTEN eBay approval** … All publication dimensions FALSE until written eBay approval." No written approval on file.
+- **Meta Ad Library**: "Meta platform terms for commercial SaaS display **to confirm**" — unconfirmed.
+- The `GLOBAL_SAFE` rows are raw, identifying records a subscriber can pull via REST: eBay = full listing (title, price, `image_url`, direct `item_web_url`); Meta = `ad_id`, `page_id`, advertiser page name, ad-archive link. Exactly the display the eBay agreement reserves and Meta terms leave unconfirmed.
+- **Determination: documented rights do NOT explicitly authorize subscriber access to either source → FAIL CLOSED for both.** (Subscriber exposure measured before the fix: 2,079 eBay + 440 Meta rows REST-readable, of which 2,013 eBay + 440 Meta carried raw provider links.)
+
+### 14.2 Correction (mig_520, non-destructive, reversible)
+1. `shared_pool_display_cleared` reverted to **false** for both sources (future ingestion fails closed); register `note`/`rights_evidence` updated to record the determination.
+2. Existing 2,519 `GLOBAL_SAFE` eBay/Meta rows re-stamped **TENANT_PRIVATE** (rows preserved; provenance annotated `display_gate=DISPLAY_PENDING_RIGHTS`, `gated_by=mig_520_be662`). No evidence deleted; no new permission invented; no authorized derived intelligence disabled (subscriber-facing SECURITY DEFINER readers bypass RLS and already exclude eBay via `analyse_cleared=false` / withhold Meta as `NOT_AUTHORISED`).
+3. **mig_521** corrected `fn_ebay_account_deletion_exemption_selftest`: the check `all_signals_global_safe` (which hard-coded the unauthorized exposure as an expectation) became `ebay_not_subscriber_exposed` — asserts **no** global-owned eBay signal is `GLOBAL_SAFE`, locking the fail-closed posture.
+
+### 14.3 Verification
+| Check | Result |
+|---|---|
+| Registry after fix | `shared_pool_display_cleared=true` sources: **0** (authorized shared pool empty — correct fail-closed state) |
+| At-rest | global `GLOBAL_SAFE` rows: **0**; eBay 2079 + Meta 440 → `TENANT_PRIVATE`; 2519 annotated |
+| Internal research preserved | service role still reads all eBay/Meta (2705 incl. 186 pre-existing tenant-owned) |
+| Direct REST (subscriber RLS) | **0** eBay, **0** Meta, **0** global shared rows visible |
+| Future ingestion / revocation | fresh global eBay + Meta fixtures → `TENANT_PRIVATE` (flag-revert enforced on new writes) |
+| Tenant isolation | eligible-source-but-tenant-owned fixture → `TENANT_PRIVATE` |
+| Regression (demand + merchant) | merchant_ingest, merchant_e2e, demand_sellers, **ebay_exemption (now passes, corpus 2079)**, competitor_evidence, ad_evidence, stage1_invariants, intelligence_contracts — all green |
+
+**Pending (one confirming query):** a Supabase MCP call timed out on a lock-wait while removing 3 `be662r-selftest:` fixture rows + an INVOKER sanity call; per the established pattern the statement rolled back, so those rows are likely still present (all `TENANT_PRIVATE`, not subscriber-exposed) and must be deleted + residue-confirmed next turn.
+
+### 14.4 Closeout
+GOLD unchanged **11/22**; GPD.06 commercial acceptance **OPEN**; Clickstream subscriber display **DISABLED**; standing budget lock + zero active provider budgets intact; canonical scoring untouched (`fn_canonical_product_decision` does not read `commerce_signals`). **$0 provider / $0 Lovable; no duplicate enquiries, no new integrations.** mig_520 + mig_521 applied to prod; Build Evidence row 669. eBay/Meta subscriber display remains available to re-enable **only** on documented written eBay approval / confirmed Meta commercial display terms.
