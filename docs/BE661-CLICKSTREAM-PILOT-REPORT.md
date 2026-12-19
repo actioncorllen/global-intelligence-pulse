@@ -109,3 +109,28 @@ Until all five are resolved and founder-approved, Clickstream stays **internal r
 - **Spending controls restored & verified:** `research_budget_config` = {enabled=false, authorized_market=SG, monthly_cap=$0.526, per_run=$0.075}; **zero** active `provider_call_budget` rows; pilot budget `active=false, consumed 5/6`. No recurring acquisition.
 - **Build Evidence:** new row recorded (BE661 Clickstream pilot).
 - **Migrations:** mig_515 only (committed 0323df8).
+
+---
+
+## 11. Clickstream persistence fix + technical closeout (2026-12-19, follow-on; $0 provider / $0 Lovable)
+
+The §3 retention gap is now closed. The pilot is accepted as **technical** evidence; commercial acceptance stays OPEN.
+
+**Reuse-first design (no parallel system).** Clickstream demand now persists into the EXISTING demand-evidence store `public.commerce_signals`, as a DISTINCT `signal_type='CLICKSTREAM_DEMAND'` with a distinct `dedup_key` prefix (`clickstream:<product>:<market>:clickstream_demand`), so it is never conflated with or summed into the Google-Ads `SEARCH_DEMAND` signal and the Google-demand consumers never read it.
+- **mig_516** — new writer `fn_dataforseo_clickstream_ingest` (parses `tasks[0].result[0].items[]`); reaper `fn_dataforseo_search_volume_reap` made operation-aware (routes CLICKSTREAM ops to the new writer; SEARCH_VOLUME_LIVE unchanged); dispatcher `fn_dataforseo_execute_dispatch` v6 also enqueues CLICKSTREAM ops so future calls auto-persist when a product_keyword_map is supplied.
+- **mig_517** — security correction: the `commerce_signals_visibility` trigger forces GLOBAL_SAFE (subscriber-readable) for global-tenant rows. The writer now owns rows under a **non-global founder tenant** (fail-closed: refuses null/global/non-founder owner) so the trigger stamps **TENANT_PRIVATE** — service-role + founder only, never subscriber-readable. The 50 rows first written under the global tenant were deleted and re-recovered under the founder tenant.
+
+**Fields preserved per observation:** market (country), owner tenant (authorized scope), provider + endpoint, localized keyword, observation date, current + 12-month monthly search volumes, seasonality + momentum (reused `fn_classify_seasonality`/`fn_search_momentum`), provenance. Volume labelled `ESTIMATED` (panel-derived); provenance carries `do_not_sum=true`, `display=DISABLED`, and the mig_515 upstream-provenance + calibration caveats.
+**Zero vs unknown:** item present & 0 → `OBSERVED_ZERO`; map keyword absent from response → `UNAVAILABLE`; present but non-numeric → `UNKNOWN`. Never fabricated.
+
+**Recovery (no re-paid calls).** The 150 observations were recovered at **full fidelity** directly from the still-present `net._http_response` rows (416–420), not from this report — so 12-month history is intact. Result: **50 CLICKSTREAM_DEMAND signals = 10 products × 5 markets, 150 keyword observations** (OBSERVED 99 / OBSERVED_ZERO 51). No fabrication; no chargeable API calls (0 new clickstream dispatches; $0).
+
+**Verification (all pass):** persistence (50/150); 12-month retrieval (min history length 12); country+keyword binding (e.g. DE backpack head = "rucksack" 23,830); idempotency (re-ingest → total stays 50, no duplicate); zero-vs-unknown (99/51 split); rights-gated access — **subscriber sees 0** CLICKSTREAM_DEMAND while still seeing shared SEARCH_DEMAND (34), **founder sees 50**; persistence after `net._http_response` id=416 deletion (US 10 signals / 30 obs survive); regression — reaper v3 ok, `fn_dataforseo_search_volume_ingest` unchanged, `fn_dataforseo_demand_sellers_selftest` 12/12, `fn_dataforseo_merchant_ingest_selftest` 16/16.
+
+**GPD.06:** engineering readiness advanced (independent demand pathway now durable, retrievable, country/keyword-bound, rights-gated internal). **Commercial acceptance remains OPEN** pending upstream-provenance confirmation, panel-volume calibration, independent Gmail verification of the DataForSEO reply, and remaining validation. **GOLD unchanged at 11/22; no flag flipped.**
+
+**Spend/controls preserved:** research_budget_config `enabled=false, authorized_market=SG, monthly_cap $0.526`; **zero active provider budgets**; no recurring acquisition; no top-up/subscription; Google-derived routes remain disabled.
+
+**Outstanding limitations:** (1) commercial-display prerequisites above are external/founder decisions; (2) a future clickstream call auto-persists only when its dispatch supplies a `product_keyword_map` (else the reaper SKIPs, by design — demand must attribute to a product); (3) licensing: European IP Helpdesk + IPOI contacted (awaiting response); GS1 Ireland, Klarna, Affiliate.com enquiries pending — no duplicate enquiries sent.
+
+**Migrations (this follow-on):** mig_516, mig_517.
