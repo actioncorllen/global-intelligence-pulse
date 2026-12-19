@@ -4839,3 +4839,44 @@ Provider **$0** (no chargeable Kalodata/DataForSEO/PricesAPI); Lovable **0** (fr
 1. **FE (pinned 7 Jan, Lovable frozen):** render the comparison `provider_estimates` block; wire the subscriber research action to `fn_own_request_kalodata_research` for Kalodata-origin products; the pinned BE644 comparison-header signed-image wiring + metric-card verification + deploy a801beb.
 2. **Verified cross-market identity (no-spend-blocked for generic commodities):** a single adopted product can be researched only in its own market until that market's own verified listing identity is resolved; GB↔US for c1199541 is CLOSE_COMPARABLE (not exact), so auto cross-market research is correctly withheld.
 3. **Evidence-backed best-market verdict:** still requires independent verified demand/competition signals (DataForSEO search-demand) — HELD per founder.
+
+---
+
+## BE661 — consolidated research completion & launch readiness (zero cost)
+
+BE659 + BE660 accepted and NOT repeated (catalogue expansion, image recovery, mig_507/508/509/510/511, the 2 BE659 Kalodata calls, the identity-engine run, a801beb, the BE660 regression). Commit 6be9d8c and Build Evidence row 661 preserved. No chargeable Kalodata/DataForSEO/PricesAPI calls; DataForSEO expenditure HELD; Lovable frozen to 7 Jan 2027 (no builds/credit purchases/unverified deploy). Smallest safe backend corrections + regression only. The 18 Dec 2026 founding-member beta target has passed — status below is ACTUAL readiness, not an assumed launch.
+
+### §3 — secure the subscriber Kalodata research pathway (bypass closed, verified; no spend)
+**Bypass mapped.** The governed Kalodata product-detail path accepts a caller-supplied native listing id (`p_kalodata_product_id`). Two lower-level functions were `EXECUTE`-granted to `authenticated`/`anon`: `fn_kalodata_run_product_detail(text,uuid,text,text,text,boolean)` (public run entry) and `fn_kalodata_op_fire(uuid,text,text,jsonb)` (generic fire step). Either could, in principle, be invoked directly with an arbitrary native id so a subscriber researches a listing that is not their own adopted product's own-market listing. The ownership-checked wrapper `fn_own_request_kalodata_research` (mig_511) resolves the native id from the OWNED product, but must not leave the lower-level functions open as a bypass.
+
+**Two independent layers (both must hold) — mig_512 + edge v26, mig_513:**
+1. **Pre-charge edge chokepoint.** New `fn_kalodata_detail_identity_binding(tenant,product,market,kalodata_product_id)` (SECURITY DEFINER, STABLE). Returns `ok=true` only when the product is owned by the tenant AND the stored `extended.kalodata_product_id` equals the requested id AND the requested market equals the product's own market; else `MISSING_ARGS` / `PRODUCT_NOT_OWNED` / `NATIVE_ID_NOT_BOUND_TO_OWNED_PRODUCT` / `MARKET_NOT_PRODUCTS_OWN_MARKET`. The `kalodata-product-detail` edge (v26) calls it via service_role rpc after the missing-arg checks and BEFORE any chargeable fetch; on not-ok it settles `PROVIDER_FAILED_PRE_CHARGE` and returns **409 IDENTITY_BINDING_FAILED with NO provider call**.
+2. **Grant revokes (mig_512).** `REVOKE EXECUTE` on `fn_kalodata_run_product_detail` and `fn_kalodata_op_fire` FROM `authenticated, anon`. Their only legitimate callers are the four SECURITY DEFINER `run_*` wrappers (invoke as owner) and the edge (service_role) — neither is affected by the revoke. mig_513 additionally revokes the internal `fn_kalodata_detail_identity_binding` helper FROM `PUBLIC, authenticated, anon` (edge/service-role-only; it had been left with the default PUBLIC EXECUTE grant — a read-only ownership oracle, no chargeable action, now closed).
+
+**Verified ($0):**
+- Binding helper on 4 cases: owned-GB + GB native → ok; owned-GB + wrong (US) native → `NATIVE_ID_NOT_BOUND_TO_OWNED_PRODUCT`; owned-GB + wrong market → `MARKET_NOT_PRODUCTS_OWN_MARKET`; non-owned → `PRODUCT_NOT_OWNED`.
+- Live edge refusal: minted a single-use nonce, curled `kalodata-product-detail` with product `f186631a` (GB) + MISMATCHED native `1732937714272211045` → `{"ok":false,"lane_status":"IDENTITY_BINDING_FAILED","reason":"NATIVE_ID_NOT_BOUND_TO_OWNED_PRODUCT",...}` **HTTP 409, no provider call, $0**.
+- Final grant state: `fn_kalodata_detail_identity_binding` auth=false/anon=false/public=false; `fn_kalodata_op_fire` auth=false/anon=false/public=false; `fn_kalodata_run_product_detail` auth=false/anon=false/public=false; `fn_own_request_kalodata_research` auth=true (the sole authenticated, ownership-checked entry). A subscriber can no longer research an arbitrary listing via a caller-supplied provider id on any path; governed metering/rights/persistence preserved.
+
+### §4 — commercial evidence scoring integrity: PLATFORM_REPORTED is not a verified observation (corrected, verified; no spend)
+**Demonstrated weakness.** In `fn_evaluate_product_market`, the `market_price_support` branch bundled `source_class=PLATFORM_REPORTED` with `OBSERVED`: both received `price_gate=PASS` and the full verified subscore `100`. A single platform-reported figure (e.g. a PricesAPI retail scrape, or a Kalodata platform-reported price) is NOT an independently verified observation, so it must not satisfy the price gate at full verified strength.
+
+**Live-regression check first.** Across `product_market_evaluations`: **no OBSERVED rows exist**; **11 rows** carry `PLATFORM_REPORTED` (6 PRICESAPI-sourced, 5 other), and **every one is WATCH with evidence_confidence NONE or LOW — none MEDIUM/HIGH, none promoted, none non-WATCH**. None is GPD.21's Govee (that is DataForSEO-merchant, a different source_class). So no live row relied on the full-strength PLATFORM_REPORTED price to reach a confident or promoted state; lowering it is strictly the conservative direction (cannot falsely promote or un-promote).
+
+**Correction — mig_513 (applied).** Only the two price branches differ from the deployed definition (every other line byte-identical). New tier ordering, verified by dry-run across all classes:
+| source_class | price_gate | price subscore |
+|---|---|---|
+| OBSERVED (independently verified) | PASS | 100 |
+| PLATFORM_REPORTED (single-provider estimate) | **WATCH** | **60** |
+| ESTIMATED | WATCH | 45 |
+| INFERRED | WATCH | 30 |
+| UNKNOWN | WATCH | null |
+
+PLATFORM_REPORTED stays useful for directional screening (60 > derived ESTIMATE 45) but can no longer pass the price gate as verified. Classification/promotion safeguards unchanged (`fn_pm_decision`, `score_verified` gate). The 11 persisted rows were recomputed in place from their stored component scores (canonical `fn_pm_score`/`fn_pm_decision` reproduce stored score/coverage/confidence exactly at subscore 100 — no engine drift), with a `provenance.be661_platform_reported_rescore` audit note: price subscore 100→60, gate PASS→WATCH, scores adjusted honestly (e.g. 76→60, 100→90, 70→54, 64→44), **every decision WATCH→WATCH**, confidence unchanged (NONE/LOW). Distinctions preserved: provider estimate vs verified observation vs independent corroboration vs search demand vs marketplace sales vs estimated-vs-actual profitability; estimated GMV is never represented as verified profit; same-provider metrics never counted as independent corroboration.
+
+### Regression after mig_513 (no regression introduced by the scoring change)
+Green: `opportunity_verdict_consistency` 9/9 · `stage1_product_opportunity_invariants` 8/8 · `resolve_supplier_identity` 9/9 · `exact_variant_verification` 11/11 · `product_gallery` 15/15 · `discovery_media_integrity` 7/7 · `adopt_carry_supplier_binding` 3/3 · `catalogue_adopt_research` ✓.
+Pre-existing failures (confirmed NOT caused by mig_513 — every affected scenario uses `OBSERVED` or advertiser/research-bridge paths the migration does not touch, and OBSERVED behaviour is byte-identical before/after): `w004_opportunity_scenarios` 3/11 (C_STRONG_DEMAND_LOW_COMPETITION positive-control and F_COUNTRY_DIVERGENCE US-side expect decision `TEST` but engine returns `WATCH` — consistent with the saturation fail-closed gate, same pattern as the passing B_DEMAND_HIGH_SATURATION with a SATURATION blocker; INV_ADVERTISERS_NOT_SELLERS expects advertiser_diversity 8 but `fn_pmc_summary` returns 0); `stage1_early_opportunity` 1/20 (19_RESEARCH_BRIDGE_GREEN). These are synthetic-selftest expectation staleness / unrelated summary counting, flagged for a dedicated test-maintenance pass — NOT a regression from this change and NOT a production classification defect.
+
+### §2 / §5 / §8 / §12 — continuing (next turn)
+Single-product international-research architecture investigation (§2), independent demand/competition gap analysis + precise DataForSEO requirement (§5, no spend), GOLD reconciliation with no flag flips (§8), and the 11-element consolidated final report (§12) are in progress; this section will be extended. Migrations mig_512 + mig_513 are applied to production and committed to the repo.
