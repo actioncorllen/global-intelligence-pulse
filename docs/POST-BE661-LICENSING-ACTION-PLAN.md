@@ -121,3 +121,42 @@ Goal: resolve verified cross-market product identity so EXACT_PRODUCT (not CLOSE
 4. **PricesAPI (GPD.10):** already commercially approved; activate on 7 Jan under separate authorization.
 5. **Preserve:** 7-Jan Lovable FE package + founder browser acceptance; deferred Commercial Validation & Growth Intelligence Engine, AI website builder, Vella/Onxen/Kimi K3/Nightlight benchmarks, founder-controlled sourcing/storefronts/Creative Studio/campaigns/profitability intelligence, EXT.01–EXT.08 — all PINNED / NOT STARTED.
 6. **Controls:** invitation-only registration, consent enforcement, paid subscriptions disabled, founder-only commercial creation — all enforced. No expenditure, no restricted-data activation, no premature launch. **$0 spent on this assignment.**
+
+---
+
+## CORRECTION (post-founder reconciliation, 2026-12-19) — prior enquiries DO exist; E1–E5 NOT sent
+
+**This supersedes section B's "NONE — new" determinations and the E1–E5 "no prior enquiry" framing.** The founder has confirmed that absence from the rights register does NOT establish absence of correspondence, and that enquiries to these providers were already submitted. The earlier conclusion was wrong. **E1–E5 are NOT sent and must not be — they would be duplicates.**
+
+### Access limitation (precise dependency — not an assumption of "no correspondence")
+To read the actual enquiries/replies I need mailbox access, and **both authorized paths are currently blocked in this session**:
+- **Gmail connector** (holds the DataForSEO enquiry, Gmail msg id `1a280c9f0ef98c43`, and any other Gmail-account threads): returns "needs you to sign in again" — OAuth re-authentication required; I cannot initiate OAuth. Affects BOTH connected Gmail accounts.
+- **Strateloq Hostinger business mailbox `support@strateloq.com`** (holds Klarna + Affiliate.com sends, and likely the Kelkoo form confirmation + GS1 threads): the Hostinger connector is provisioning-only (cannot read messages); reading requires the Hostinger Mail API at **`api.mail.hostinger.com`**, which is **NOT on this session's network allowlist** (verified: proxy `CONNECT tunnel failed, 403`). Reading it would also require a Mail API token (`mail_api-tokens_create`).
+
+I therefore report the register below from the founder's authoritative statements + the in-repo rights register + logged BE history, with **reply content / confirmed-permission fields marked PENDING MAILBOX READ** where I cannot yet read the provider's reply. I have **not** assumed any permission is absent.
+
+### §6 Provider correspondence register
+| Provider | Original enquiry date | Recipient | Existing reference | Latest response | Confirmed commercial permissions | Outstanding permissions | GOLD supported | Required next action |
+|---|---|---|---|---|---|---|---|---|
+| **DataForSEO Clickstream** (priority 1) | 2026-12-16 | legal@dataforseo.com (cc info@dataforseo.com) | Gmail msg id `1a280c9f0ef98c43` | **PENDING READ** (Gmail re-auth) | PENDING READ — register shows analyse_cleared=true; display-derived NOT yet confirmed | Derived-display to paying subscribers; historical retention; AI-assisted inference; per-country research; permitted identifiers/merchant obs; upstream provenance confirmation (independent clickstream, non-Google) | GPD.06 (+08/11 directional) | Read reply once Gmail re-auth'd; classify the 7 permission types; do NOT resend |
+| **Klarna APP** (priority 2) | 2026-12-16 | agenticproductprotocol@klarna.com (from `support@strateloq.com`) | Strateloq business mailbox | **PENDING READ** (Hostinger Mail API blocked) | PENDING READ — not in register | API access; commercial analysis + derived display; product-ID/offer/price use; per-country; retention; AI inference | §2 identity, GPD.10, GPD.16/19 | Read reply via Hostinger mailbox once reachable; do NOT resend |
+| **Affiliate.com** | (date PENDING READ) | support@affiliate.com (from `support@strateloq.com`) | Strateloq business mailbox | **PENDING READ** (Hostinger Mail API blocked) | PENDING READ — not in register | Publisher/commercial account; product-feed display; identifiers (GTIN/EAN/MPN); retention | §2 identity, GPD.10 (complementary) | Read reply once mailbox reachable; do NOT resend |
+| **Kelkoo** | (date PENDING READ) | official contact form (confirmation received) | Form submission confirmation | **PENDING READ** (Hostinger Mail API blocked) | PENDING READ — not in register | API/feed access; derived price/merchant display; identifiers; per-market; retention | GPD.10/08/11 (complementary) | Read confirmation + any reply; do NOT resubmit |
+| **GS1 (IE + UK)** | (date PENDING READ) | GS1 Ireland + GS1 UK | prior correspondence initiated | **PENDING READ** (mailbox blocked) | PENDING READ — not in register | Verified-by-GS1 / Registry access; GTIN/EAN/UPC verification licensing; display terms; coverage | §2 identity authority (backstop) | Reconcile existing IE+UK threads BEFORE any further outreach; do NOT duplicate |
+| Kalodata | 2026-11-11 (reply recovered) | Andrew Lin / Kalodata | Register + BE233 (Gmail link in matrix doc) | RECEIVED (documented) | analyse ✓; derived + raw research-display ✓; Product-Rank main images in authenticated research ✓; caching/proxy ✓ | raw resale PROHIBITED; creative/storefront/ad reuse NOT covered | GPD.02 (ACCEPTED); powers 321/324 catalogue | None — do not re-enquire |
+| PricesAPI | (PA.02) | PricesAPI | Register (PA.02 APPROVED) | RECEIVED | Commercial SaaS integration ✓; analyse ✓; display-derived ✓ | Activation pinned 7 Jan (separate authorization) | GPD.10 | Activate 7 Jan; no new enquiry |
+| CJ | BE234/235 | CJ | Register + BE234/235 | RECEIVED | analyse ✓; authenticated research-display of derived supplier/variant/price ✓; candidate ✓ | raw redistribution / image display not cleared | GPD.16/17/19 supplier side | Reuse; no new enquiry |
+| Bright Data | BE372/373 | Bright Data | Register + BE372/373 | RECEIVED (conditional) | analyse ✓; display-derived ✓ (within dataset restrictions) | restricted datasets excluded | GPD.08/10/11 | Reuse within restrictions; no new enquiry |
+| DataForSEO (Google routes: Merchant/Trends/Amazon) | BE234/235 | DataForSEO | Register + BE234/235 | RECEIVED | analyse ✓ | customer-facing display of Google-derived data WITHHELD pending GPD.01 | GPD.01/06/08/10/11 (Google-derived portion) | Hold pending GPD.01 rights decision; do not display Google-derived customer-facing |
+| eBay | BE310/311/383 | eBay | BE310/311/383 | RECEIVED | — (not cleared) | display/redistribution not cleared | optional marketplace | Reuse record; no new enquiry |
+
+### §3/§4 catalogue net-change — corrected & complete
+`platform_catalogue` published timeline: 2026-12-06 ×1, 12-13 ×4, 12-16 ×97, 12-17 ×224 = **326 total** (constant). Both branded "BASED Complete … Hair + Skincare" US Kalodata entries were published 12-16 and withdrawn 12-17 — **15:40Z** (Curly/Coily, `9d84d202`) and **21:33Z** (Straight/Wavy, `848a2217`). The reported **325→324 net −1** is the SECOND withdrawal (21:33Z): BE658's 325 snapshot sat after the first BASED withdrawal (15:40Z) and before the second; the second took active 325→324. **Total 326 unchanged; no product added to mask the change; nothing unexplained.** Not republished (brand/IP exclusion correct).
+
+### Correct capability notes (per founder §3)
+- DataForSEO **independent Clickstream** may support GPD.06 without Google Ads volumes — **subject to verified provenance + commercial display permission** (to be confirmed from the 16 Dec reply, not assumed).
+- Klarna merchant offers / product IDs / prices / availability may support **product identity + competition intelligence** — but **merchant offers / catalogue popularity are NOT independent search-demand volume** and will not be classified as such unless Klarna explicitly supplies search-demand evidence.
+- GS1 does **not** provide exact product matching without the necessary product identifiers + catalogue coverage — treated as an identity-verification authority, not a matcher.
+
+### Follow-up correspondence — prepared only where genuinely necessary
+No follow-ups are justified yet: every provider has an open enquiry whose reply has not been read this session. The only genuinely-necessary next step is to **read the existing replies** once a mailbox is reachable, then classify granted vs outstanding permissions and prepare targeted follow-ups ONLY for specific unanswered downstream rights. No duplicate enquiries prepared or sent.
