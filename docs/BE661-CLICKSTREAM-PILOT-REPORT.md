@@ -274,3 +274,43 @@ No demonstrated defect remained (the one eBay-selftest expectation defect was fi
 
 ### 14.4 Closeout
 GOLD unchanged **11/22**; GPD.06 commercial acceptance **OPEN**; Clickstream subscriber display **DISABLED**; standing budget lock + zero active provider budgets intact; canonical scoring untouched (`fn_canonical_product_decision` does not read `commerce_signals`). **$0 provider / $0 Lovable; no duplicate enquiries, no new integrations.** mig_520 + mig_521 applied to prod; Build Evidence row 669. eBay/Meta subscriber display remains available to re-enable **only** on documented written eBay approval / confirmed Meta commercial display terms.
+
+---
+
+## 16. BE664 Package B — Intelligent Product Screening (LEAN.01 / LEAN.04 / LEAN.07) (2026-12-19)
+
+Backend implementation of the three LEAN units. **Architecture reconciled first** — essentially every scoring/supplier/profitability/eligibility engine the units require already exists (see reuse map below). No parallel scoring engine, no duplicate catalogue, no independent pipeline was created. The three new objects are **thin composing readers** over the canonical engines; the production decision gate (`fn_high_potential_eligibility`) and canonical scoring (`fn_canonical_product_decision[_v2]`) are unchanged. Migrations `mig_522` (3 readers) + `mig_523` (acceptance selftest) applied to prod.
+
+### 16.1 Per-unit disposition (each recorded individually)
+
+| LEAN unit | Disposition | Detail |
+|---|---|---|
+| **LEAN.07** — Separate Opportunity Attractiveness from Evidence Confidence | **ALREADY IMPLEMENTED + thin classifier added** | The dual-dimension separation already existed end-to-end: `fn_opportunity_band(score)` (attractiveness) and `fn_evidence_confidence` / `fn_ecommerce_evidence_grade` (confidence) are independent, and `fn_ecommerce_opportunity_labels(band, evidence_confidence)` already emits `label_evidence_mismatch` for attractive-but-weak-evidence. Added `fn_opportunity_research_posture(...)` — an IMMUTABLE classifier that names the posture (VERIFIED_HIGH_POTENTIAL / EVIDENCE_BACKED_CANDIDATE / RESEARCH_CANDIDATE / DEVELOPING_WATCH / LOW_PRIORITY / INSUFFICIENT_EVIDENCE) **subordinate to the production gate** — `is_verified_winner` is true only when `fn_high_potential_eligibility` already passed; a high score alone can never produce a "winner" posture. |
+| **LEAN.04** — Supplier Suitability Assessment | **EXTENDED / consolidated** | Reused the existing verified-supplier sub-state engines (`fn_product_supplier_state`, `fn_supplier_stock_state`, `fn_supplier_delivery_state`, `fn_supplier_reliability_state`, `fn_resolve_supplier_economics`, `fn_supplier_evidence_sufficiency`). Added `fn_supplier_suitability_assessment(tenant, product, market)` which **separates two previously-conflated things**: `product_suitability` (general, supplier-agnostic — handling weight, dimensions, fragility/return-risk, safety/regulatory, IP/asset restriction) from `supplier_match` (the verified-supplier side). All suitability dimensions fail closed to RESEARCH_REQUIRED/UNKNOWN when evidence is absent; keyword-indicative dimensions (fragility, safety) are reported as indicative only and **never asserted as "cleared."** |
+| **LEAN.01** — Progressive Product Screening (6 stages) | **NEWLY IMPLEMENTED (composing orchestrator)** | Added `fn_progressive_product_screen(tenant, product, country)` — a 6-stage funnel that orchestrates the existing engines: S1 discovery/eligibility (hidden or branded/IP → EXCLUDED), S2 suitability/feasibility (`fn_supplier_suitability_assessment`), S3 demand/competition (`fn_stage1_early_opportunity_state`), S4 identity/supplier (`fn_product_supplier_state`), S5 profitability eligibility (`fn_product_profitability_assessment`), S6 commercial testing (reads the **stored canonical** `product_market_evaluations` gate_state/market_decision + `fn_opportunity_research_posture`). Missing evidence advances as PROVISIONAL / RESEARCH_REQUIRED with explicit `evidence_gaps` + `next_research_action` — never EXCLUDED (only hidden or branded/IP hard-exclude). Emits `furthest_stage_reached`, `priority_signal`, invariants. Research efficiency (early hard-exclude of ineligible items; explicit next-action per gap) improves **without** relaxing any acceptance gate. |
+
+### 16.2 Reused engines (no duplication)
+`fn_stage1_early_opportunity_state`, `fn_product_supplier_state`, `fn_supplier_stock_state`, `fn_supplier_delivery_state`, `fn_supplier_reliability_state`, `fn_supplier_evidence_sufficiency`, `fn_resolve_supplier_economics`, `fn_product_profitability_assessment`, `fn_high_potential_eligibility` (production gate, unchanged), `fn_storefront_test_eligibility`, `fn_market_candidacy_screen`, `fn_opportunity_band`, `fn_evidence_confidence`, `fn_ecommerce_evidence_grade`, `fn_ecommerce_opportunity_labels`, `fn_is_branded_or_ip_sensitive`, `fn_discovery_product_hidden`, and the stored `product_market_evaluations` canonical decision table.
+
+### 16.3 Acceptance — 10-point matrix, all pass ($0 provider / $0 Lovable)
+`SELECT public.fn_be664_lean_screening_selftest()` → **all_pass: true, total 10, passed 10, failed 0.** Run on **genuine stored products across ≥5 markets** plus posture unit-cases + regression; the selftest **creates no DB fixtures** (zero residue by construction) and dynamically selects generic / branded / hidden sample products.
+
+| # | Check | Result |
+|---|---|---|
+| C1 | Progressive screening + transparent exclusion | generic furthest stage **6**; branded correctly **EXCLUDED at S1** |
+| C2 | Country-specific isolated outcomes | DE ≠ GB produce independent per-country results |
+| C3 | Missing evidence → research action, not rejection | S3–S5 all RESEARCH_REQUIRED (honest `PROFITABILITY_UNKNOWN`), product not excluded |
+| C4 | Product suitability vs verified supplier match separated | `product_suitability` RESEARCH_REQUIRED while `supplier_match` SUPPLIER_NOT_YET_VERIFIED |
+| C5 | Opportunity attractiveness vs evidence confidence separated | attractive-but-weak → RESEARCH_CANDIDATE (not winner) |
+| C6 | No unsupported HIGH-POTENTIAL | attractive+weak → RESEARCH_CANDIDATE; only a passed gate → VERIFIED_HIGH_POTENTIAL |
+| C7 | Rights-gated decision preserved | stage outcomes respect existing rights gating |
+| C8 | Tenant + country isolation | non-owner tenant → PRODUCT_NOT_FOUND_OR_NOT_OWNED |
+| C9 | ≥5 markets valid + isolated | markets_ok **6**, bad **0** |
+| C10 | Regression green + no duplicate infra + zero residue | canonical engines unchanged; 0 fixture rows created |
+
+Representative samples used: generic `62f63c59` (Rain Cloud) full 6-stage progression, branded `0087e6b6`, hidden `b376b97d`.
+
+### 16.4 Closeout
+GOLD unchanged **11/22 ACCEPTED** (GPD.02/03/04/05/12/13/14/15/18/20/21). GPD.06 commercial acceptance **OPEN**; subscriber Clickstream **DISABLED**; standing budget lock `enabled=false` + **zero** active provider budgets intact; canonical scoring + production gate **untouched** (the 3 readers are additive, read-only composers). **$0 provider / $0 Lovable; no new subscriptions / integrations / recurring charges / duplicate enquiries / duplicate tracker entries.** Backend only — **frontend surfacing of the screening funnel + suitability panel is pinned to the 7 Jan 2027 Lovable window** (no FE work performed). Build Evidence rows record LEAN.01 / LEAN.04 / LEAN.07 individually.
+
+**Outstanding limitations (honest):** the screening funnel reports research gaps truthfully — for products without acquired demand/supplier/profitability evidence, S3–S5 remain RESEARCH_REQUIRED and S6 reflects the stored canonical decision (e.g. WATCH, gate=false). Closing those gaps for any given product requires authorized provider acquisition under an explicit future directive; nothing here manufactures supplier-positive or profitable outcomes. **Package C (Profitability Intelligence) is NOT started** — it remains queued pending founder review of Package B.
