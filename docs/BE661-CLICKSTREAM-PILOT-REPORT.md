@@ -177,4 +177,41 @@ Assessed from the 150 persisted observations + 12-month series. No independent r
 - **$0 provider / $0 Lovable; no new subscriptions; no recurring acquisition.** Standing budget lock intact (`enabled=false, authorized_market=SG, monthly_cap $0.526`); zero active provider budgets.
 - **Migrations (Area 1):** mig_518. Build Evidence row appended.
 - **Licensing:** European IP Helpdesk + IPOI contacted (awaiting response); GS1 Ireland, Klarna, Affiliate.com enquiries pending — no duplicate enquiries sent; no unrelated builds started.
-- **Outstanding:** future Google-derived `SEARCH_DEMAND` ingestion would again be stamped GLOBAL_SAFE by the visibility trigger (ingestion is currently idle; GPD.06 internal/pending) — recommend setting the display/visibility posture for Google-derived demand as part of the GPD.01 display-rights release, not before.
+- **Outstanding:** future Google-derived `SEARCH_DEMAND` ingestion would again be stamped GLOBAL_SAFE by the visibility trigger (ingestion is currently idle; GPD.06 internal/pending) — recommend setting the display/visibility posture for Google-derived demand as part of the GPD.01 display-rights release, not before. **→ RESOLVED in §13 (BE662 / mig_519): the visibility trigger is now rights-aware and fail-closed, so future Google-derived ingestion can no longer auto-become GLOBAL_SAFE while display rights are uncleared — this is now a permanent control rather than a GPD.01-deferred item.**
+
+---
+
+## 13. BE662 — Final Demand Visibility Protection (2026-12-19) · mig_519
+
+**Directive:** resolve the §12.3 residual visibility-trigger vulnerability **now** (not deferred to commercial activation). Ensure future Google-derived `SEARCH_DEMAND` ingestion cannot auto-become GLOBAL_SAFE while commercial display rights are uncleared; clickstream stays founder-private; missing/unknown/uncleared provider display rights fail closed; no unauthorized visibility via INSERT/UPDATE/UPSERT/re-ingestion/existing ingestion functions; authorized shared intelligence stays accessible; tenant isolation + internal analytics intact; subscriber-facing SECURITY DEFINER readers keep their own independent gates. Reuse the existing rights registry; no parallel permissions system.
+
+### 13.1 Root cause
+`fn_stamp_commerce_visibility()` (BEFORE INSERT only) blanket-stamped `visibility='GLOBAL_SAFE'` for **every** global-tenant-owned `commerce_signals` row. RLS policy `commerce_signals_global_read` (role `authenticated`) exposes `(user_id = global AND visibility='GLOBAL_SAFE')` directly over REST. So any future global-owned ingestion of uncleared provider-derived evidence would re-enter the subscriber-readable pool — the exact leak mig_518 had to close by hand. The trigger also did not fire on UPDATE.
+
+### 13.2 Fix (smallest safe, permanent, registry-anchored) — mig_519
+1. **Rights registry column** `catalogue_source_rights.shared_pool_display_cleared boolean NOT NULL DEFAULT false` — the fail-closed default: unknown/uncleared sources never enter the shared pool.
+2. **Backfill = true only** for the two sources already legitimately in the shared pool: `META_AD_LIBRARY` (ADVERTISING_ACTIVITY, 440) and a new explicit `EBAY_BROWSE_API` row (MARKETPLACE_ACTIVITY, 2079); all commercial/raw display flags on both remain false. Encodes the existing accepted state; asserts no new clearance.
+3. **Rights-aware trigger** (now `SECURITY DEFINER`, `search_path=''`, fully-qualified): a global-owned row becomes GLOBAL_SAFE **only** when its resolved provenance source (`source`→`provider`→`derivation`) matches a registry row with `shared_pool_display_cleared=true`; otherwise TENANT_PRIVATE. Clickstream-family signal_types are **always** TENANT_PRIVATE regardless of source (defence in depth). Deterministic recompute.
+4. **Enforced on UPDATE** too — new `commerce_signals_visibility_upd` BEFORE UPDATE trigger on the same function. All ingestion paths funnel through this single trigger.
+
+### 13.3 Verification (non-chargeable fixtures + existing evidence; all pass)
+| # | Check | Result |
+|---|---|---|
+| 1 | Restricted Google-derived ingestion stays private | fixture `DATAFORSEO`/`GOOGLE_ADS_via_DATAFORSEO` global → **TENANT_PRIVATE** ✓ |
+| 2 | Clickstream stays private | fixture `CLICKSTREAM_DEMAND` global → **TENANT_PRIVATE** ✓ |
+| 3 | Authorized shared intelligence accessible | eBay + Meta fixtures → **GLOBAL_SAFE**; 2,519 existing preserved; subscriber RLS reads 2,521 ✓ |
+| 4 | Unknown provider rights fail closed | unknown-source + no-provenance global fixtures → **TENANT_PRIVATE** ✓ |
+| 5 | Subscribers cannot retrieve restricted evidence | RLS sim (role `authenticated`): **0** SEARCH_DEMAND, **0** CLICKSTREAM, 0 restricted sentinels visible; application RPCs independently withhold — `ad_evidence` selftest shows Meta/TikTok `NOT_AUTHORISED`, `competitor_evidence` excludes eBay Browse (157 offers) via `analyse_cleared=false` ✓ |
+| 6 | Re-ingestion/UPDATE cannot restore visibility | UPDATE `visibility='GLOBAL_SAFE'` on Google + clickstream rows → forced back **TENANT_PRIVATE**; eligible eBay/Meta stay GLOBAL_SAFE ✓ |
+| 7 | Existing demand + merchant regression pass | merchant_ingest 16/16, merchant_e2e 7/7, demand_sellers 12/12, ebay_exemption 6/6 (corpus 2079), stage1_invariants 8/8, competitor_evidence 6/6, ad_evidence 16/16, intelligence_contracts 6/6 ✓ |
+| 8 | Fixtures leave no production residue | 7 sentinels deleted; residue = **0**; population back to 2,519 GLOBAL_SAFE / 34 SEARCH_DEMAND TENANT_PRIVATE / 50 clickstream ✓ |
+
+No demonstrated failures; nothing to fix. Tenant isolation confirmed (eligible-source but tenant-owned fixture → TENANT_PRIVATE); internal analytics intact (SECURITY DEFINER readers bypass RLS and still read the 34 + 50 private rows); readers' independent rights gates unchanged (verified, not modified).
+
+### 13.4 Closeout
+- **GOLD unchanged 11/22; GPD.06 commercial acceptance OPEN.** No flag flipped; no canonical scoring/promotion-gate change; no subscriber activation.
+- **Subscriber Clickstream activation: DISABLED** — `DATAFORSEO_CLICKSTREAM` has zero display flags true, including the new `shared_pool_display_cleared`.
+- **Standing expenditure lock intact** (`enabled=false, authorized_market=SG, monthly_cap $0.526`); **zero active provider budgets**.
+- **$0 provider / $0 Lovable; no new integrations or correspondence.**
+- **Migration:** mig_519 (file + applied prod). Build Evidence row 668 appended.
+- **Clickstream engineering work is now closed.** The §12.3 residual is resolved as a permanent control. Awaiting the outstanding licensing responses (European IP Helpdesk, IPOI, GS1 Ireland, Klarna, Affiliate.com) — no duplicate enquiries, no unrelated builds.
