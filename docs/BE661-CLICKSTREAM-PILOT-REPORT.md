@@ -134,3 +134,47 @@ The §3 retention gap is now closed. The pilot is accepted as **technical** evid
 **Outstanding limitations:** (1) commercial-display prerequisites above are external/founder decisions; (2) a future clickstream call auto-persists only when its dispatch supplies a `product_keyword_map` (else the reaper SKIPs, by design — demand must attribute to a product); (3) licensing: European IP Helpdesk + IPOI contacted (awaiting response); GS1 Ireland, Klarna, Affiliate.com enquiries pending — no duplicate enquiries sent.
 
 **Migrations (this follow-on):** mig_516, mig_517.
+
+---
+
+## 12. Final safety + calibration closeout (2026-12-19, follow-on; $0 provider / $0 Lovable)
+
+### 12.1 Rights-control safety (Area 1)
+
+**(a) Temporary exposure record — the 50 GLOBAL_SAFE Clickstream rows.** During the mig_516 recovery the 50 Clickstream signals were first written under the global tenant, which the `commerce_signals_visibility` trigger stamps `GLOBAL_SAFE` (subscriber-REST-readable). They existed in that state from the first recovery (shortly after **mig_516 @ 2026-12-19 20:05:41 UTC**) until **mig_517 @ 20:10:56 UTC** deleted and re-created them `TENANT_PRIVATE` — an exposure window of **~5 minutes**, entirely within this session, on a brand-new `CLICKSTREAM_DEMAND` signal_type that no frontend or reader surfaces.
+
+**(b) Access determination (honest).** Subscribers can reach the database only through the API gateway (PostgREST). A log review of the window (`edge_logs`, `postgrest_logs`, `postgres_logs`) found **zero API-gateway requests referencing `commerce_signals`**; the only two `commerce_signals` references were my own service-role fix statements (the mig_517 `CREATE OR REPLACE` + `DELETE`). Conclusion: **no evidence of any subscriber/API retrieval, and strong evidence none occurred** (the only subscriber-reachable path logged nothing). Honest caveat: Postgres does not log row-level `SELECT`s by default, so direct-DB read attribution is not absolute — but subscribers have **no** direct Postgres access, only the gateway, which was silent.
+
+**(c) The 34 subscriber-readable SEARCH_DEMAND records.** All 34 GLOBAL_SAFE `SEARCH_DEMAND` signals are **Google-Ads-derived** (`provenance.derivation=GOOGLE_ADS_via_DATAFORSEO`); the `DATAFORSEO` rights row has `display=false/display_derived=false` (GPD.01 uncleared). The RLS policy `commerce_signals_global_read` is granted to `authenticated`, so a subscriber hitting PostgREST directly on `commerce_signals` could read uncleared Google-derived demand — bypassing the application readers, which are SECURITY DEFINER and *do* gate display correctly but sit in front of a REST path that does not. **This was an unauthorized-readable condition.**
+
+**(d) Correction — mig_518 (smallest safe, non-destructive, reversible).** Set `visibility='TENANT_PRIVATE'` on exactly those 34 rows (Google-Ads-derived SEARCH_DEMAND, global-owned, previously GLOBAL_SAFE), annotating provenance with `display_gate=DISPLAY_PENDING_RIGHTS_GPD01`. Verified beforehand that **no reader filters on `visibility`** — all SEARCH_DEMAND readers are SECURITY DEFINER and bypass RLS — so internal analytics and the opportunity engine are unaffected (they still read the rows and gate display by rights); only the direct REST/RLS leak is closed. No evidence deleted. Reversible when GPD.01 display rights clear.
+
+**(e) Tests (direct DB + subscriber-facing).** Service role still reads all evidence: `SEARCH_DEMAND` 43 (all TENANT_PRIVATE), `CLICKSTREAM_DEMAND` 50 (all TENANT_PRIVATE). Subscriber (authenticated RLS): **0** SEARCH_DEMAND, **0** CLICKSTREAM_DEMAND, while still reading **2,519** other legitimate GLOBAL_SAFE shared-intelligence signals (no over-restriction). Diligence scan for *any other* Google/DataForSEO-derived GLOBAL_SAFE records: **none** — the 34 were the only such exposure.
+
+### 12.2 Clickstream calibration (Area 2) — relative/directional only; NOT independently accuracy-validated
+
+Assessed from the 150 persisted observations + 12-month series. No independent reference dataset exists, so **no claim of calibration accuracy is made**; findings are relative/directional.
+
+| Market | kw nonzero / 30 | kw zero | products w/ signal | all-zero products | max head SV | avg product total |
+|---|---|---|---|---|---|---|
+| GB | 27 | 3 | 10/10 | 0 | 26,139 | 9,753 |
+| US | 26 | 4 | 9/10 | 1 | 49,820 | 18,751 |
+| DE | 17 | 13 | 7/10 | 3 | 23,830 | 3,543 |
+| SG | 16 | 14 | 9/10 | 1 | 1,363 | 326 |
+| IT | 13 | 17 | 7/10 | 3 | 4,887 | 1,382 |
+
+1. **Country panel coverage:** materially uneven — US/GB rich (26–27/30 nonzero, large magnitudes), DE/SG moderate, IT thinnest (13/30). Magnitude ordering US>GB>DE>IT>SG conflates **market size** and **panel coverage**; the two cannot be separated without a reference, so cross-market magnitudes are **not** directly comparable as absolute demand.
+2. **Localized keyword relevance:** head terms resolve to the correct-language term (DE "rucksack", IT "manubri regolabili"/"zaino"). Where all three localized variants read 0 (DE hair-towel & bow-earrings; several IT), the cause is **ambiguous** between genuinely low local demand and imperfect localization / sparse panel → recorded as low-signal, treated as UNKNOWN, never as "no demand."
+3. **Zero-volume interpretation:** 41 OBSERVED_ZERO. Some are correct market-term signals (US "trolley bags" is a Commonwealth term → 0 in US is right); many DE/IT long-tail zeros more likely reflect thin panel. OBSERVED_ZERO is stored distinctly from UNAVAILABLE and **must not be read as absent demand**, especially in thin-coverage markets.
+4. **Missing/unavailable evidence:** 0 UNAVAILABLE / 0 UNKNOWN this run — every submitted keyword returned a value, so coverage gaps surface as OBSERVED_ZERO, not missing. The model distinguishes OBSERVED / OBSERVED_ZERO / UNAVAILABLE / UNKNOWN so future unmatched keywords are recorded honestly.
+5. **Trend reliability:** a 12-month series is retained for every observed keyword. Values are panel-modelled; several mature terms show smooth monthly declines that could be real seasonality or panel renormalisation. With no reference, momentum is **indicative only** (stored confidence capped 0.55–0.75); head-term momentum is mostly flat/declining/unknown.
+6. **Search demand vs Kalodata commerce:** distinct dimensions (web search intent vs TikTok social-commerce units) — corroborating for some (US pillowcase, garbage bags), diverging for others (GB dumbbell/backpack high search / low TikTok; DE bow earrings TikTok sales / ~0 search). **Never summed; clickstream volume is not sales; Kalodata units are not search demand.**
+
+**Calibration verdict:** usable as a **relative, within-market, directional** demand signal with good cross-product ordering; **not** independently calibrated to absolute real-world search volume or sales, and cross-market magnitude is confounded by coverage. Thin DE/IT/SG coverage means zero ≠ no demand there.
+
+### 12.3 Closeout
+- **GOLD unchanged 11/22; GPD.06 commercial acceptance OPEN.** No flag flipped; no canonical scoring/promotion-gate change; no subscriber activation.
+- **$0 provider / $0 Lovable; no new subscriptions; no recurring acquisition.** Standing budget lock intact (`enabled=false, authorized_market=SG, monthly_cap $0.526`); zero active provider budgets.
+- **Migrations (Area 1):** mig_518. Build Evidence row appended.
+- **Licensing:** European IP Helpdesk + IPOI contacted (awaiting response); GS1 Ireland, Klarna, Affiliate.com enquiries pending — no duplicate enquiries sent; no unrelated builds started.
+- **Outstanding:** future Google-derived `SEARCH_DEMAND` ingestion would again be stamped GLOBAL_SAFE by the visibility trigger (ingestion is currently idle; GPD.06 internal/pending) — recommend setting the display/visibility posture for Google-derived demand as part of the GPD.01 display-rights release, not before.
