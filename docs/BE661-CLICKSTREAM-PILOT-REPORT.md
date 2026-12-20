@@ -488,3 +488,53 @@ All of the following are **backend-complete, `service_role`-only readers**; the 
 - **External dependencies:** awaiting written licensing responses (European IP Helpdesk, IPOI, GS1 Ireland, Klarna, Affiliate.com); DataForSEO Google-derived + Clickstream subscriber display withheld pending GPD.01 upstream determination; PricesAPI + Lovable activation pinned 7 Jan 2027; eBay/Meta subscriber display pending written approval.
 - **Remaining engineering defects:** none outstanding (two self-found defects during E — EXT.03 null-quantity stock mis-read — and the EXT.06 calendar/classification separation were diagnosed, fixed and retested).
 - **Controls / expenditure:** GOLD unchanged **11/22 ACCEPTED**; **GPD.06 preserved commercial OPEN**; canonical scoring + commercial acceptance gates + all provider rights/expenditure restrictions preserved; 18-country discovery objective preserved; budget lock `enabled=false`; scenario-sim rows = 0; fixture residue = 0. **$0 provider / $0 Lovable; no new subscriptions / integrations / paid acquisition / advertising / duplicate correspondence.** Backend only; all frontend pinned to the 7 Jan 2027 Lovable window. Package G complete.
+
+## 22. BE670 Package H.01 — Secure Frontend Integration Readiness (2026-12-20)
+
+Non-chargeable backend preparation for the frontend window. No new feature capability; exposes the completed LEAN/EXT readers safely and prepares the frontend contract inventory. No Lovable work performed.
+
+### 22.1 Secure subscriber-facing API wrappers (mig_541) — implemented & verified
+The LEAN/EXT readers are explicit-tenant SECURITY DEFINER functions locked to `service_role` only (Packages E/F). Eleven `auth.uid()`-scoped `fn_own_*` wrappers are the sole authenticated path; **raw readers remain un-callable by `anon`/`authenticated`**. Each wrapper derives tenant from `auth.uid()` (never a supplied id → cross-tenant impossible), requires an **active founding member** (`member.account_status='active'`), validates any selected country against the supported universe (`fn_is_supported_market`), enforces product ownership/visibility (`fn_discovery_product_hidden`), preserves each reader's own rights/release controls and expenditure locks (readers are planning-only), is `SECURITY DEFINER` owned by `postgres` (no service-role credential reaches the frontend), and returns a neutral `temporary_failure` on internal error.
+
+| Wrapper | Internal reader | Capability |
+|---|---|---|
+| `fn_own_progressive_screen(product,country)` | `fn_progressive_product_screen` | LEAN.01 screening |
+| `fn_own_product_lifecycle(product,market)` | `fn_product_lifecycle_state` | LEAN.02 lifecycle |
+| `fn_own_market_demand_competition(product,market)` | `fn_market_demand_competition_assessment` | LEAN.03 demand/competition |
+| `fn_own_research_next_action(product,market)` | `fn_research_next_action` | LEAN.08 research planning |
+| `fn_own_profit_scenarios(product,market)` | `fn_profit_scenarios` | LEAN.05/06 profitability |
+| `fn_own_profitability_simulator(product,market,overrides)` | `fn_profitability_simulator` | EXT.08 simulator |
+| `fn_own_supplier_risk(product,market)` | `fn_supplier_risk_intelligence` | EXT.03 supplier risk |
+| `fn_own_test_budget_planner(product,market,assumptions)` | `fn_product_test_budget_planner` | EXT.04 test budget |
+| `fn_own_international_expansion(product,countries,…)` | `fn_international_expansion_intelligence` | EXT.01 expansion |
+| `fn_own_product_seasonal(product,market)` | `fn_product_seasonal_intelligence` | EXT.06 seasonal |
+| `fn_own_product_portfolio(budget,…)` | `fn_product_portfolio_intelligence` | EXT.07 portfolio (own saved products only) |
+Existing authorized wrappers reused (not duplicated): `fn_ecommerce_product_intelligence`, `fn_own_market_comparison`, `fn_own_product_country_explorer`, `fn_own_country_evaluation_state`, `get_own_saved_products`, `get_own_saved_product_monitoring`.
+
+### 22.2 Acceptance (mig_542) — 12/12
+`fn_be670_secure_wrapper_selftest()` (`pulse_be670_selftest_v1`) simulates `auth.uid()` via `request.jwt.claims` and tests unauthenticated / authenticated-non-member / authorised-member / cross-tenant contexts → **all 12 pass, 0 failed**: unauthenticated rejected; non-member rejected; authorised member served (tenant = `auth.uid()`); country validated (`unsupported_market`); **cross-tenant isolation** (founder sees EVIDENCE_PRESENT, a different member gets `research_required` for the same supplied product+market — no leakage); raw readers locked + wrappers authenticated; no automatic expenditure (test budget + portfolio authorise nothing); wrappers SECURITY DEFINER / owner postgres; portfolio reuses saved products; expansion addresses 18 countries; full LEAN/EXT regression green (BE669→668→667→666→665); expenditure locks preserved + zero fixture residue. Note: the ownership gate (`fn_discovery_product_hidden`) correctly returns `not_found` for hidden products (surfaced during testing and confirmed).
+
+### 22.3 Consolidated frontend implementation inventory (status-classified)
+The frontend is a Lovable project (credit-frozen to 7 Jan 2027); this repository holds no frontend source, so "frontend source changes" are prepared here as exact RPC contracts + a per-surface change list, to be applied in Lovable during the authorized window.
+- **Backend wrappers implemented and verified:** the 11 `fn_own_*` wrappers above (+ reused existing wrappers), acceptance 12/12. The FE calls these RPCs (never the raw readers), passing `product_id` and `country`; tenant/ownership/rights are enforced server-side.
+- **Frontend source changes prepared (contracts, Lovable pending):** surface each wrapper on the existing panels/components — reuse existing navigation, product-intelligence panels, saved-products and market-comparison components; avoid new pages/duplicate interfaces:
+  - Product screening presentation → `fn_own_progressive_screen`.
+  - Lifecycle + seasonal intelligence → `fn_own_product_lifecycle`, `fn_own_product_seasonal` (seasonal shows observed classification + a clearly-labelled calendar-planning block).
+  - Supplier suitability + risk → `fn_own_supplier_risk` (+ existing suitability).
+  - Profitability simulator → `fn_own_profitability_simulator` / `fn_own_profit_scenarios`.
+  - Product test budget planner → `fn_own_test_budget_planner` (hypothetical; authorises nothing).
+  - International expansion → `fn_own_international_expansion`.
+  - Product portfolio → `fn_own_product_portfolio`.
+  - Research prioritization → `fn_own_research_next_action`.
+  - Existing early-warning presentation → `get_own_saved_product_monitoring` (reused).
+  - **Market comparison header image correction** → reuse `fn_own_market_comparison`; render the market-agnostic REFERENCE_ONLY product image in the header with the text-fallback already returned (`image_status='TEXT_FALLBACK'`), no cross-market image reuse.
+  - **Metric-card responsive layout correction** → presentation-only (CSS/grid) on the existing metric cards; no contract change.
+  - **Country-specific provider estimates** → render `provider_estimates`/`source_class` per country from the comparison/demand readers, labelled ESTIMATED and country-isolated; restricted/uncleared sources withheld per the canonical rights gate.
+  - **Secure market research and identity status** → surface `research_evidence_state` + identity `concrete_state` from the readers; "research required" where insufficient; never present comparable-product evidence as exact.
+- **Lovable implementation pending:** all of the above FE rendering is pinned to the **7 Jan 2027** Lovable credit window (no Lovable work performed now).
+- **Browser acceptance pending:** end-to-end subscriber/founder browser testing is pending the FE build (backend wrapper contexts are verified in 22.2).
+- **Commercial evidence outstanding:** genuine per-country evidence and concrete product-identity resolution remain thin (evidence gaps, not engineering gaps); evidence-supported candidates/seasonality materialise as the $0-gated research pipeline acquires them.
+- **External licensing dependencies:** European IP Helpdesk / IPOI / GS1 Ireland / Klarna / Affiliate.com responses awaited; DataForSEO Google-derived + Clickstream subscriber display withheld pending GPD.01; PricesAPI + Lovable activation pinned 7 Jan 2027; eBay/Meta subscriber display pending written approval.
+
+### 22.4 Closeout
+Secure API readiness is **backend-complete and verified**. Controls unchanged: GOLD **11/22 ACCEPTED**; GPD.06 OPEN; canonical scoring + commercial acceptance gates preserved; all provider rights/expenditure restrictions preserved; budget lock `enabled=false`; no PricesAPI activation; no live billing activation; no new subscriptions/integrations/provider enquiries; 0 fixture residue. **$0 provider / $0 Lovable.** The Commercial Validation & Growth Intelligence Engine is **not started** and will not begin before the existing system is commercially validated.
