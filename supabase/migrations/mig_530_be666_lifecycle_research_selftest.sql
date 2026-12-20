@@ -125,12 +125,16 @@ BEGIN
   v_checks := v_checks || jsonb_build_object('id','C6','name','Demand/competition provenance preserved','pass',c,'detail',det);
   IF c THEN v_pass:=v_pass+1; ELSE v_fail:=v_fail+1; END IF;
 
-  c := (de#>>'{subscriber_display,displayable_count}')='0'
-       AND (de#>>'{subscriber_display,status}')='ALL_WITHHELD_RIGHTS'
-       AND coalesce((de#>>'{subscriber_display,withheld_count}')::int,0) >= 1;
-  det := format('subscriber displayable=%s status=%s withheld=%s',
-                de#>>'{subscriber_display,displayable_count}', de#>>'{subscriber_display,status}', de#>>'{subscriber_display,withheld_count}');
-  v_checks := v_checks || jsonb_build_object('id','C7','name','Restricted-provider evidence excluded from subscriber display','pass',c,'detail',det);
+  -- BE667 §1: LEAN.03 gate realigned to canonical rights classes (analyse_cleared + display_derived_cleared).
+  c := (de#>>'{subscriber_display,display_rights_cleared_count}')='0'
+       AND (de#>>'{subscriber_display,status}')='ALL_WITHHELD'
+       AND coalesce((de#>>'{subscriber_display,not_authorised_count}')::int,0)
+         + coalesce((de#>>'{subscriber_display,display_pending_count}')::int,0) >= 1
+       AND (de#>>'{invariants,subscriber_display_gate_matches_canonical_rights}')='true';
+  det := format('status=%s cleared=%s pending=%s notauth=%s',
+                de#>>'{subscriber_display,status}', de#>>'{subscriber_display,display_rights_cleared_count}',
+                de#>>'{subscriber_display,display_pending_count}', de#>>'{subscriber_display,not_authorised_count}');
+  v_checks := v_checks || jsonb_build_object('id','C7','name','Restricted-provider evidence excluded from subscriber display (canonical gate)','pass',c,'detail',det);
   IF c THEN v_pass:=v_pass+1; ELSE v_fail:=v_fail+1; END IF;
 
   c := (life_gb#>>'{competition_saturation,observed_distinct_sellers}') IS NULL
@@ -210,5 +214,5 @@ COMMENT ON FUNCTION public.fn_be666_lifecycle_research_selftest() IS
   'No table writes — pure cores exercised with synthetic inputs; integration/isolation/regression against '
   'genuine products and canonical objects. Zero production fixture residue.';
 
-REVOKE ALL ON FUNCTION public.fn_be666_lifecycle_research_selftest() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.fn_be666_lifecycle_research_selftest() TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.fn_be666_lifecycle_research_selftest() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fn_be666_lifecycle_research_selftest() TO service_role;  -- BE667 §1: internal test harness, service_role only
