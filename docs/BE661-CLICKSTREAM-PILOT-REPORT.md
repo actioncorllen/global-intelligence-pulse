@@ -580,3 +580,42 @@ Genuine PricesAPI evidence now contributes to **GPD.08** (country seller counts)
 
 ### 23.7 Records / controls
 mig_543 (applied + reconciled into the ledger); docs §23; Build Evidence rows (21 Dec); GOLD status notes (GPD.08/10/11) updated with ACCEPTED unchanged. Pilot budget deactivated. Preserved: tenant/country isolation, founding-member access, product release controls, fail-closed; no raw-data resale/images/downloads; no Lovable credits; no live billing; PIA/CVG not commenced; GOLD 11/22.
+
+---
+
+## 23B. BE / H.03B — PricesAPI commercial evidence completion (2026-12-21)
+
+Continuation of H.03 (founder: "do not stop at API activation"). PricesAPI only; no Lovable; no live billing; GOLD unchanged **11/22**.
+
+### 23B.1 Pilot discrepancy resolution (§1)
+- **US "22 / 25 / 17" reconciled (not a miscount):** 27 raw offers → **25** distinct seller IDENTITIES (`market_price_observations.sample_size`, all incl. marketplace channels/branded) → **22** domain-deduped (legacy `distinct_seller_count`) → **17** ATTRIBUTABLE sellers on the single non-branded comparable product (the subscriber figure; the 2 branded Govee category rows' sellers are correctly excluded). Different funnel stages, each well-defined.
+- **Reader consistency + currency-origin fixed (mig_544):** `fn_pricesapi_research_read` previously (a) returned `distinct_sellers = NULL` (it read `market_price_observations` filtered by a `price_source_class` value the ingest never writes) and (b) mixed currencies into one band. Now distinct_sellers/offers are computed from `product_market_competitors` with the SAME attributable-seller key as the product-intelligence surface (US = **17** on both — consistent), and the price band is reported **only in the market local currency** with non-local offers separated as `cross_border_offers` (SG = SGD 12.95 band; 2 USD offers flagged cross-border, no longer mixed).
+- **DE/AU comparable matching:** diagnosed — genuine comparable products were classified CATEGORY (0 comparable) because the title-only identity resolver under-matches across language/phrasing variance (e.g. German "Sternenhimmel Projektor" vs the founder title). **Not relaxed** (identity integrity preserved: no false EXACT/CLOSE). Addressed by improving query inputs in the broader run; a safe cross-language matching improvement is noted as a future item, deliberately NOT a loosening of the resolver.
+- **GOLD seller-evidence vs withholding:** GPD.08's criterion is country seller **counts**; presenting counts with merchant **identities withheld** satisfies the criterion while respecting source-level restrictions. Confirmed consistent — no restricted merchant info is exposed.
+
+### 23B.2 Broader diverse evidence (§2) — NOT projectors
+Five genuine Kalodata-demand founder products across diverse categories (home/garden, appliance, fashion, supplement, apparel), US/GB/DE/SG (AU has no non-projector founder product — honest data limit, not fabricated):
+
+| Market · product | Category | Offers | Distinct sellers | Comparable |
+|---|---|---|---|---|
+| GB · leopard-print tote | fashion accessory | 71 | **71** | 1 (GBP) + 2 ctx |
+| US · Shark PowerPro vacuum | appliance (branded) | 38 | **36** | 0 + 3 ctx |
+| US · honeycomb flower grid | home/garden | 8 | 5 | 2 (USD) + 1 ctx |
+| DE · protein bar | supplement | 3 | 3 | 0 + 3 ctx |
+| SG · embroidery shorts | apparel | 3 | 3 | 0 + 3 ctx (SGD) |
+
+All genuine, fresh, non-fixture, country-isolated, correct local currency. High-distribution items (leopard tote 71, Shark 36) give strong GPD.08 country-seller-count evidence; low-distribution items honestly show thin comparable bands (UNKNOWN, never implied zero).
+
+### 23B.3 Capability verification (§4)
+Operational: product discovery/matching ✓, retail price + competition ✓, **availability/snapshot ✓** (1cr), **country comparisons ✓** (existing readers), profitability enrichment ✓ (competitor pricing feeds the profitability panel), **scheduled monitoring ✓** (2 active schedules; schedule management is 0-credit), change detection via the monitoring tick. **Historical pricing**: returned HTTP 400 for an unmonitored product — history accrues from scheduled snapshots, so it is available for monitored products (honest limitation, not a defect).
+
+### 23B.4 Defect fixed (§6): dispatch timeout (mig_545)
+Under current provider latency a single search exceeded the dispatch's 25s `net.http` timeout; the edge charged + reconciled but the Postgres ingest rolled back (charged-but-not-ingested). **Raised to 75s**; retested — Shark + Leopard then dispatched + ingested cleanly. Also protects the scheduled-monitoring dispatch path.
+
+### 23B.5 Expenditure (§5) + records (§6)
+- **103 of 2,593 credits consumed today (4.0%)** — balance **2,490**; far below the 50% review line (1,296), so no mandatory review triggered. Of the 103, ~38 were non-productive (26 charged-but-not-ingested timeout waste, since fixed by mig_545; 12 curl/re-run duplication of the two large products) — reported transparently; the fix prevents recurrence.
+- **No purchase required.** PAYG ample (~2,490 credits ≈ hundreds more searches). The $49 Developer plan stays optional; a concrete purchase amount + expected yield will be presented only if sustained monitoring/breadth warrants it.
+- Records: mig_544 + mig_545 (applied + reconciled); docs §23B; Build Evidence rows; GOLD notes (GPD.08/10/11) extended, **ACCEPTED unchanged** — gates remain OPEN (coverage/confidence pending; not accepted on activation/selftest). Both bounded budgets deactivated. GOLD **11/22**.
+
+### 23B.6 Next build recorded (not dispatched)
+**Option C — public landing-page redesign (founder-approved)** is recorded as the **next build after the H.02 consolidated frontend and H.03/H.03B assignments and their outstanding acceptance tests**. Not dispatched; no Lovable credits consumed. (The current production landing + source/design extraction from the H.02 side-task is available as the design baseline.)
