@@ -1,6 +1,10 @@
-# BE671 — Option C: Premium Public Landing-Page Redesign — Implementation Plan (for founder authorization)
+# BE671 — Public Landing-Page Redesign (Option C → Option B) — Implementation + Delivery Record
 
-**Status:** DELIVERED + DEPLOYED (2026-12-21) — built in **8.3 credits** (ceiling 10), Lovable commit `9c09cb4`, published; 1,295 tests + build pass. Awaiting founder visual sign-off. See §8.
+**BE671 CLOSED (2026-12-21).** Founder decision: **retain the current live Option B** ("Dark Intelligence Terminal", Lovable commit `092659e`, live on www.strateloq.com). **No further landing-page redesign, cosmetic refinement or credit purchase authorized.** Option C preserved as the rollback version at Lovable commit `9c09cb4` (non-chargeable redeploy restores it). Credits: 37.0/50 used, **13.0 remaining — reserved for functional development** (AI website/storefront builder extension), not cosmetic work. GOLD 11/22 unchanged. Founder **visual** acceptance remains a separate, outstanding decision (engineering delivery + non-chargeable verification are complete; see §9–§10). Next: Finish → Extend → Connect → Commercially Validate (storefront builder extension prep in BE672).
+
+---
+
+**Status (Option C history below):** DELIVERED + DEPLOYED (2026-12-21) — built in **8.3 credits** (ceiling 10), Lovable commit `9c09cb4`, published; 1,295 tests + build pass. Awaiting founder visual sign-off. See §8.
 **Date:** 2026-12-21 · **Project:** Pulse Implementation (`12db6c84-161b-4c23-aac4-e19e8cd24ab1`), workspace Strateoq Technologies.
 **Budget:** Target **≤10 Lovable credits** (consolidated single assignment). Remaining H.02 workspace balance ~30.6 of 50.
 **Scope boundary:** PUBLIC landing page only. **Do NOT** redesign the authenticated workspace, auth, application workflow, legal pages or backend.
@@ -84,5 +88,11 @@ Measured against live production (www.strateloq.com) with headless Chromium in t
 - **Marketing claims + evidence transparency:** 10 "Illustrative" badges (one per snapshot) + 20 "illustrative" mentions; snapshot captions "Illustrative example…"; console "Illustrative demonstration"; single H1; **zero** banned claim-terms (no testimonials, star-ratings, customer counts, "verified profit", "guaranteed"). Copy carried from the claims-reviewed Option C — no overclaims. PASS.
 - **Globe markers:** `role="img"`, aria-label "Decorative illustration: an abstract globe with connected international markets"; the 6 country-code labels (IE/DE/US/BR/AE/ZA) are all `aria-hidden` and attached to **no** metric or coverage claim — decorative only, no implication of verified market coverage. PASS.
 - **Option C rollback:** preserved + recoverable at Lovable commit `9c09cb4` (one non-chargeable redeploy restores it).
+
+### 10.1 Measured vs estimated — scope of verification (founder-requested clarification)
+- **Measured this session** (headless Chromium vs live production): contrast ratios, reduced-motion `animation-name`, focus-outline styles, evidence-label counts + banned-term scan, globe aria attributes, and the application **opening**. Real measurements, environment-dependent where noted.
+- **Indicative estimates, NOT field data:** LCP/CLS/FCP/TTFB were captured through the agent proxy in headless Chromium — directionally "Good" but not lab or real-user metrics; treat as indicative only.
+- **Explicitly NOT verified:** the **complete founding-member application submission journey**. Only the overlay **opening** (the existing, unchanged "Controlled Beta Application") was exercised; end-to-end submission was deliberately not run (to avoid creating records) and is a pre-existing flow outside Option B's scope.
+- **Founder VISUAL acceptance remains a separate, outstanding decision** — not asserted by this engineering verification.
 
 **Founder mockup ("make look exactly like this"):** treated as a TARGET for a separate decision — it is a large cosmetic redesign (new world-map globe, a detailed product-research dashboard with sidebar/product-card/product-image/metric-tiles/country-comparison table, new feature + trust + 4-step-workflow sections), realistically **~9–15 Lovable credits** in one atomic message — i.e. it may not fit within the remaining **13.0** credits and risks an out-of-credits failure mid-build, and conflicts with the directive to reserve those credits for functional development. **No dispatch without explicit founder authorization.** Compliance to enforce IF built: product imagery must be generic/owned/AI and clearly "Illustrative" (never a withheld marketplace image); specific metrics must stay prominently "Illustrative demo data"; globe markers decorative only; "Licensed data / authorized sources / real competition / real seller evidence" claims must be accurate to actual data-rights status.
