@@ -647,3 +647,34 @@ Evidence flows into the product-intelligence/opportunity engine: `fn_stage1_comm
 
 ### 23C.7 Records
 mig_544/545/546 (applied + reconciled); edge pricesapi-execute **v18** (cache); docs §23C; GOLD status notes + Build Evidence updated (ACCEPTED unchanged). No duplicate schedules; no Lovable/other-provider/live-billing spend. Option C landing redesign remains pinned as the next build.
+
+---
+
+## 23D. BE / H.03D — Final PricesAPI commercial acceptance determination (2026-12-21)
+
+Decisive acceptance pass. PricesAPI only; no Lovable; no live billing; **GOLD unchanged 11/22**. Credits today **169 / 2,593 (6.5%)** — balance ~2,424, far below the 1,296 (50%) line.
+
+### 23D.1 GPD.08/10 acceptance — determination: NOT YET ACCEPTABLE (requirements genuinely unmet)
+Against the **original** requirements (authoritative `docs/PRICESAPI-PA-I-INTEGRATION-ACCEPTANCE.md`), GPD.08/10 require, beyond the mechanism (done) and rights (now cleared via the PricesAPI written permission): a **30-day temporal census**, **FE rendering of the exact/comparable/category distinctions**, and **EXACT-product** evidence. Three remain genuinely unmet — accepting without them would weaken coverage/identity requirements, which the directive forbids:
+1. **30-day temporal census** — current evidence is a single snapshot ("not a 30-day temporal census"); the monitoring trial stopped `budget_exhausted` on 16 Dec. **External dependency: elapsed monitoring time.** (Resolved-to-start below.)
+2. **FE rendering** — the subscriber frontend that renders the seller-count / competitor-offer / exact-vs-comparable-vs-category distinctions is **not built** (H.02 consolidated frontend, pending; no Lovable spend here). **External dependency: FE build.**
+3. **EXACT-product distinction** — empirically, PricesAPI has produced **0 EXACT_PRODUCT matches ever** (today 15 CLOSE_COMPARABLE, 39 CATEGORY, 0 EXACT): no GTIN → CLOSE_COMPARABLE only. **Provider limitation.**
+**Decision: GPD.08 and GPD.10 are NOT flipped; GOLD stays 11/22.** No requirement weakened.
+
+### 23D.2 GPD.11 saturation — PricesAPI insufficient for exact-product; precise gap + complement
+Country-specific **saturation** requires **exact-product** seller competition, which PricesAPI cannot resolve (0 EXACT; comparable-only). Distinctions preserved: exact (0) / close-comparable (15) / category (39) / unidentified / insufficient-coverage. Low seller counts are **never** read as low saturation (saturation stays UNKNOWN). **Precise remaining gap:** an exact-product identity binding (GTIN/authoritative ID) for marketplace offers. **Most suitable complementary authorized source:** a marketplace provider that carries exact identifiers **and** has derived-aggregate display rights — i.e. **eBay Browse API** or **DataForSEO Amazon** — both of which are **rights-pending** (derived-statistics approval). Kalodata/CJ supply exact *demand/supplier* identity but not marketplace saturation. **GPD.11 stays OPEN** (external rights/source dependency).
+
+### 23D.3 Monitoring (§3) — resolved + verified
+History **verified**: the trial ran **26 ticks** (11→16 Dec), **22 observed + 4 failed**, **11 change-state rows** (`saved_product_monitor_state`), **4 alert events** (`saved_product_monitor_events`) — real historical observations, meaningful changes, dedup, and alert delivery all proven. **Root cause of the stall found:** the intended daily tick was **never scheduled in pg_cron** (only the saved-products sweep was). **Fixed (mig_547):** scheduled `pricesapi-monitor-trial-tick` at 03:07 UTC (reusing the **4 existing** assignments — no duplicate), reactivated the trial under a fresh bounded AUTOMATION budget (120 cr / 4-day) so the GPD.08 census begins accumulating. Full 30-day census = elapsed time.
+
+### 23D.4 Anti-waste (§4) — additional verifications
+- **Scheduled monitoring never reuses stale cache:** edge v19 skips the cache READ on `no_cache=true`; the tick now sets it. **Verified** — a `no_cache` call on an already-cached query did a fresh charged call (cost 6); the same query without it returned `cache_hit` cost 0.
+- **Cache freshness:** bounded to a <24h window (stale entries never served).
+- **Tenant isolation:** the cache stores only the PROVIDER's public-market result keyed by `action|market|params` (no tenant id); per-tenant ingestion is separate — no tenant data in the cache, isolation preserved.
+- **Failed persistence:** the cache write is best-effort and never blocks the response (verified when the table pre-dated the PostgREST schema reload — the call still charged + ingested).
+- **Concurrency:** two *truly simultaneous* identical requests **both charged** (neither saw the other's write yet). The cache prevents *sequential* duplicates, not a sub-second concurrent race; the system's dispatch and monitoring paths are **sequential**, so this is low-risk — a per-cache-key advisory lock is noted as optional future hardening.
+- **Interrupt after charge, before cache write:** a sub-second residual window; a crash there would let a later retry re-charge. Documented residual (not observed).
+
+### 23D.5 Escalations (genuine external dependencies) + records
+- **Escalated for GPD.08/10/11 closure:** (a) elapsed monitoring time for the 30-day census (now accumulating); (b) the H.02 subscriber frontend build (no Lovable under this assignment); (c) a rights-cleared exact-product marketplace source (eBay/DataForSEO derived-statistics approval) for exact-product saturation.
+- Records: mig_546/547 (applied + reconciled); edge **v19**; docs §23D; GOLD notes + Build Evidence updated (ACCEPTED unchanged, 11/22). Eval/test budgets deactivated; monitoring budget bounded. Option C landing redesign remains pinned.

@@ -281,22 +281,26 @@ Deno.serve(async (req) => {
   // --- H.03C anti-waste idempotency: serve a FRESH identical billable result from the durable cache,
   //     with NO charge and NO provider call. Prevents duplicate expenditure for the same research and
   //     makes a retry after a dropped/timed-out response safe (the paid result was persisted below). ---
+  // H.03D: scheduled MONITORING sets no_cache=true to SKIP the cache READ (it still writes the fresh result
+  // below) so it never treats a stale cached snapshot as fresh market evidence. The <24h window also bounds staleness.
   const cacheKey = await sha256Hex(`${action}|${market}|${JSON.stringify(paramsSummary)}`);
-  try {
-    const { data: cached } = await db.from("pricesapi_response_cache")
-      .select("result,credits_used,created_at")
-      .eq("cache_key", cacheKey)
-      .gte("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
-      .order("created_at", { ascending: false }).limit(1);
-    if (cached && cached[0]) {
-      await writeLedger({ ...paramsSummary, phase: "served_from_cache", cost_credits: 0, cache_age_s: Math.round((Date.now() - new Date(cached[0].created_at).getTime()) / 1000), original_credits_used: cached[0].credits_used }, market);
-      return json({
-        ok: true, action, market, http_status: 200, result: cached[0].result, principal, served_from_cache: true,
-        metering: { auth_mode: null, reserved_credits: 0, cost_credits: 0, cache_hit: true, original_credits_used: cached[0].credits_used },
-        note: "idempotent: a fresh identical research (<24h) was served from the durable cache; NO charge; prevents duplicate expenditure and makes retries after a dropped response safe",
-      });
-    }
-  } catch (_e) { /* cache miss / table unavailable -> fall through to the live, charged call */ }
+  if (p.no_cache !== true) {
+    try {
+      const { data: cached } = await db.from("pricesapi_response_cache")
+        .select("result,credits_used,created_at")
+        .eq("cache_key", cacheKey)
+        .gte("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
+        .order("created_at", { ascending: false }).limit(1);
+      if (cached && cached[0]) {
+        await writeLedger({ ...paramsSummary, phase: "served_from_cache", cost_credits: 0, cache_age_s: Math.round((Date.now() - new Date(cached[0].created_at).getTime()) / 1000), original_credits_used: cached[0].credits_used }, market);
+        return json({
+          ok: true, action, market, http_status: 200, result: cached[0].result, principal, served_from_cache: true,
+          metering: { auth_mode: null, reserved_credits: 0, cost_credits: 0, cache_hit: true, original_credits_used: cached[0].credits_used },
+          note: "idempotent: a fresh identical research (<24h) was served from the durable cache; NO charge; prevents duplicate expenditure and makes retries after a dropped response safe",
+        });
+      }
+    } catch (_e) { /* cache miss / table unavailable -> fall through to the live, charged call */ }
+  }
 
   const before = await readLimits(key);
   if (!before.ok || before.mode == null) {
