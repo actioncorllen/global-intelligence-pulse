@@ -678,3 +678,55 @@ History **verified**: the trial ran **26 ticks** (11→16 Dec), **22 observed + 
 ### 23D.5 Escalations (genuine external dependencies) + records
 - **Escalated for GPD.08/10/11 closure:** (a) elapsed monitoring time for the 30-day census (now accumulating); (b) the H.02 subscriber frontend build (no Lovable under this assignment); (c) a rights-cleared exact-product marketplace source (eBay/DataForSEO derived-statistics approval) for exact-product saturation.
 - Records: mig_546/547 (applied + reconciled); edge **v19**; docs §23D; GOLD notes + Build Evidence updated (ACCEPTED unchanged, 11/22). Eval/test budgets deactivated; monitoring budget bounded. Option C landing redesign remains pinned.
+
+---
+
+## 23E. BE / H.03 — Engineering closeout + external-dependency handoff (2026-12-21)
+
+PricesAPI retained as a **permanent complementary** intelligence source (comparable/category breadth). **No further broad PricesAPI exact-product campaigns.** PricesAPI only; no Lovable; no other provider; no live billing; **GOLD unchanged 11/22**.
+
+### 23E.1 Concurrent duplicate-charge race — RESOLVED (atomic single-flight)
+The H.03D residual (§23D.4: two *truly simultaneous* identical requests both charged) is now **closed with atomic request reservation**, not left as optional hardening.
+- **mig_548** adds `pricesapi_request_reservation` (ephemeral; provider public data only, no tenant id) + `fn_pricesapi_request_claim/poll/complete`. The first concurrent request atomically **claims** the request fingerprint (`INSERT … ON CONFLICT DO UPDATE` with a guarded `WHERE` — only one holder at a time) and becomes **leader**; a concurrent identical request becomes **follower**, waits, and returns the leader's result at **cost 0**. A crashed/hung leader's claim becomes **stealable after its TTL** (90s), so the path never deadlocks; a stale leader cannot clobber (leader-token guard). Edge **v20** wires this between the nonce check and the budget reservation; it **fails open** to the charged path if the reservation RPC is unavailable (correctness over coalescing).
+- **LIVE PROOF (throwaway budget, deleted after):** two truly-simultaneous identical requests (`no_cache=true`) produced **exactly one** provider call (one reconcile ledger row, http 200) and **one** `coalesced_single_flight` ledger row (cost 0, no call, no reserve). Before v20 the same burst charged twice. Sequential cache hits (mig_546) remain the first line; single-flight closes the concurrent window.
+- Holds for `no_cache` monitoring too: it never *reads* the stale cache, but two monitoring ticks for the same product racing at the same instant still collapse to one charge.
+
+### 23E.2 Monitoring runway — verified + bounded 30-day census (mig_549)
+- **Budget↔secret verified:** the AUTOMATION budget `d85f4dcb` (approval_key) matches the vault secret `pricesapi_automation_secret` (sha256) — automation can authenticate.
+- **Scheduled execution verified:** `cron.job` holds jobid 9 `fn_pricesapi_monitor_trial_tick()` (active) + jobid 3 saved-products sweep.
+- **Freshness verified:** tick passes `no_cache=true`; never reuses a cached snapshot as a fresh observation.
+- **Bounded 30-day census (mig_549):** a full *daily* 4-assignment tick costs ~24cr/day (~720cr/30d) — more than necessary. Rescheduled to **every 3 days** (`7 3 */3 * *`), spanning the full 30-day window at ~11 readings for **~264cr**. Bounded in every dimension: per_day_cap=1, trial `max_searches`=70, AUTOMATION ceiling **264cr**, budget + trial expiry **2027-01-24**, emergency_stop. **Reuses the 4 existing assignments (no duplicate monitoring).** When the bound is reached the census pauses safely (`budget_exhausted`) — never uncontrolled.
+- GPD.08/10/11 remain **OPEN** until their original criteria are satisfied (temporal census is now accumulating but not complete).
+
+### 23E.3 Existing-source reconciliation — capability resolution matrix
+Reviewed existing integrations + the authoritative `catalogue_source_rights` registry. **No rebuilds, no repeated permission enquiries, no rights-restricted activation.** Which existing source resolves each capability:
+
+| Capability | Best existing source(s) | Integration state | Commercial-display rights |
+|---|---|---|---|
+| **Exact-product identity** (GTIN/ASIN/EPID) | DataForSEO Amazon Merchant (ASIN); eBay Browse (item/EPID) | DFS adapter exists (`dataforseo-execute`); eBay = rights/compliance plumbing only, **no live adapter** | **OUTSTANDING** — DFS_AMAZON_MERCHANT grant=FALSE/disp_derived=FALSE; EBAY_BROWSE_API all FALSE (BE662/mig_520 reverted) |
+| **Identity-bound seller observations** | DataForSEO Amazon Merchant (sellers/asin); eBay Browse | as above | **OUTSTANDING** (same) |
+| **Comparable pricing** | **PricesAPI** | live, **commercial_display_active=TRUE** | **CLEARED** ✅ |
+| **Exact-product pricing** | DFS Amazon Merchant; eBay Browse | as above | **OUTSTANDING** |
+| **Country-specific saturation** | DFS Amazon Labs (`product_competitors`, 16 mkts incl SG) for exact; **PricesAPI** for comparable/category breadth | DFS adapter exists; PricesAPI live | DFS **OUTSTANDING**; PricesAPI comparable-only |
+| **Verified supplier economics** | **CJdropshipping** (`cj-execute`: supplier/variant/price); AliExpress (`aliexpress-ds`) | both live; adapters exist | CJ disp_derived=TRUE/grant=TRUE, **commercial_display_active=FALSE**; AliExpress approved-under-dropshipping, **fail-closed (all FALSE)** |
+| **Demand/trend (emerging products)** | **Kalodata** (TikTok-Shop) | live (`kalodata-*`) | disp_derived=TRUE/grant=TRUE, **commercial_display_active=FALSE** |
+
+**GS1** is **not an integrated source** (no registry row, no adapter); GTIN appears only as a product-identity *field* to be populated by a source that carries it.
+
+### 23E.4 Smallest necessary complementary implementation + external-dependency register
+Every source that resolves **exact-product identity / identity-bound sellers / exact pricing / exact saturation** has **commercial-display permissions OUTSTANDING**. Per the directive, the dependency is **recorded** and work **proceeds** — no new adapter is built and no rights flag is flipped. The smallest complementary implementation, prepared and gated, is:
+- **Activation is a rights-registry flip + reuse of the existing `dataforseo-execute` adapter architecture** for DFS Amazon (Merchant for ASIN sellers/pricing; Labs `product_competitors` for saturation), once derived-aggregate display rights are granted. eBay Browse would additionally need a thin adapter (a build, not undertaken here).
+- **Exact-product identity binding** (the precise GPD.11 gap): bind marketplace offers to an authoritative identifier (ASIN/EPID/GTIN) via the above source; PricesAPI cannot supply it.
+
+**External-dependency register (genuine, blocking GPD.08/10/11 closure):**
+1. **Commercial-display rights** for an identity-bound marketplace source — **DataForSEO Amazon** (Merchant + Labs; derived-statistics approval) or **eBay Browse API** (API License derived-display). Founder/legal decision.
+2. **Elapsed monitoring time** for the 30-day temporal census — now accumulating under the bounded runway (§23E.2).
+3. **H.02 subscriber frontend build** to render the exact/close-comparable/category distinctions — pending credit confirmation + ceiling approval (no Lovable spend here).
+4. (Supplier economics) **CJ / AliExpress** commercial-display activation if their derived supplier economics are to be shown to subscribers — CJ is a flag flip (disp_derived already cleared); AliExpress remains fail-closed.
+
+### 23E.5 Next development sequence (recorded; not dispatched)
+1. **H.02 consolidated frontend** — including the exact-product / close-comparable / category evidence distinctions — subject to founder dispatch + credit authorization.
+2. **Option C public landing-page redesign** — remains **pinned** as the next build after current engineering + achievable acceptance, subject to founder dispatch + credit authorization. **Not delayed** by the census elapsed-time or outstanding external provider replies.
+
+### 23E.6 Records
+mig_548/549 (applied + reconciled); edge **pricesapi-execute v20** (single-flight); docs §23E; GOLD notes + Build Evidence updated (ACCEPTED unchanged, **11/22**). No PricesAPI purchase, no unrelated-provider expenditure, no live billing. Census budget bounded (264cr / expiry 2027-01-24). Throwaway concurrency-test budget deleted.

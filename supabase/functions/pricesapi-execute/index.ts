@@ -56,6 +56,8 @@ async function sha256Hex(s: string): Promise<string> {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 // Decode a JWT payload WITHOUT verifying the signature. Used ONLY to label the apparent caller for audit and to
 // detect an authenticated end-user (role=authenticated) for the explicit subscriber refusal — never to GRANT.
 function decodeJwtClaims(bearer: string): { sub?: string; role?: string } | null {
@@ -315,10 +317,66 @@ Deno.serve(async (req) => {
 
   const nonce = (req.headers.get("x-pulse-nonce") ?? "").trim();
   if (!nonce) return json({ ok: false, reason: "nonce_required", note: "billable calls require a single-use x-pulse-nonce header" }, 400);
+
+  // --- H.03 closeout anti-waste: ATOMIC SINGLE-FLIGHT (mig_548). The durable cache (above) dedups SEQUENTIAL
+  //     retries; this coalesces CONCURRENT identical in-flight requests so only ONE provider charge occurs.
+  //     The first caller atomically claims the request fingerprint (becomes 'leader') and makes the single
+  //     charged call; a concurrent identical caller ('follower') waits for and returns the leader's result at
+  //     cost 0. A crashed/hung leader's claim becomes stealable after its TTL so the path never deadlocks.
+  //     This holds for no_cache monitoring too: it never READS the stale cache, but two monitoring ticks for
+  //     the SAME product racing at the same instant still collapse to one charge (same fresh observation). ---
+  let leaderToken: string | null = null;
+  {
+    const { data: claim0, error: cErr } = await db.rpc("fn_pricesapi_request_claim", { p_cache_key: cacheKey, p_ttl_seconds: 90 });
+    if (cErr) {
+      // single-flight unavailable -> fail OPEN to the charged path (correctness over coalescing); logged only.
+      await writeLedger({ ...paramsSummary, phase: "singleflight_unavailable", error: cErr.message }, market);
+    } else {
+      const claim = claim0 as Record<string, any> | null;
+      if (claim && claim.role === "leader") {
+        leaderToken = String(claim.leader_token);
+      } else {
+        // follower (or transient 'retry'): bounded poll for the leader's result.
+        let coalesced: Record<string, any> | null = null;
+        for (let i = 0; i < 70; i++) {
+          await sleep(1000);
+          const { data: pollRaw } = await db.rpc("fn_pricesapi_request_poll", { p_cache_key: cacheKey });
+          const poll = pollRaw as Record<string, any> | null;
+          const st = poll?.status;
+          if (st === "done") { coalesced = poll; break; }
+          if (st === "failed" || st === "gone") break; // leader failed / vanished -> take over
+        }
+        if (coalesced && coalesced.result != null) {
+          await writeLedger({ ...paramsSummary, phase: "coalesced_single_flight", cost_credits: 0, original_credits_used: coalesced.credits_used ?? null }, market);
+          return json({
+            ok: true, action, market, http_status: Number(coalesced.http_status ?? 200), result: coalesced.result, principal, coalesced: true,
+            metering: { auth_mode: null, reserved_credits: 0, cost_credits: 0, coalesced: true, original_credits_used: coalesced.credits_used ?? null },
+            note: "idempotent: a CONCURRENT identical request was in-flight; this request coalesced onto the single charged leader call; NO additional charge",
+          });
+        }
+        // leader failed / timed out -> try to BECOME leader exactly once; otherwise refuse WITHOUT charging.
+        const { data: claim2raw } = await db.rpc("fn_pricesapi_request_claim", { p_cache_key: cacheKey, p_ttl_seconds: 90 });
+        const claim2 = claim2raw as Record<string, any> | null;
+        if (claim2 && claim2.role === "leader") {
+          leaderToken = String(claim2.leader_token);
+        } else if (claim2 && claim2.status === "done" && claim2.result != null) {
+          await writeLedger({ ...paramsSummary, phase: "coalesced_single_flight_late", cost_credits: 0 }, market);
+          return json({ ok: true, action, market, http_status: Number(claim2.http_status ?? 200), result: claim2.result, principal, coalesced: true, metering: { reserved_credits: 0, cost_credits: 0, coalesced: true }, note: "coalesced onto concurrent leader call; no additional charge" });
+        } else {
+          return json({ ok: false, reason: "request_in_progress_elsewhere", note: "a concurrent identical request is still in-flight; retry shortly — the completed result then serves from cache at no charge" }, 200);
+        }
+      }
+    }
+  }
+  async function releaseReservation(status: "done" | "failed", result: unknown, credits: number, http: number) {
+    if (!leaderToken) return;
+    try { await db.rpc("fn_pricesapi_request_complete", { p_cache_key: cacheKey, p_leader_token: leaderToken, p_status: status, p_result: (result ?? null) as any, p_credits: credits, p_http: http }); } catch (_e) { /* best-effort release */ }
+  }
+
   const { data: resv, error: resErr } = await db.rpc("fn_pricesapi_budget_reserve", { p_budget_id: budgetId, p_amount: worstCase, p_nonce: nonce, p_market: market });
-  if (resErr) return json({ ok: false, reason: "reserve_error", detail: resErr.message }, 200);
+  if (resErr) { await releaseReservation("failed", null, 0, 0); return json({ ok: false, reason: "reserve_error", detail: resErr.message }, 200); }
   const rv = resv as Record<string, unknown> | null;
-  if (!rv || rv.allowed !== true) return json({ ok: false, reason: String(rv?.reason ?? "reserve_refused"), worst_case: worstCase, credits_remaining_in_ceiling: remainingBudget }, 200);
+  if (!rv || rv.allowed !== true) { await releaseReservation("failed", null, 0, 0); return json({ ok: false, reason: String(rv?.reason ?? "reserve_refused"), worst_case: worstCase, credits_remaining_in_ceiling: remainingBudget }, 200); }
 
   let httpStatus = 0; let resultJson: unknown = null; let callError: string | null = null;
   try {
@@ -357,6 +415,10 @@ Deno.serve(async (req) => {
       }, { onConflict: "cache_key" });
     } catch (_e) { /* best-effort durable cache; never blocks or fails the response */ }
   }
+
+  // Release the single-flight reservation so any CONCURRENT follower returns this exact result at cost 0.
+  const leaderOk = callError == null && httpStatus >= 200 && httpStatus < 300 && resultJson != null;
+  await releaseReservation(leaderOk ? "done" : "failed", leaderOk ? resultJson : null, actualDelta, httpStatus);
 
   return json({
     ok: callError == null && httpStatus >= 200 && httpStatus < 300,
