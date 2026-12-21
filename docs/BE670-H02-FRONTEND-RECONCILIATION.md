@@ -331,6 +331,27 @@ Option C public landing-page redesign remains the next pinned build, **with sepa
 
 ---
 
+## 11. P0 PRODUCTION REGRESSION — Product Explorer loading failure (2026-12-21, resolved pending founder confirmation)
+
+**Symptom (founder authenticated acceptance, strateloq.com `?view=opportunities&country=GB`):** product cards stuck on loading placeholders, category counts missing, products not displayed.
+
+### 11.1 Root cause (diagnosed non-chargeably: edge/postgres logs, grants, timing)
+- **The grid itself was healthy.** `fn_product_explorer('gb')` returns `status ok`, **total 210**, 12 items; `fn_product_explorer_categories` ok; both returned **200** to the founder's browser at 19:18. The function `fn_ecommerce_product_intelligence` is **fast (<1 ms direct)**.
+- **The failure was connection-pool saturation.** `fn_ecommerce_product_intelligence` (called by the product-intelligence panel + the dashboard's `useProductIntelligenceMany`) **timed out: 504 ×261 / 500 ×41 at 19:00**, versus **1 ×504 at 18:00** before the H.02 deploy. The timeline pins it to the deploy.
+- **Trigger = H.02 drawer eager-fetch burst.** The product detail drawer mounted **~11 member-intelligence sections that each fired an expensive `fn_own_*` RPC immediately on product-open**. That concurrent burst of heavy queries saturated the DB connection pool, so the catalogue/dashboard's own intelligence calls timed out → cards stuck. (No retry storm: all hooks already `retry: false`.)
+- **Secondary:** the drawer `fn_own_*` calls returned **401 / permission-denied at 18:24** — a transient grant/schema-cache gap after a function recreation.
+
+### 11.2 Fix (smallest safe correction)
+- **Backend (mig_550, non-chargeable):** re-asserted `GRANT EXECUTE` on all 16 `public.fn_own_*` wrappers to `authenticated` (16/16 verified) + `NOTIFY pgrst reload`. Closes the drawer 401s durably.
+- **Frontend (Lovable commit `b639cf1`, 4.1 credits):** new `lazy-intelligence-panel.tsx` — all 11 H.02 intelligence sections now sit in **collapsed, lazy disclosures that mount (and fetch) only when individually expanded**, wrapped in a per-section **error boundary**. Opening a product now fires **zero** `fn_own_*` RPCs; the catalogue and the drawer's core content (profitability, supplier, evidence, images) stay eager and independent. Catalogue query, `ExplorerCard`, decoders and security untouched; `retry: false` retained.
+- **Verification:** a regression test asserts **zero H.02 RPCs on drawer-open**, then exactly one scoped call on expand; **1,293 tests / 148 files pass**, typecheck + production build clean. Shared Products / Saved Products / Recommendations drawer flows inherit the fix; Portfolio / Monitoring / explicit-research flows checked and unchanged.
+- **Deployed:** `is_published true`, status `ready`, latest commit `b639cf1` (19:41 UTC).
+
+### 11.3 Status
+Engineering fix complete and deployed. **Not marked accepted** until the founder confirms products load correctly in the authenticated production workspace (per directive). H.02 cumulative spend **19.4 / 50** (A 7.6 + B 5.5 + refinement 2.2 + P0 fix 4.1). Pre-existing note: `fn_ecommerce_product_intelligence` showed minor 504s under load earlier in the day (12:00/14:00, pre-H.02) — a standing load-fragility, separate from this regression, worth a future hardening pass (caching / concurrency limit) but not required to resolve the P0. Option C remains pinned, not dispatched.
+
+---
+
 ## 9. Estimate reconciliation to a single ≤50-credit plan (2026-12-21, founder-accepted full scope)
 
 Founder decision: **full H.02 scope, working ceiling 50 credits**, dispatch gated on (a) purchased-credit balance confirmed and (b) explicit dispatch authorization. The founder flagged that my component ranges in §8.4 **sum to 50–68**, which exceeds the ceiling at the high end. Reconciled here into one internally-consistent plan that fits **≤50**, and the execution discipline that holds it there.
