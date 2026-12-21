@@ -352,6 +352,36 @@ Engineering fix complete and deployed. **Not marked accepted** until the founder
 
 ---
 
+## 12. Catalogue image coverage — diagnosis, recovery, auto-cache (2026-12-21, non-chargeable)
+
+**Finding (founder acceptance):** some catalogue products show "Research View — No Image Yet" (DE: *More Adventskalender 2026*, *Hit the Slab*).
+
+### 12.1 Root cause — NOT an H.02 regression
+Image data (`product_image_assets`) predates H.02 (observed Oct–Dec); H.02 changed no catalogue/image code. The real cause: **there was no scheduled job running the Kalodata image-cache pipeline**, so images acquired by discovery (CDN source URLs stored in `product_image_assets`) were never fetched + cached to storage. **205 KALODATA primary images sat pending** (`storage_ref` NULL, `cache_state` NULL) from the 2026-12-21 02:23 discovery run. The two example products are separate, genuine cases: *Hit the Slab* has **no image asset at all**; *More Adventskalender 2026* has **only eBay marketplace listings** (`EBAY_BROWSE` / `MARKETPLACE_PUBLIC_LISTING`), which are correctly **withheld** (a marketplace listing is never shown as an image).
+
+### 12.2 Recovery (non-chargeable, existing pipeline)
+Invoked the **existing** `fn_kalodata_image_cache_dispatch` (founder-gated; rights-gated on `catalogue_source_rights.display_cache_images_cleared='KALODATA'`), which fetches the already-stored tiktokcdn/ibyteimg URLs and caches them to Supabase storage — **no Kalodata API call, no provider charge**. Dry-run showed 205 eligible; the real run dispatched 9 chunks (all edge responses **200**). Result: KALODATA cached rows **479 → 681**; **displayable candidate products 474 → 673 (+199)**. Verified a recovered product resolves a displayable image via `fn_resolve_product_gallery` (`gallery_state` PARTIAL, served image URL). Preserves Product Asset Lock (research-reference images only), country/tenant isolation (per-tenant assets) and commercial-display rights; no unauthorized/substitute images.
+
+### 12.3 Total coverage report (930 candidate products, founder tenant)
+| Bucket | Products |
+|---|---|
+| **Displayable (storage-cached KALODATA)** | **673 (72.4%)** — GB 211, US 195, **DE 187**, SG 20, IT 19, ES/FR/MY/PH 10 each |
+| No image asset at all (genuine unavailable — new acquisition needed, not authorized this arc) | 211 |
+| FASTMOSS reference (rights **not** cleared — fail-closed) | 37 |
+| eBay marketplace only (withheld by policy) | 9 |
+| CJ supplier only | 1 |
+| KALODATA stragglers still pending (non-primary, or dead/non-CDN URL) | ~15 (mostly non-primary; primary covers are cached) |
+
+**Recovered this session: +199 products.** Genuine unavailable exceptions: the 211 with no asset (incl. *Hit the Slab*) and the rights-withheld 46 (incl. *More Adventskalender*, eBay-only). DE is well-covered (187 images); the two reported examples are specific exceptions, not a systemic DE gap.
+
+### 12.4 New products auto-cache (directive §5) — mig_551
+There was **no cron** running the cache pipeline (why the backlog built up). Added `fn_kalodata_image_cache_cron()` (wraps the existing dispatch, runs as the active founder principal) + scheduled **`kalodata-image-cache-sweep` daily 03:25 UTC** (jobid 11). No new acquisition system — it schedules the existing one. Newly discovered products now receive their authorized research images automatically each night; the ~15 stragglers and any future pending primaries are swept on the next run.
+
+### 12.5 Retest
+`fn_resolve_product_gallery` resolves recovered images; the explorer cover resolver keys on the now-present `storage_ref`. Founder to confirm visually in the authenticated workspace (US/GB/DE markets now show substantially more covers). Backend records: mig_551 (reconciled). Non-chargeable throughout; no Lovable spend.
+
+---
+
 ## 9. Estimate reconciliation to a single ≤50-credit plan (2026-12-21, founder-accepted full scope)
 
 Founder decision: **full H.02 scope, working ceiling 50 credits**, dispatch gated on (a) purchased-credit balance confirmed and (b) explicit dispatch authorization. The founder flagged that my component ranges in §8.4 **sum to 50–68**, which exceeds the ceiling at the high end. Reconciled here into one internally-consistent plan that fits **≤50**, and the execution discipline that holds it there.
