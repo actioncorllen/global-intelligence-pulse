@@ -1,6 +1,6 @@
 # BE671 — Option C: Premium Public Landing-Page Redesign — Implementation Plan (for founder authorization)
 
-**Status:** PLAN ONLY — awaiting founder authorization before any Lovable dispatch.
+**Status:** DELIVERED + DEPLOYED (2026-12-21) — built in **8.3 credits** (ceiling 10), Lovable commit `9c09cb4`, published; 1,295 tests + build pass. Awaiting founder visual sign-off. See §8.
 **Date:** 2026-12-21 · **Project:** Pulse Implementation (`12db6c84-161b-4c23-aac4-e19e8cd24ab1`), workspace Strateoq Technologies.
 **Budget:** Target **≤10 Lovable credits** (consolidated single assignment). Remaining H.02 workspace balance ~30.6 of 50.
 **Scope boundary:** PUBLIC landing page only. **Do NOT** redesign the authenticated workspace, auth, application workflow, legal pages or backend.
@@ -47,3 +47,13 @@ Build + typecheck + test suite green; get_diff review confirms landing-only scop
 Continue the approved roadmap: **FINISH → EXTEND → CONNECT → COMMERCIALLY VALIDATE**, reusing the existing AI website builder, Creative Studio and campaign infrastructure. No duplicate development, no unauthorized purchases, no live billing activation.
 
 **Awaiting founder authorization to dispatch.**
+
+---
+
+## 8. Delivery record (2026-12-21)
+- **Dispatched + deployed** one comprehensive assignment. **Cost 8.3 Lovable credits** (ceiling 10; 1.7 headroom). Lovable commit `9c09cb4`; `is_published: true`, status ready. H.02 workspace cumulative now ~27.7 of 50.
+- **Files (landing-only):** `design3-homepage.tsx` (restructured), new `landing-snapshots.tsx` + test, `site-header.tsx` (nav/CTA), `routes/index.tsx`, `styles.css` (+310 ivory/indigo/violet tokens). No workspace/auth/legal/backend change.
+- **Delivered:** premium ivory + deep-indigo + violet, serif display; exact H1 "Discover the right product in the right market."; product-led hero with an ILLUSTRATIVE "Market fit snapshot"; 7 benefit-led capability sections (profitability is a live 3-slider what-if); evidence-labelling section (observed/estimated/hypothetical/unknown); founding-member panel; rewritten FAQ; SEO title/description/OG; single H1; responsive desktop/tablet/mobile (agent-verified, no overflow). Logo preserved. Removed the outdated agency/creator/coach/local-business positioning, the launch-date messaging and the demo modal (files kept, unused).
+- **Compliance:** every snapshot is clearly tagged "Illustrative — not real product data"; no product images, logos, testimonials, customer numbers or verified-profit claims. The illustrative honesty language mirrors the real platform (e.g. "Exact product: None / insufficient coverage", "Hypothetical… never realised profit"). The existing founding-member application flow and `/auth` are preserved and opened by the CTAs (not submitted).
+- **Notes for founder review:** (1) all snapshot figures are invented/labelled demos — genuine authorized evidence can be swapped into any snapshot on request (subject to a rights check: display-cleared sources only, no merchant identities, no exact-product claims); (2) the section copy + FAQ are drafted — please sanity-check claims against current capabilities; (3) the shared header's new nav (Product / How access works / Evidence / FAQ) also renders on legal pages, linking back to the landing anchors via the absolute base path (not broken). Loading speed not independently measured (hero has no image).
+- **Acceptance:** founder visual sign-off in production (public page — no auth needed). After acceptance → Finish → Extend → Connect → Commercially Validate (reuse AI website builder, premium product imagery, Creative Studio).
