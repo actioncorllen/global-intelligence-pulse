@@ -538,3 +538,45 @@ The frontend is a Lovable project (credit-frozen to 7 Jan 2027); this repository
 
 ### 22.4 Closeout
 Secure API readiness is **backend-complete and verified**. Controls unchanged: GOLD **11/22 ACCEPTED**; GPD.06 OPEN; canonical scoring + commercial acceptance gates preserved; all provider rights/expenditure restrictions preserved; budget lock `enabled=false`; no PricesAPI activation; no live billing activation; no new subscriptions/integrations/provider enquiries; 0 fixture residue. **$0 provider / $0 Lovable.** The Commercial Validation & Growth Intelligence Engine is **not started** and will not begin before the existing system is commercially validated.
+
+---
+
+## 23. BE / H.03 — PricesAPI full commercial activation + bounded evidence pilot (2026-12-21)
+
+**Authorization.** Founder authorized full utilization of PricesAPI's commercially permitted capabilities, including paid usage. Written commercial permission recorded: **Andrew Yang (andrew@pricesapi.io), 2026-12-21** confirmed the 2026-12-11 approval remains valid for **both PAYG credits and monthly subscriptions**; the $49/month Developer plan (discounted to 31 Dec) is **optional — a subscription is NOT mandatory**. The obsolete mig_491 assumption ("display withheld until the $49 plan activates, pinned 7 Jan") is **removed**. (PricesAPI only — all other providers remain $0; no Lovable credits under this assignment; no live customer billing.)
+
+### 23.1 Reconciliation (no rebuild)
+- Existing integration is mature: edge `pricesapi-execute` (actions limits/search/snapshot/history/schedules; auth via server-held secret; reserve→reconcile metering against `provider_call_budget`; emergency-stop + nonce replay protection), `fn_pricesapi_targeted_research_dispatch` (founder-only; free probe mode), `fn_pricesapi_ingest_observations`/`fn_pricesapi_normalize` (persist into `product_market_competitors` + `market_price_observations`), subscriber readers `fn_pricesapi_research_read` + `fn_stage1_commerce_evidence`, and the mig_491 commercial-display gate.
+- Rights registry verified: PRICESAPI `analyse_cleared=display_derived_cleared=provider_display_grant=TRUE`; only `commercial_display_active` was gating subscriber display.
+
+### 23.2 Balance (verified) + bounded pilot
+- **Balance verified via the FREE probe (0 credits): 2,593 credits** — matches the last founder-visible figure (no drift since 16 Dec).
+- Reused the existing dispatch with a fresh bounded, founder-owned AUTOMATION budget row (ceiling 150, bound to the existing vault secret; secret never exposed; deactivated after the pilot).
+- **6 billable searches (incl. 1 retest), 36 credits, balance 2,593 → 2,557.** Five genuine founder products across **5 markets** (GB/DE/US/AU/SG), each a genuine PricesAPI gap (no re-research):
+
+| Market | Offers | Distinct sellers | Comparable band | Currency |
+|---|---|---|---|---|
+| US (RGBIC floor lamp) | 27 | 25 | $59.99 | USD |
+| SG (star projector) | 12 | 9 | $12.95–$79.95 | USD (cross-border) / SGD |
+| DE (Sternenhimmel Projektor) | 10 | 8 | — (0 comparable; 3 category) | EUR |
+| GB (star projector) | 6 | 6 | £15 (Science Museum Shop) | GBP |
+| AU (galaxy projector) | 4 | 3 | — (0 comparable; 3 category) | AUD |
+
+All rows **non-fixture, fresh (21 Dec), country-isolated, correct local currency**; real sellers (Argos, Amazon.co.uk, Science Museum Shop, …); branded→category-context vs non-branded→comparable classification correct. Honest limits: comparable-band matches are conservative (branded/category excluded); missing comparables stay UNKNOWN, never implied zero; retailer availability is not treated as sales.
+
+### 23.3 Defect found + fixed (§7)
+`fn_pricesapi_ingest_observations` stored the **market code** ("AU"/"DE") in `market_price_observations.currency` when the commercial band was empty (`coalesce(v_comm_cur, upper(v_mkt))`). Internal-only (subscriber reader uses per-row `price_currency`). **Fixed** to fall back to the category-band currency, else NULL; mis-stored rows corrected; **retested** (fresh AU ingest → AUD). Canonical integration selftest **8/8**.
+
+### 23.4 Commercial display + security (§5)
+`commercial_display_active=true` set for PRICESAPI under the written permission (mig_543). `fn_pricesapi_display_active()=true`; the US pilot product now exposes **17 distinct PricesAPI sellers** in the product-intelligence surface (was withheld while dormant), with **merchant identities withheld**. Restrictions preserved: derived-only, no raw images/URLs/seller identities, no resale/downloads/redistribution; tenant + country isolation; entitlement gate; fail-closed. Paid subscriptions remain disabled platform-wide → capability authorized-and-ready, **no live subscriber exposure yet**.
+
+### 23.5 GOLD (§4) — evidence contributed, NOT accepted on activation
+Genuine PricesAPI evidence now contributes to **GPD.08** (country seller counts), **GPD.10** (observed competitor retailers/offers + local pricing) and **GPD.11** (saturation context); monitoring infrastructure (GPD.18, accepted) reused for dispatch. Per the original acceptance rules, **no gate is marked complete on activation/selftest alone** — all three remain **OPEN** (breadth/coverage/confidence pending). GOLD stays **11/22**.
+
+### 23.6 Expenditure (§6) + purchase requirement
+- Consumed **36 of 2,593 credits (1.4%)** — far below the 50% review line (~1,296). No mid-pilot review was triggered.
+- PAYG rate observed: **6 credits per 3-product search** (2cr × product-with-offers). At this rate the remaining **2,557 credits ≈ 426 further searches**.
+- **No purchase required now.** PAYG vs the $49 Developer plan: with 2,557 credits already on hand and a bounded research cadence, the existing balance is ample; the $49 plan (optional) would only be worth activating if sustained monitoring/breadth pushes monthly consumption toward the plan's included allowance. A concrete purchase amount + expected yield will be presented **only if/when** paid capacity is actually needed. No automatic purchase; no unlimited overage.
+
+### 23.7 Records / controls
+mig_543 (applied + reconciled into the ledger); docs §23; Build Evidence rows (21 Dec); GOLD status notes (GPD.08/10/11) updated with ACCEPTED unchanged. Pilot budget deactivated. Preserved: tenant/country isolation, founding-member access, product release controls, fail-closed; no raw-data resale/images/downloads; no Lovable credits; no live billing; PIA/CVG not commenced; GOLD 11/22.
