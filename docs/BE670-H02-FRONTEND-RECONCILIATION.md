@@ -290,3 +290,37 @@ Only on (1) + (2) will dispatch begin. All constraints hold at build time: count
 
 ### 8.7 Ready-to-dispatch consolidated prompts (NOT dispatched)
 The §4 base prompt applies. For **phased** dispatch, Assignment A sends §4 items 1–5 + research-prioritization + monitoring/early-warning + the evidence-distinction rendering + status-honesty block; Assignment B sends §4 items 6–10 (test budget, expansion, seasonal, portfolio) + the 4 corrections. For **full** dispatch, both are sent in sequence (A, verify, B). Both reuse the existing contract-decoder/fail-closed pattern in `src/lib/business-discovery/product-intelligence-api.ts`; neither adds backend or calls a provider from the browser.
+
+---
+
+## 9. Estimate reconciliation to a single ≤50-credit plan (2026-12-21, founder-accepted full scope)
+
+Founder decision: **full H.02 scope, working ceiling 50 credits**, dispatch gated on (a) purchased-credit balance confirmed and (b) explicit dispatch authorization. The founder flagged that my component ranges in §8.4 **sum to 50–68**, which exceeds the ceiling at the high end. Reconciled here into one internally-consistent plan that fits **≤50**, and the execution discipline that holds it there.
+
+### 9.1 Where the 50–68 spread came from
+The low end (50) = tight initial passes + a single light refinement. The high end (68) = worst-case per-surface **plus 2–3 separate refinement rounds**. The variable that drives the overrun is **the number of separate Lovable messages** (each message costs credits). The founder's instruction — *avoid unnecessary repeated Lovable assignments* — is exactly the lever that collapses the high end.
+
+### 9.2 Reconciled single estimate (fits ≤50)
+| Line | Budget (credits) | How it is held |
+|---|---|---|
+| Assignment A — initial pass (7 product-intelligence surfaces, one view, reuse-first) | **22** | one exhaustive prompt → built in a single pass |
+| Assignment B — initial pass (test budget, expansion, seasonal, portfolio + 4 corrections) | **16** | one exhaustive prompt → single pass |
+| **Initial subtotal** | **38** | exactly **2** build messages |
+| One **consolidated** refinement pass (all acceptance fixes batched, both assignments) | **8** | at most ONE refinement message, never a stream of small ones |
+| Deploy + acceptance touch-up | **2–4** | deploy is low/no build credit; acceptance testing itself is non-chargeable (reads/screenshots/authenticated browser) |
+| **Reconciled total** | **~48 (hard ceiling 50)** | checkpoint + stop-and-report at 50 |
+
+The **68 high-end is eliminated** by (i) two exhaustive initial prompts so each assignment builds in one pass, (ii) **non-chargeable** acceptance testing (get_diff / get_project screenshot / authenticated browser — these consume no build credits), and (iii) capping refinement at **one consolidated round**.
+
+### 9.3 Execution discipline (directly answers "avoid unnecessary repeated Lovable assignments")
+1. **Two build messages only** for the initial build (A, then B) — each the complete §8.7 prompt, so the agent builds everything at once per assignment; no drip-feeding surfaces.
+2. **Acceptance-test between/after via non-chargeable reads** — `get_diff`, `get_project` (screenshot), and authenticated desktop + mobile browser checks. These do **not** spend build credits.
+3. **Batch all fixes into at most ONE consolidated refinement message** (fold Assignment A's minor fixes into the Assignment B message where feasible to save a whole round).
+4. **Checkpoint after every message:** read `get_workspace_credit_usage` (project-scoped), track cumulative H.02 spend, compare to 50.
+5. **Hard stop at 50:** if cumulative approaches 50 with work remaining, **stop and report** — defer only non-essential polish, **never** core functionality, and never exceed 50 without authorization.
+
+### 9.4 Residual risk + honest commitment
+If the initial passes come back materially incomplete (agent misses surfaces), a second refinement round could push toward/over 50. If that happens I **stop at 50 and report the exact shortfall** rather than overrun. I will not exceed the 50 ceiling without authorization, and I will not remove essential functionality to stay under it — if both cannot hold simultaneously, I surface it as a decision, per the directive.
+
+### 9.5 Still blocked on balance (re-confirmed 2026-12-21, this turn)
+Live `get_project` re-fetch: project **still `needs_attention / out_of_credits`**; `get_workspace_credit_usage` still shows **zero build credits since 17 Dec**. The 50-credit purchase is **not yet reflected** in the Lovable account as the API observes it. **No dispatch** until the founder confirms the balance is live (Lovable → Billing/Credits) and the status clears, plus the explicit dispatch go. Nothing chargeable was run this turn.
