@@ -1,6 +1,6 @@
 # BE670 — Package H.02: Consolidated Frontend Implementation — Phase 1 Reconciliation & Dispatch Plan
 
-**Status:** Phase 1 complete — awaiting founder approval of expenditure ceiling (and credit-availability confirmation) before any Lovable build is dispatched.
+**Status:** H.02 COMPLETE (2026-12-21) — full scope built, refined and deployed in 15.3 / 50 credits; commit `61450ac`; published. See §10. (Phases 1–9 below are the preparation/estimate record.)
 **Date:** 2026-12-21
 **Scope reference:** BE670 §22.3 consolidated frontend inventory; H.02 directive Phase 2 (12 surfaces + 4 corrections).
 **Backend status:** 11 secure `fn_own_*` wrappers live (mig_541), wrapper selftest 12/12 (mig_542). No backend work is in scope for H.02.
@@ -290,6 +290,44 @@ Only on (1) + (2) will dispatch begin. All constraints hold at build time: count
 
 ### 8.7 Ready-to-dispatch consolidated prompts (NOT dispatched)
 The §4 base prompt applies. For **phased** dispatch, Assignment A sends §4 items 1–5 + research-prioritization + monitoring/early-warning + the evidence-distinction rendering + status-honesty block; Assignment B sends §4 items 6–10 (test budget, expansion, seasonal, portfolio) + the 4 corrections. For **full** dispatch, both are sent in sequence (A, verify, B). Both reuse the existing contract-decoder/fail-closed pattern in `src/lib/business-discovery/product-intelligence-api.ts`; neither adds backend or calls a provider from the browser.
+
+---
+
+## 10. H.02 BUILD COMPLETE — dispatched, refined, deployed (2026-12-21)
+
+Founder authorized full H.02 at a **hard 50-credit ceiling** (50 credits confirmed live; the MCP `out_of_credits` flag was stale — the first dispatch was accepted and built). Delivered as **2 consolidated assignments + 1 consolidated refinement**, well under ceiling.
+
+### 10.1 Credit spend (actual) — 15.3 / 50
+| Pass | Lovable commit | Credits | Cumulative |
+|---|---|---|---|
+| Assignment A — 7 product-intelligence surfaces | (A) | **7.6** | 7.6 |
+| Assignment B — planning tools + portfolio view + 4 corrections | (B) | **5.5** | 13.1 |
+| Consolidated refinement — acceptance fixes | `61450ac` | **2.2** | **15.3** |
+
+**34.7 credits remain** — the 10 reserved for Option C and 5 contingency are intact, with headroom. No additional purchase. No live billing.
+
+### 10.2 What shipped (all 13 required renderings + evidence distinctions + 4 corrections)
+- **Assignment A** (`own-intelligence-contract.ts` + `use-own-intelligence.ts` + `own-intelligence-sections.tsx`, wired into `product-explorer.tsx` + `saved-products-monitor.tsx`): progressive screening, product lifecycle, demand & competition **with the exact / close-comparable / category / unidentified evidence-class panel** (EXACT shown as "none / insufficient coverage"), supplier risk, profitability simulator **+ break-even/target ROAS planning figures**, research prioritization, monitoring & early-warning.
+- **Assignment B**: test-budget planner, seasonal opportunities, international expansion (country multi-select driven by the server supported-markets catalogue), a new **tenant-level Portfolio view** (`routes/workspace_.portfolio.tsx`) with one nav entry (desktop + mobile), and the 4 corrections — authorized (rights-safe, cached REFERENCE_ONLY) header image, responsive metric-card grids, country-scoped provider estimates, secure research/identity status.
+- **Refinement** (acceptance-driven): the `fn_own_*` wrappers signal success by merging `authorized:true`; `fn_own_progressive_screen` and `fn_own_profit_scenarios` carry no `status` field, so the decoder was hiding them — fixed (`authorized===true` ⇒ success, except `DISPLAY_PENDING_RIGHTS`). Demand now shows an honest "research required" state (vs a misleading "rights withheld"). `planningRoas` now finds ROAS under `scenario_model.break_even` (+ nested fallback).
+
+### 10.3 Security + rights controls preserved (verified by code review)
+Browser sends only product id + market/countries/options — never a tenant/identity. Tenant derives server-side from `auth.uid()`. The decoder drops any reply that names a different market (country isolation) and hides identity/link/image/envelope keys. Demand/competition shows derived competitor figures only under `DISPLAY_RIGHTS_CLEARED`; comparable/category never counts as EXACT. No backend/migration/edge change; no provider call from the browser; no billing activation. Portfolio is the member's own saved products only.
+
+### 10.4 Acceptance status (honest)
+- **PASS:** production build + typecheck; the **full test suite — 1,290 tests across 147 files** — including new unit tests for the decoder (`authorized` success, country isolation, match-class), `planningRoas` (nested ROAS, invalid model), `restrictToCountries`, `demandResearchRequired`, and a render test for the research-required demand state.
+- **PASS (data layer):** the subscriber `fn_own_*` wrappers were called AS THE FOUNDER (JWT claims set in-transaction; reads persisted evidence only, no provider/credit cost). Portfolio + lifecycle + supplier + simulator + research + seasonal + test-budget + international-expansion return `ok` with real data; progressive + scenarios return `authorized:true` (now rendered after the fix); demand returns `research_required` (now shown honestly). Fail-closed states (`not_found`, etc.) exercised.
+- **DEPLOYED:** `is_published: true`, status `ready`, latest commit `61450ac`.
+- **NOT PERFORMED (environment limit):** a live authenticated desktop/mobile **browser** click-through. The app is invitation-only (no credentials available to this session) and the Lovable-hosted preview/production bootstrap from `lovable.dev`, which this environment's network blocks — so Playwright navigation fails. This is an environment limitation, not a build defect. **Founder acceptance checklist** (authenticated session) below.
+
+### 10.5 Founder authenticated acceptance checklist (fast, keyed to `data-testid`s)
+Sign in, open a saved product (ideally one with a bound supplier for ROAS), desktop + mobile:
+- Product view shows: `own-progressive-screen`, `own-product-lifecycle`, `own-demand-competition` (with `own-demand-research-required` or the rights chip + `data-match-class` panel, EXACT = none/insufficient), `own-supplier-risk`, `own-profitability-simulator` (`own-planning-roas` tiles + what-if inputs), `own-research-next-action`, `own-early-warning`, plus test-budget, seasonal, international-expansion.
+- `/workspace/portfolio` (nav entry present on desktop sidebar + mobile nav) renders the member's own products.
+- Mobile: no horizontal overflow; grids collapse to single column.
+
+### 10.6 Next (recorded, not dispatched)
+Option C public landing-page redesign remains the next pinned build, **with separate founder authorization**. Thereafter: Finish → Extend → Connect → Commercially Validate. No duplicate development, no unnecessary credit expenditure, no live billing without authorization.
 
 ---
 
