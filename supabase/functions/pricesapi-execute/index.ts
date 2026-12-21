@@ -278,6 +278,26 @@ Deno.serve(async (req) => {
     paramsSummary.id = id; paramsSummary.id_type = idType; paramsSummary.limit = limit;
   }
 
+  // --- H.03C anti-waste idempotency: serve a FRESH identical billable result from the durable cache,
+  //     with NO charge and NO provider call. Prevents duplicate expenditure for the same research and
+  //     makes a retry after a dropped/timed-out response safe (the paid result was persisted below). ---
+  const cacheKey = await sha256Hex(`${action}|${market}|${JSON.stringify(paramsSummary)}`);
+  try {
+    const { data: cached } = await db.from("pricesapi_response_cache")
+      .select("result,credits_used,created_at")
+      .eq("cache_key", cacheKey)
+      .gte("created_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
+      .order("created_at", { ascending: false }).limit(1);
+    if (cached && cached[0]) {
+      await writeLedger({ ...paramsSummary, phase: "served_from_cache", cost_credits: 0, cache_age_s: Math.round((Date.now() - new Date(cached[0].created_at).getTime()) / 1000), original_credits_used: cached[0].credits_used }, market);
+      return json({
+        ok: true, action, market, http_status: 200, result: cached[0].result, principal, served_from_cache: true,
+        metering: { auth_mode: null, reserved_credits: 0, cost_credits: 0, cache_hit: true, original_credits_used: cached[0].credits_used },
+        note: "idempotent: a fresh identical research (<24h) was served from the durable cache; NO charge; prevents duplicate expenditure and makes retries after a dropped response safe",
+      });
+    }
+  } catch (_e) { /* cache miss / table unavailable -> fall through to the live, charged call */ }
+
   const before = await readLimits(key);
   if (!before.ok || before.mode == null) {
     await writeLedger({ ...paramsSummary, phase: "preflight", cost_credits: 0, error: "limits_unresolved", auth_statuses: before.statuses ?? null }, market);
@@ -321,6 +341,19 @@ Deno.serve(async (req) => {
   });
   const reconciled = (rec && typeof (rec as Record<string, unknown>).consumed === "number") ? Number((rec as Record<string, unknown>).consumed) : Number(budget!.consumed_calls) + actualDelta;
   const ceilingRemaining = Number(budget!.max_calls) - reconciled;
+
+  // --- H.03C durable persistence: save the PAID result so a dropped/timed-out response is recoverable and
+  //     a retry of the SAME research is served from cache above (no re-charge). Best-effort; the response is
+  //     never blocked by the cache write. Committed in the edge's own request, independent of the caller. ---
+  if (callError == null && httpStatus >= 200 && httpStatus < 300 && resultJson != null) {
+    try {
+      await db.from("pricesapi_response_cache").upsert({
+        cache_key: cacheKey, action, market, params: paramsSummary, result: resultJson,
+        credits_used: actualDelta, http_status: httpStatus, created_at: new Date().toISOString(),
+      }, { onConflict: "cache_key" });
+    } catch (_e) { /* best-effort durable cache; never blocks or fails the response */ }
+  }
+
   return json({
     ok: callError == null && httpStatus >= 200 && httpStatus < 300,
     action, market, http_status: httpStatus, result: resultJson, principal,

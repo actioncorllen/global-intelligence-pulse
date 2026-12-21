@@ -619,3 +619,31 @@ Under current provider latency a single search exceeded the dispatch's 25s `net.
 
 ### 23B.6 Next build recorded (not dispatched)
 **Option C — public landing-page redesign (founder-approved)** is recorded as the **next build after the H.02 consolidated frontend and H.03/H.03B assignments and their outstanding acceptance tests**. Not dispatched; no Lovable credits consumed. (The current production landing + source/design extraction from the H.02 side-task is available as the design baseline.)
+
+---
+
+## 23C. BE / H.03C — PricesAPI commercial evidence campaign (2026-12-21)
+
+Larger evidence campaign (founder-authorized to the 50% / 1,296-credit review line, no intermediate approval). PricesAPI only; no Lovable; no live billing; **GOLD unchanged 11/22**.
+
+### 23C.1 Original-criteria reconciliation (§1) + rights/source-link (§5)
+Per `docs/GPD-PROVIDER-RIGHTS-GAP-MATRIX.md`, GPD.08/10/11 **engineering is complete** (aggregate presentation enforced: distinct seller counts, offer counts, local price ranges, saturation classifications, identities withheld). Closure needs (a) **display rights** and (b) **breadth**. The restricted outputs (derived aggregate seller/offer/price stats) are blocked for eBay/DataForSEO (rights-pending) but are **exactly what PricesAPI's written commercial permission authorizes** — so PricesAPI-derived aggregates satisfy the criteria **without** exposing retailer identities or source links (which stay withheld by design). No criterion was weakened. **Source-link requirement:** the acceptance target is observed-retailer **counts/offers/prices**, not customer-visible retailer links; withholding links/identities is compliant.
+
+### 23C.2 Monitoring verification (§7) — honest correction
+There are **0 PricesAPI provider schedules** (slots_used 0). The "two schedules" are actually **4 local monitor-trial assignments** (cool-mist humidifier US+GB, red-light mask US, digital frame US). The trial **ran 26 ticks** (11→16 Dec), accumulated history, then **stopped `budget_exhausted`**; scope is **category-level (NOT exact-product)**, ≤1 search/assignment/day, ≤168 cr. Mechanism proven; now dormant (needs a fresh budget to resume). **No duplicate schedules created.**
+
+### 23C.3 Anti-waste robustness (§6) — mig_546 + edge v18
+Timeout-raise alone is insufficient, so added a **durable response cache** (`pricesapi_response_cache`): the edge reads it before a billable call and writes every paid result after. **Verified live:** first call cost 6; identical re-dispatch returned `cache_hit=true, cost_credits=0`. This gives idempotency (fresh same-research = free), durable persistence (paid result survives a dropped response), and safe retry/recovery (a timed-out charged call is recoverable without a second charge).
+
+### 23C.4 Diverse emerging-dropshipping campaign (§2-4)
+Genuine emerging products (humidifier, digital photo frame, red-light therapy mask — NOT projectors/saturated/branded-for-volume) across **8 markets**; **18 fresh product×market pairs** today. Distinct observed sellers (category/comparable level): red-light mask **GB 44 / US 35 / CA 42** (local prices £39.99 / $139 / CAD 139.99); humidifier **DE 28 / BE 21**; digital frame **IT 18**; etc. **Exact / close-comparable / category are distinguished**; category seller counts are **never** presented as exact-product saturation (saturation stays UNKNOWN). Identities withheld.
+
+### 23C.5 Engine integration (§8)
+Evidence flows into the product-intelligence/opportunity engine: `fn_stage1_commerce_evidence` for the red-light mask US now returns **3 qualifying attributable** PricesAPI sellers (not the raw 35 — category/unidentified correctly excluded). Missing supplier costs / demand / comparable prices remain **UNKNOWN** (no fabrication).
+
+### 23C.6 Expenditure (authorization) + acceptance decision
+- **151 of 2,593 credits consumed today (5.8%)** — balance **2,442**; cumulative far below the 1,296 (50%) review line. **No purchase required**; the $49 Developer plan stays optional. Bounded budgets deactivated.
+- **Acceptance decision (honest, per original criteria):** GPD.08 (seller counts) and GPD.10 (competitor retailers/offers + local pricing) now have **materially strong PricesAPI-derived aggregate breadth** across 8 markets / 18 pairs with rights + identities withheld — **recommended for founder acceptance review**. GPD.11 (country-specific **saturation**) remains **genuinely incomplete**: exact-product saturation cannot be established from category/comparable seller counts (req #4), so saturation stays honest UNKNOWN. **No gate flag flipped** — GOLD acceptance is a founder decision; all three remain **ACCEPTED=FALSE**. GOLD **11/22**.
+
+### 23C.7 Records
+mig_544/545/546 (applied + reconciled); edge pricesapi-execute **v18** (cache); docs §23C; GOLD status notes + Build Evidence updated (ACCEPTED unchanged). No duplicate schedules; no Lovable/other-provider/live-billing spend. Option C landing redesign remains pinned as the next build.
