@@ -380,6 +380,24 @@ There was **no cron** running the cache pipeline (why the backlog built up). Add
 ### 12.5 Retest
 `fn_resolve_product_gallery` resolves recovered images; the explorer cover resolver keys on the now-present `storage_ref`. Founder to confirm visually in the authenticated workspace (US/GB/DE markets now show substantially more covers). Backend records: mig_551 (reconciled). Non-chargeable throughout; no Lovable spend.
 
+### 12.6 Closeout: dedup reconcile, Product Rank determination, cron verification (2026-12-21)
+- **Dedup reconcile (257, not 258):** the 258 double-counted 1 product that carries two withheld providers. Correct breakdown of the 257 without a displayable image: **211 no image asset at all + 46 with only withheld/pending assets**.
+- **The 211 no-asset by origin:** **160 DataForSEO-merchant** (rights NOT cleared — cannot display; needs a DFS display-rights grant), **19 Kalodata-origin**, 32 other (reddit/CJ/FASTMOSS/dataforseo/blog — rights-restricted or non-image sources). Recency: **204 of 211 are >30 days old** (only 7 recent).
+- **Product Rank determination (directive §1):** the authorized pathway `fn_own_request_kalodata_research` → `fn_kalodata_run_product_images` **does resolve the native Kalodata identity** for the 19 (e.g. `resolved_native_id 1729960820447812474`). But a dry-run reserve is **DENIED: `provider_authorized=false` + `PRICING_NOT_CONFIGURED`**, and **every Kalodata per-call budget is consumed/expired** (no headroom). So these 19 are **recoverable in principle but blocked by an EXTERNAL DEPENDENCY** — the founder must (a) authorize the Kalodata provider for image-refresh, (b) configure refresh pricing, (c) fund a bounded Kalodata image budget. They are also stale (Nov 10), so low priority. **Not classified as code-genuinely-unavailable; classified as rights/authorization-blocked.** Projected consumption if authorized: ~19 product-images calls (1/product) at the configured Kalodata rate — report + 50%-threshold review before dispatch.
+- **Auto-cache cron verified (directive §1):** `fn_kalodata_image_cache_cron()` executed live (`ok:true`), re-dispatched the 3 remaining eligible primary stragglers, and returns `NO_ELIGIBLE_ASSETS` when the backlog is clear. It only targets is_primary KALODATA assets with tiktokcdn/ibyteimg URLs; failed/expired/non-CDN URLs are left pending (safe, never crash). Newly discovered products are swept daily 03:25 UTC.
+- **Max achievable coverage reached non-chargeably:** 72.4% (673/930). 100% is not attainable without external authorizations (Kalodata provider-auth + pricing for the 19; DFS/FASTMOSS/eBay display-rights grants for the rest). No unauthorized/substitute images; Product Asset Lock, country/tenant isolation and display rights preserved.
+
+### 12.7 H.02 feature acceptance — wrapper-response verification (directive §2, data layer)
+Verified **actual wrapper responses** (as the founder; reads persisted evidence; no provider/credit cost):
+- **DE product with a recovered image:** all 13 surfaces return authorized/ok — progressive (authorized), lifecycle, demand & competition (ok, with evidence distinctions), supplier risk, profit scenarios (authorized), profitability simulator, research prioritization, test-budget planner, seasonal, international expansion, portfolio, `fn_ecommerce_product_intelligence` — and the **recovered image resolves** in the drawer gallery (`gallery_state` PARTIAL, 1 image).
+- **US product (earlier):** 10 ok; demand = `research_required` (honest state); progressive/scenarios authorized (rendered after the decoder refinement).
+- UI visibility (cards, categories, grid/table, country switch, drawer render, responsiveness) is founder-confirmed in production; the data layer behind every surface is verified here.
+
+### 12.8 Performance (directive §3)
+- **Saturation eliminated:** `fn_ecommerce_product_intelligence` 504s went 227 (19:15, old build) → **0** from 19:30 onward (post lazy-load deploy). The regression test proves **zero `fn_own_*` RPCs on drawer-open**.
+- **Multi-expand residual:** with per-section lazy panels, a user could expand up to 11 sections on ONE product (~11 concurrent `fn_own_*`, user-initiated) — far below the catalogue-wide automatic burst that caused the P0, and within normal pool capacity. A hard concurrency cap is available as optional FE hardening (Lovable spend) but is not required.
+- **Pre-existing fragility:** `fn_ecommerce_product_intelligence` had minor 504s under heavy load before H.02 (12:00/14:00). Recommended smallest-safe future hardening: a short-TTL result cache on that function (backend, non-chargeable) — proposed, not applied now, to avoid changing a critical hot path without founder go. States (loading/error/empty/insufficient-evidence) are all present and fail-closed.
+
 ---
 
 ## 9. Estimate reconciliation to a single ≤50-credit plan (2026-12-21, founder-accepted full scope)
