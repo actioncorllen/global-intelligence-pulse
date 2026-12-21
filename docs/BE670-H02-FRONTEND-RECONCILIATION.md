@@ -228,3 +228,65 @@ Non-chargeable evidence gathered 2026-12-21:
 - Workspace record is fresh (`updated_at` 2026-12-21T12:41) and plan is still `business`.
 
 **Conclusion:** the `out_of_credits` status is **current, not stale** — it is consistent with zero build capacity since 17 Dec. The directive's note that "credits are now available" is **not reflected** in the Lovable account as the API observes it. A top-up/renewal must be applied and visible in Lovable billing before dispatch; I cannot force a non-chargeable re-evaluation beyond the re-fetch above, and I will not attempt a chargeable build to test it. **Recommendation:** founder verifies the balance in Lovable → Billing/Credits; once a build credit balance is present, the status clears and Phase 2 can proceed under the approved ceiling.
+
+---
+
+## 8. H.02 preparation — consolidation plan + 35-credit reconciliation (2026-12-21, post-purchase directive)
+
+Directive: 90-credit ceiling **NOT approved**. Founder purchased **50 credits (€30)**. Target a consolidated H.02 **within 35 credits where feasible**, preserving **10** for Option C + **5** contingency. If the complete scope genuinely needs more, give the **exact additional requirement + justification before dispatch**. Do **not** remove essential functionality to hit the budget.
+
+### 8.1 Credit verification — re-confirmed this turn (still blocked)
+- Live re-fetch 2026-12-21 (this turn): project **still `needs_attention / out_of_credits`**. Dec consumption **141.64** (build 141.10); **zero build credits since 17 Dec**.
+- The Lovable MCP API exposes **consumption, not remaining balance**; it does **not** reflect the 50-credit purchase. The only machine-readable signal (project status) still reads `out_of_credits`.
+- **BLOCKER:** a build dispatched into an out-of-credits project **fails**. Founder to confirm on **Lovable → Billing/Credits** that the 50 credits are live in workspace `DmmBhhcigEq73UwyDlp4` and the status has cleared. No chargeable test performed (none will be).
+
+### 8.2 Founder's 13 required renderings → build items (reuse mig_541 wrappers + existing components; no re-audit)
+| Founder rendering | Build item (from §2/§7) | Bucket |
+|---|---|---|
+| Progressive product screening | `fn_own_progressive_screen` | New |
+| Product lifecycle intelligence | `fn_own_product_lifecycle` | New |
+| Demand & competition assessment | `fn_own_market_demand_competition` | New |
+| Exact / close-comparable / category evidence distinctions | render `product_market_competitors.match_class` (exact / close-comparable / category / unidentified) via the demand/competition + evidence card; **exact shown honestly as none/insufficient** (PricesAPI has 0 exact) — no new backend | New (folds into demand/competition surface) |
+| Profitability scenarios + simulator | scenarios **DONE/reuse** (`profitability-panel.tsx`); add simulator `fn_own_profitability_simulator` | Extension |
+| Break-even CAC + target ROAS | CAC **DONE/reuse**; surface `break_even.break_even_roas`/`target_roas` from existing mig_524 calc via `fn_own_profit_scenarios` | Extension (folded) |
+| Supplier risk | `fn_own_supplier_risk` (extend supplier area) | Extension |
+| Research prioritization | `fn_own_research_next_action` (prioritized queue) | Extension |
+| Product testing budgets | `fn_own_test_budget_planner` | New |
+| International expansion intelligence | `fn_own_international_expansion` | New |
+| Seasonal opportunities | `fn_own_product_seasonal` | New |
+| Portfolio intelligence | `fn_own_product_portfolio` (tenant view) | New |
+| Monitoring & early warnings | existing `saved-monitor-api` + consolidated early-warning surface | Extension |
+| *(+ 4 corrections #13–16)* | market-comparison header image; responsive metric cards; country-scoped provider estimates; secure research/identity status | Corrections |
+
+### 8.3 Consolidation — smallest practical number of assignments = **2**
+- **Assignment A — "Product-intelligence surfaces"** (all attach to the EXISTING product-detail / product-intelligence view → maximum scaffolding + contract-decoder reuse, one build/deploy cycle): progressive screening, product lifecycle, demand & competition **+ exact/close/category evidence distinctions**, supplier risk (extend), profitability simulator **+ break-even/target ROAS** (extend), research prioritization (extend), monitoring & early-warning (extend). **~7 surfaces on one view.**
+- **Assignment B — "Planning, portfolio & corrections"**: test budget planner, international expansion (18-market multi-select), seasonal, portfolio (new tenant-level view), + the 4 corrections.
+
+Rationale: grouping by **shared view + shared scaffolding** minimises repeated build overhead; Assignment A is one cohesive card-stack on an existing page, Assignment B adds the planning tools + the one genuinely new view (portfolio) + functional corrections.
+
+### 8.4 Honest estimate vs the 35-credit target (anchored on observed consumption)
+| Line | Credits |
+|---|---|
+| Assignment A — consolidated initial pass (7 surfaces, reuse-first) | ~22–28 |
+| Assignment B — consolidated initial pass (4 surfaces + 4 corrections) | ~16–22 |
+| Refinement (1–2 targeted rounds across both) | ~8–12 |
+| Deploy + desktop/mobile authenticated acceptance touch-ups | ~4–6 |
+| **Realistic full-scope total** | **~46–62 (midpoint ~50)** |
+
+**35 credits is NOT sufficient for the COMPLETE scope.** Hitting 35 would require dropping ~5–6 surfaces — i.e. removing essential functionality, which the directive forbids. The estimate is reuse-first and already assumes no visual redesign and no backend work.
+
+### 8.5 Exact additional requirement + justification (per directive)
+- **To complete ALL 13 renderings + evidence distinctions + 4 corrections** at acceptance quality (fail-closed states, desktop + mobile): a **~50-credit working ceiling** for H.02 — i.e. **≈ +15 over the 35 target**.
+- That ~50 **consumes the entire 50 purchased**, leaving **nothing** for Option C (10) + contingency (5). To complete full H.02 **and** keep those reserves intact, total funding ≈ **65 credits** (H.02 ~50 + Option C 10 + contingency 5) — **≈ +15 over the 50 purchased**.
+- **Phasing alternative that honours 35 now with NO functionality cut:** dispatch **Assignment A only** within **≤35** (the 7 core product-intelligence surfaces), delivered + acceptance-tested; **Assignment B** (planning/portfolio/corrections, ~20) in a second funded pass. Nothing is removed — delivery is phased. This keeps the first pass inside 35 and defers (not drops) the remainder.
+
+### 8.6 Decision requested before any dispatch
+1. **Confirm the 50-credit balance is live** in workspace `DmmBhhcigEq73UwyDlp4` and the project status has cleared `out_of_credits` (Lovable → Billing/Credits).
+2. **Choose funding path:**
+   - **[Full]** approve a **~50-credit** working ceiling for complete H.02 now (uses the 50 purchased; Option C 10 + contingency 5 need a later ~15 top-up), **or**
+   - **[Phased]** cap at **35** now for **Assignment A** (core 7 surfaces); fund **Assignment B** (~20) afterwards.
+
+Only on (1) + (2) will dispatch begin. All constraints hold at build time: country + tenant isolation, commercial-display rights gating (demand/competition + evidence distinctions render pending-rights honestly; PricesAPI exact = none), founder-only features, existing security; reuse-first, no redesign, no new backend, no provider calls from the browser, no billing activation; desktop + mobile authenticated acceptance tests after each assignment; cumulative spend tracked against the approved ceiling with a stop-and-report at the cap.
+
+### 8.7 Ready-to-dispatch consolidated prompts (NOT dispatched)
+The §4 base prompt applies. For **phased** dispatch, Assignment A sends §4 items 1–5 + research-prioritization + monitoring/early-warning + the evidence-distinction rendering + status-honesty block; Assignment B sends §4 items 6–10 (test budget, expansion, seasonal, portfolio) + the 4 corrections. For **full** dispatch, both are sent in sequence (A, verify, B). Both reuse the existing contract-decoder/fail-closed pattern in `src/lib/business-discovery/product-intelligence-api.ts`; neither adds backend or calls a provider from the browser.
