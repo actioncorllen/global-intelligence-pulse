@@ -49,3 +49,36 @@ No new monitoring job created (no duplicates). The existing monitoring/lifecycle
 
 ## Expenditure confirmation
 $0 provider spend, 0 Lovable credits (diagnosis only). 13 Lovable credits preserved. GOLD 11/22 unchanged.
+
+---
+
+# BE674 §2 — Fix-to-completion: actual data-flow diagnosis (2026-12-22, zero-expenditure)
+Per the founder's instruction *not to assume external blockers*, the full data flow was traced. The "0/836" is **not** a single external wall — it is a mix of a **fixable mapping defect**, **missing automated research assignments**, and **exhausted provider budgets**.
+
+### Evidence that already exists (so it is NOT simply "missing provider evidence")
+- 887 opportunity products (all in `commerce_products`); **1,318 supplier products** in `commerce_supplier_products` (1,061 with `supplier_cost`); **1,002 `product_market_evaluations`**; 148 `market_price_observations`; 2,065 `product_market_competitors`.
+- But only **20 `commerce_concrete_supplier_resolution`** rows (3 bound), and **even the 3 bound EXACT suppliers (supplier_cost 0.95 / 7.00 USD) produce `landed_cost = null`, economics `UNKNOWN`** — and in 2 cases no decision row at all.
+
+### Per-gate root cause (traced through `fn_assemble_real_product_market` → `fn_evaluate_product_market` → `fn_pod_evaluate`)
+- **Supplier 0/836 — DEFECT + missing assignment.** `fn_assemble_real_product_market` selects the supplier by a **naive category fallback** (cheapest CJ product in the same category) and **never reads `commerce_concrete_supplier_resolution`**. So a bound, concrete-resolved EXACT supplier is ignored and re-matched as (at best) CLOSE_COMPARABLE. *(Evidence-mapping / integration-not-connected DEFECT — fixable, non-chargeable.)* Separately, concrete supplier resolution was run for only 20/887 *(missing automated research assignment)*; resolving the rest to an EXACT CJ product needs CJ search calls *(chargeable)*.
+- **Economics 0/836 — downstream of supplier + price.** Certified landed cost is set **only when the supplier identity is `EXACT_PRODUCT` and destination freight exists**; else `landed := NULL`. Price is matched by `product_query` against rights-cleared observations (only 15/887 present). So economics is correctly `UNKNOWN` ("price_or_landed_unknown") until the binding defect is fixed **and** exact supplier + freight + local price are gathered.
+- **Fulfilment 0/836 — same dependency.** `fulfilment_usable` is set only when `is_exact` + freight; depends on exact supplier resolution + CJ freight *(chargeable)* + the binding fix.
+- **Compliance 0/836 — missing assignment.** The assembler hard-codes `compliance_risk = 'UNKNOWN'`; no compliance lane populates it. *(Missing automated research assignment — needs a compliance evaluation step.)*
+- **Market price 4/836 and saturation 33/836 DO pass where evidence exists** — proving the gate evaluation is **correct**, not a gate-evaluation defect.
+
+### Provider balances (verified separately from the internal discovery ledger)
+`provider_call_budget`: **every provider has 0 active budgets and 0 remaining calls right now** — CJ, PRICESAPI, KALODATA, DATAFORSEO (MERCHANT/SELLERS/AMAZON/SEARCH_VOLUME/CLICKSTREAM), BRIGHTDATA, FASTMOSS. Internal `discovery_credit_allowance` is empty (balance 0). So **no chargeable qualification call can be made without a new bounded approval** — this is the mechanism for the consolidated request.
+
+### Cause classification (founder's framework)
+- **Evidence mapping / integration-not-connected DEFECT:** assembler ignores `commerce_concrete_supplier_resolution` → bound suppliers never certify economics. *(Fixable now, non-chargeable.)*
+- **Missing automated research assignment:** concrete supplier resolution (867/887), compliance, stock, freight, and local-price lanes were never dispatched for most candidates.
+- **Missing provider authorization + unfunded allowance:** all provider budgets exhausted; discovery ledger 0.
+- **NOT** an incorrect gate evaluation (gates pass where evidence exists); **NOT** pure "missing provider evidence" (supplier catalogue + evaluations exist); **NOT** weakenable.
+
+### Plan (in progress) — authorized non-chargeable first, then one consolidated request
+1. **Fix the mapping defect (non-chargeable):** `fn_assemble_real_product_market` to consume a bound `CONCRETE_RESOLVED` supplier resolution (use the selected supplier product + treat as exact) before the category fallback, so bound suppliers certify landed cost/economics/fulfilment. Verify on the 3 bound rows + engine self-tests; no gate weakened.
+2. **Auto-select the strongest 20 candidates** (not manual) by demand/competition signal + acceptable/unknown saturation + evidence confidence, excluding genuinely oversaturated.
+3. **Run the existing assembler on stored data only** for the 20 (non-chargeable) and measure how many gates flip from stored evidence.
+4. **Consolidated expenditure request** for the remainder: per provider (CJ exact supplier + freight; PricesAPI local price; compliance), exact API operation, gap resolved, number of calls, max cost, existing provider balance, expected evidence, commercial-display rights. No blanket authorization; no credit/subscription purchase; 13 Lovable credits preserved.
+
+**Acceptance remains 10 genuinely qualified recommendations. BE674 stays OPEN.** No fabrication, no gate weakening, no slot-filling.
