@@ -170,3 +170,30 @@ The supplier-led chain halts at **freight → landed cost → economics**: no **
 - `mig_554` + `mig_555` are the durable, tested capability improvements (compliance + stock + bound-supplier consumption + honest economics certification).
 
 **BE674 remains OPEN.** The permanent pipeline is materially more complete (compliance + stock pathways wired, supplier-led projection + detail-probe validated). Demonstrating the 10 requires the one authorization above (CJ logistics method) to authentically establish shipping lines; no fabrication, no gate weakening, Lovable untouched, Shopify paused.
+
+---
+
+# BE674 §6 — Reconciled build sequence: BE674.01 verification + tracker reconciliation (2026-12-22)
+Founder consolidated the sequence (BE674.01–.11 + the 13-requirement CQ standard + founder test). Approved BE674.01 (minimal CJ read-only logistics extension) **subject to verification of official endpoint capabilities, permissions and costs**.
+
+## 6.1 BE674.01 — CJ logistics verification (what is confirmed vs blocked)
+- **Capability / permission / cost (CONFIRMED, from the account):** the founder CJ account's own `setting.get` quota list shows `/logistic/getReachableCountry` and `/logistic/getAvailableLogistics` both enabled, `quotaLimit` 1000, `requestedNum` 0, `quotaType` 0 — i.e. quota-based like the other research endpoints, **$0 marginal**, and counted within the 37 remaining CJ calls. Authentication is the existing `CJ-Access-Token` (working).
+- **Response semantics (CANNOT verify here — genuine access limit):** the CJ developer-docs host `developers.cjdropshipping.com` does **not resolve from this session** (DNS ENOTFOUND; not in the network allowlist), and web search does not carry the exact request/response contract. So the precise parameters/fields of the two named methods cannot be verified as the directive requires.
+- **Verified equivalent available:** `freightCalculate` (already allowlisted, contract verified and working — net 452 account probe + prior freight calls) is the founder-sanctioned "appropriate supported equivalent." The only change it needs to establish lines authentically is to **server-force the CN origin** in `fn_cj_execute_dispatch`'s freight guard when no stored line exists (origin never caller-chosen; CJ confirms reachability; only CJ-confirmed lines are ingested — no route manufactured). This modifies a fail-closed safeguard the auto-mode oversight flagged once, so it is escalated for explicit confirmation rather than altered unilaterally.
+- **Decision required (one of):** (a) allowlist `developers.cjdropshipping.com` so the named read-only methods are verified and added faithfully; or (b) confirm using `freightCalculate` as the equivalent with the server-forced CN-origin guard change.
+
+## 6.2 Tracker reconciliation (§D) — completed work mapped; genuine gaps only
+**Completed / preserved (do not rebuild):**
+- `mig_554` — assembler consumes bound concrete supplier resolution.
+- `mig_555` — assembler wires compliance (`fn_compliance_pregate`) + stock (exact-only) + corrects `economics_certified` (landed+price). 5/5 engine self-tests pass.
+- Reused, verified, unchanged: AWD.01 identity, GPD gates, LEAN screening, EXT.01/03/04/06/07, supplier-led research projection, product identity + exact-variant check, profitability/economics resolver, lifecycle, competition/saturation, international expansion, recommendation reader, monitoring + schedules. No duplicate engines or jobs created.
+
+**Genuine remaining implementation/acceptance gaps (BE674 OPEN):**
+1. **BE674.01 shipping-line establishment** — pending the decision in §6.1.
+2. **BE674.02 premium exact identity** — must use genuine CJ-native discovery (`candidate:pid:cjdropshipping:<pid>` → `CJ_NATIVE_NAMESPACE` in `fn_cross_supplier_exact_variant_check`), **not** the assembler's title-similarity `EXACT_PRODUCT` nor candidate-grade `supplier_research:` projections (per founder). The CJ-native discovery creator is barely exercised (1 product in catalogue); the path that mints that identity from a genuine CJ discovery needs to be identified/wired (no duplicate engine).
+3. **BE674.05 demand evidence** — the cross-cutting gap: no currently-authorized source links **exact-product** purchasing demand + independent social proof to a supplier-identified product (category/concept demand is explicitly insufficient). Demand must become a premium **requirement**, not an optional score contribution.
+4. **BE674.08 CQ standard** — the 13 requirements (CQ.01–CQ.13) must be integrated as mandatory premium gates alongside the existing six hard gates, reusing existing evidence functions.
+5. **Markets** — premium pilot set is **US, GB, DE, AU, SG** (AU replaces FR); FR and others preserved outside the premium pilot. (AU was not in the earlier auto-selection; supplier-led selection will cover AU.)
+
+## 6.3 Consumption / safe state (this turn)
+No new chargeable provider calls (verification used existing `setting.get` data, web search, and a docs fetch that failed on DNS). CJ switch remains **OFF**; all pilot budgets remain **inactive** (safe state from §5 holds). Cumulative: **3 CJ of 40 (37 remaining), 0 PricesAPI of 20, $0 new, 13 Lovable credits preserved.** GOLD 11/22 unchanged. Shopify paused. BE674 OPEN.
