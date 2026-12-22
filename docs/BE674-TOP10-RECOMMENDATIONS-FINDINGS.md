@@ -82,3 +82,34 @@ Per the founder's instruction *not to assume external blockers*, the full data f
 4. **Consolidated expenditure request** for the remainder: per provider (CJ exact supplier + freight; PricesAPI local price; compliance), exact API operation, gap resolved, number of calls, max cost, existing provider balance, expected evidence, commercial-display rights. No blanket authorization; no credit/subscription purchase; 13 Lovable credits preserved.
 
 **Acceptance remains 10 genuinely qualified recommendations. BE674 stays OPEN.** No fabrication, no gate weakening, no slot-filling.
+
+---
+
+# BE674 §3 — Defect fixed + pilot cohort + consolidated expenditure request (2026-12-22)
+
+## 3.1 Data-flow defect FIXED (non-chargeable) — `mig_554`
+`fn_assemble_real_product_market` now consumes a **bound `CONCRETE_RESOLVED` supplier resolution** (identity already verified) before the naive category fallback, and honours it as `EXACT_PRODUCT`. **Additive** — products without a bound `csr` are unchanged.
+- **Verified, no regression:** `fn_autonomous_discovery_selftest`, `fn_kalodata_commerce_adapter_selftest`, `fn_stage1_product_opportunity_invariants_selftest`, `fn_stage1_research_bridge_selftest` **all pass**.
+- **Verified fix behaviour:** the bound product now returns `supplier_from_bound_resolution=true`, `match_class=EXACT_PRODUCT`, `supplier_cost=0.95`, `economics_certified=true`. Residual `certified_landed=null` because **freight + local price are still absent** (CJ freight + PricesAPI — the authorized pilot) — exactly the remaining, genuinely-chargeable gap. No gate weakened; `landed_cost` is still only certified when freight **and** price exist.
+
+## 3.2 Auto-selected pilot cohort (20, not manual)
+Selected automatically from the founder pool across US/GB/DE/FR/SG: non-AVOID, saturation **not** VERY_HIGH (over-saturated excluded), ranked by evidence confidence then opportunity score. Cohort is concentrated in **galaxy/star & nightlight projectors** (GB/DE/SG/US), a **digital picture frame**, **cold-brew coffee makers**, and **seasonal décor** — the candidates most likely to resolve. (Evidence confidence is mostly LOW/NONE precisely because supplier/price/freight have not been gathered — which is what the pilot does.)
+
+## 3.3 Provider balances (verified) & internal config
+`provider_call_budget`: **0 active / 0 remaining calls for every provider** (CJ, PRICESAPI, KALODATA, DATAFORSEO*, BRIGHTDATA, FASTMOSS). `research_budget_config`: **enabled=false**, per-run cap $0.075, monthly cap $0.526, authorized_market=SG only. `discovery_credit_allowance`: empty. So no chargeable qualification call can run without a new bounded approval.
+
+## 3.4 Consolidated expenditure request (for authorization — nothing spent)
+To take the 20 cohort candidates through the outstanding chargeable gates. **Rights-unresolved providers are deliberately excluded** (no blanket authorization).
+| Provider | Exact API operation | Gap resolved | Calls (max) | Existing balance | Evidence returned | Commercial display rights |
+|---|---|---|---|---|---|---|
+| **CJdropshipping** (`cj-execute`) | product search + detail (exact supplier/variant/stock match) | Supplier identity, variant, stock | ≤ 40 (≤2 × 20) | 0 active | exact supplier, SKU/variant, stock, `supplier_cost` | Supply-side; internal economics only — supplier identity never shown to customers |
+| **CJdropshipping** (`cj-execute`) | freight calculate (destination shipping) | Fulfilment route + landed cost | ≤ 20 | 0 active | shipping cost + transit days per market | Internal |
+| **PricesAPI** (`pricesapi-execute`) | comparable price lookup | Local market price + economics | ≤ 20 | 0 active | local median/min/max + listing count | Comparable pricing (rights-cleared, labelled comparable) |
+| **Compliance** | internal rule-based lane (to add) | Compliance gate | 0 (non-chargeable) | n/a | category restricted-product assessment | Internal |
+| ~~DataForSEO Amazon/eBay exact-seller census~~ | — | Saturation/exact sellers (GPD.11) | **EXCLUDED — rights unresolved** | 0 active | — | **Not requested** until GPD.11 rights resolved |
+
+- **Max cost:** governed by a hard cap. Provider per-call USD is sub-cent (the existing framework caps a run at $0.075); ~80 calls is well under **a proposed $5 hard ceiling** for the whole 20-candidate pilot. **Exact per-call provider USD to be confirmed against the CJ/PricesAPI contracts** (shopify.dev-style provider pricing is not reachable from this environment).
+- **Mechanism:** enable `research_budget_config` for the 5 markets with a hard monthly cap, and provision bounded `provider_call_budget` approvals (CJ, PricesAPI) with explicit `max_calls`. No credit/subscription purchase; no Lovable spend; 13 Lovable credits preserved.
+- **Expected outcome:** the pilot resolves supplier/economics/fulfilment/price for the cohort; the existing gates then promote **only** those that genuinely qualify (positive conservative net profit, strong margin, acceptable saturation). If fewer than 10 qualify, the actual number + remaining blockers (e.g., GPD.11 saturation rights) are reported — never back-filled.
+
+**Status: BE674 OPEN.** Defect fixed + verified; cohort selected; request prepared. Awaiting authorization of the bounded pilot budget. No fabrication, no gate weakening, no slot-filling, $0 spent, 13 Lovable credits preserved, GOLD 11/22 unchanged.
