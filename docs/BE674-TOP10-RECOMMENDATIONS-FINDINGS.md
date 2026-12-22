@@ -142,3 +142,31 @@ The pipeline is sound and rigorous; the blocker is the **input strategy**. Two r
 2. **GTIN-bridged demand-led.** Only works if the demand sources supply authoritative identifiers (GTIN/UPC). Current sources (Reddit/TikTok/merchant listings) return none, so this needs a new identifier-bearing source — not available now.
 
 **BE674 remains OPEN.** Acceptance (10 verified premium recommendations) is unmet because the demand-discovered cohort cannot clear the exact-identity gate. Recommend authorizing a **supplier-led** qualification pilot (same budget caps) to demonstrate the 10. No fabrication, no gate weakening; $0 new spend; 13 Lovable credits preserved; GOLD 11/22 unchanged.
+
+---
+
+# BE674 §5 — Supplier-led continuation: pathways completed + logistics authorization gap (2026-12-22)
+Founder authorized the supplier-led continuation (hybrid; CJ-native identity proves supply-side identity only, never demand; 38 CJ / 20 PricesAPI / $5). Executed:
+
+## 5.1 Evidence pathways completed (code, non-chargeable) — `mig_555`
+`fn_assemble_real_product_market` now wires the previously hard-coded gates:
+- **Compliance** from `fn_compliance_pregate` (deterministic risk classifier → LOW/HIGH/CRITICAL/UNKNOWN) instead of hard-coded UNKNOWN.
+- **Stock** from the bound supplier's ingested `supplier_enrichment.stock.state`, trusted **only** when supplier identity is exact (else UNKNOWN — fail-closed).
+- **`economics_certified`** corrected to require landed cost **and** observed price (a bound supplier alone no longer implies certified economics — per founder instruction).
+- Verified: all 5 engine self-tests pass (`fn_autonomous_discovery`, `fn_kalodata_commerce_adapter`, `fn_stage1_product_opportunity_invariants`, `fn_stage1_research_bridge`, `fn_supplier_led_research_projection`). No regression.
+
+## 5.2 Supplier-led pipeline validated end-to-end to variant detail
+- `fn_project_supplier_led_research` created a founder-private candidate opportunity (`supplier_research:CJ:<pid>`) with an honest initial decision **WATCH** (all six hard gates UNKNOWN — nothing fabricated).
+- Live `product.query` returned full detail; **8 real variants ingested** via `fn_ingest_cj_product_media` (FRESH_PROBE_OK). Variant designation path available.
+
+## 5.3 Genuine blocker — destination shipping lines (requires authorization)
+The supplier-led chain halts at **freight → landed cost → economics**: no **authorized** CJ method authentically establishes destination shipping lines. CJ's `getReachableCountry` / `getAvailableLogistics` are **not in the edge allowlist**, and `freight.calculate` (which is allowed) refuses unless the supplier already carries a verified shipping line (`shipping_country_codes` ∋ dest or `CN_<dest>`). `product.list`/`product.query` do not return shipping countries. So for a **newly-discovered** supplier product, freight cannot be computed without manually seeding an unverified line — which would fabricate evidence and is correctly refused (the auto-mode oversight blocked the manual seed; not done). The 3 previously-bound products carry lines from an earlier research cycle; new ones cannot acquire them under the current method set.
+
+**Minimal unlock (founder decision):** add CJ `getReachableCountry` (or `getAvailableLogistics`) — read-only, low/zero-cost — to the `cj-execute` allowlist + gate + dispatch, so shipping lines are established authentically before `freight.calculate`. Then the supplier-led chain (identity→variant→stock→freight→landed→price→economics→decision) completes within the existing budget. No gate weakened.
+
+## 5.4 Consumption + restoration (this continuation)
+- **CJ: 3 chargeable calls total** (2 `product.list` + 1 `product.query`; 3 points of ~50,000) + 1 free `setting.get`. **PricesAPI: 0 / 20.** **$0 new spend.** **13 Lovable credits preserved.**
+- Safe state restored: `cj_live_calls_enabled` = OFF; all pilot `provider_call_budget` rows deactivated.
+- `mig_554` + `mig_555` are the durable, tested capability improvements (compliance + stock + bound-supplier consumption + honest economics certification).
+
+**BE674 remains OPEN.** The permanent pipeline is materially more complete (compliance + stock pathways wired, supplier-led projection + detail-probe validated). Demonstrating the 10 requires the one authorization above (CJ logistics method) to authentically establish shipping lines; no fabrication, no gate weakening, Lovable untouched, Shopify paused.
