@@ -113,3 +113,32 @@ To take the 20 cohort candidates through the outstanding chargeable gates. **Rig
 - **Expected outcome:** the pilot resolves supplier/economics/fulfilment/price for the cohort; the existing gates then promote **only** those that genuinely qualify (positive conservative net profit, strong margin, acceptable saturation). If fewer than 10 qualify, the actual number + remaining blockers (e.g., GPD.11 saturation rights) are reported — never back-filled.
 
 **Status: BE674 OPEN.** Defect fixed + verified; cohort selected; request prepared. Awaiting authorization of the bounded pilot budget. No fabrication, no gate weakening, no slot-filling, $0 spent, 13 Lovable credits preserved, GOLD 11/22 unchanged.
+
+---
+
+# BE674 §4 — Authorized qualification pilot executed: results + decisive blocker (2026-12-22)
+Founder authorized a bounded pilot (≤40 CJ, ≤20 PricesAPI, ≤$5 combined, preserve 13 Lovable credits). Executed live end-to-end. **Final result: the complete evidence→recommendation pipeline was verified, and a genuine structural blocker was reached. 0 of the demand-discovered cohort can be promoted — not a budget or provider limit, and not weakenable without fabrication.**
+
+## 4.1 Balances verified before spend (free endpoints)
+- **CJ** (live account CJ3989091): research endpoints each 1,000-call quota, 0 used; account points ~50,000. Research calls draw on included quota → **$0 marginal**.
+- **PricesAPI**: **2,424 / 3,000 plan credits** remaining (pre-paid). Snapshot 1cr / search 2cr×limit / history 1cr-day.
+- Both fail closed on exhaustion (never auto-buy). `discovery_credit_allowance` = 0.
+
+## 4.2 Funnel measured empirically
+- **Gate 0 — search eligibility** (`fn_stage1_supplier_resolution_qualified`, system's own fail-closed screen): of the top 20 auto-selected, **6 disqualified** — 2 identity-ambiguous generic concepts (reddit "kids nightlight projector", "digital picture frame"), 4 branded/IP (Ankerkraut, Thames & Kosmos, Govee, Ener-J). ~14 clean (several of those Christmas-seasonal with ~3-day windows).
+- **Gate 1 — supplier identity resolution** (live): claimed + searched CJ `product.list` for "Northern Galaxy Light Aurora Projector" (GB); ingested 20 real CJ star-projectors ($3.87–$92). Resolved cross-supplier identity against all → **every candidate = `identity_tier: UNVERIFIED`, confidence NONE, variant_verified false**. Closest match: `concept_corroborated: true` but `product_form_match: false`, `missing_evidence: [variant_image_vision_unavailable, no_shared_product_identifier, exact_variant_unverified]`, `exact_variant_evidence.reasons: [no_authoritative_product_identity]`.
+
+## 4.3 Decisive structural blocker (root cause, verified)
+`fn_cross_supplier_exact_variant_check` certifies an exact variant ONLY via an **authoritative shared identifier**: `SHARED_GTIN`, `CJ_NATIVE_NAMESPACE` (opportunity identity = `candidate:pid:cjdropshipping:<pid>`), or an authoritative `supplier_ref`. There is **no title/photo/price/category path to exact** — by design, to prevent fabricated matches. Across the **entire 887-product demand-discovered cohort: 0 have a GTIN, 0 are CJ-native, 0 carry a designated variant.** Therefore none can reach `EXACT_VARIANT_VERIFIED`, so economics / stock / fulfilment cannot be certified and none can be promoted. **More CJ/PricesAPI calls cannot change this** — it is an identity-provenance gap in demand-side discovery, not a budget, provider-availability, or gate-evaluation issue. Correct and non-weakenable.
+
+## 4.4 Consumption + restoration
+- **CJ: 2 `product.list` calls** (GB; 2 points of ~50,000; 1 wasted on the ambiguous candidate before the claim-first rule was applied, 1 on the resolved candidate) + 1 free `setting.get`. **PricesAPI: 0 / 20.** Discovery credits: 0. **New dollar spend: $0** (CJ pre-paid quota; PricesAPI untouched). **13 Lovable credits preserved.** Well within the 40/20/$5 ceilings.
+- **Safe state restored:** `cj_live_calls_enabled` = OFF; all 6 pilot `provider_call_budget` rows deactivated (CJ GB/DE/US/SG/FR + PRICESAPI PILOT_BE674).
+- Legitimate research output retained (20 real CJ star-projector catalogue rows; honest UNVERIFIED resolution records).
+
+## 4.5 Path to a permanent capability (founder decision required)
+The pipeline is sound and rigorous; the blocker is the **input strategy**. Two routes to genuinely-qualified, exact-verified recommendations:
+1. **Supplier-led discovery (recommended, reuses everything).** Start from CJ catalogue products (identity = CJ pid → `CJ_NATIVE_NAMESPACE` → exact by construction), then attach demand/price/saturation. Per product ≈ `product.query` + `stock.query_by_vid` + `freight.calculate` (3 CJ) + 1 PricesAPI → **10 products ≈ 30 CJ + 10 PricesAPI, inside the existing 40/20 budget.** Reuses the 1,061-row CJ catalogue, the full downstream pipeline, and existing scheduling for a permanent automated loop. Saturation gate guards over-listed items.
+2. **GTIN-bridged demand-led.** Only works if the demand sources supply authoritative identifiers (GTIN/UPC). Current sources (Reddit/TikTok/merchant listings) return none, so this needs a new identifier-bearing source — not available now.
+
+**BE674 remains OPEN.** Acceptance (10 verified premium recommendations) is unmet because the demand-discovered cohort cannot clear the exact-identity gate. Recommend authorizing a **supplier-led** qualification pilot (same budget caps) to demonstrate the 10. No fabrication, no gate weakening; $0 new spend; 13 Lovable credits preserved; GOLD 11/22 unchanged.
