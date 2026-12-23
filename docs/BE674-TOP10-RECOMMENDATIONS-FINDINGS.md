@@ -504,3 +504,38 @@ Kalodata TikTok-Shop demand coverage in the active pilot is **GB / US / DE**. **
 
 ## 18.7 Genuine blocker (unchanged, now empirically reinforced)
 Authoritative exact identity for a demand-discovered product is **not obtainable from Kalodata** (Product Detail included) — the demand source carries no sourceable listing URL or manufacturer identifier. The bridge still requires either CJ **sourcing** of a founder-submitted external listing (the 2 existing `cj_sourcing_requests`, §17) or a provider identity confirmation (CX02) — both external/founder-bound. BE674 remains OPEN until a genuinely qualified premium product passes all 13.
+
+---
+
+# BE674 §19 — Non-chargeable identity + accounting continuation (2026-12-23; $0, 0 paid calls)
+All reads + one UPDATE (budget backfill). No paid discovery, no new builds/subscriptions/sourcing submissions.
+
+## 19.1 Native product id (item 1)
+GB dog-toy candidate `ef9af4d4-4875-404d-9c29-0dfa36768fdc` → **Kalodata native product id `1730022317524621403`** (confirmed in `commerce_products.extended.kalodata_product_id` and the persisted detail `product_id`).
+
+## 19.2 TikTok Product Link (item 2)
+The persisted Kalodata Product Detail has **26 data keys — none is a product link / `detail_url`** (revenue/sales/creators/videos/live, category ids, price range, commission, launch_date, `product_shop_id`, `master_image_url`, revenue_trend). The founder's note is correct: the **Kalodata dashboard exposes a "TikTok Product Link" field the OpenAPI `product/detail` endpoint does not return.** Recovery therefore requires a **founder dashboard lookup** (search native id `1730022317524621403`, market GB, read the Product Link). **No URL was constructed or invented.** Rights note: the recovered link points to the *public TikTok-Shop listing* (a reference, not Kalodata raw data or imagery), so using it to identify the product for CJ sourcing is defensible under the Kalodata grant (display/analyse cleared; raw-resale + creative reuse prohibited) — but it is Kalodata-surfaced data, so treat it as a reference only, with attribution preserved in-platform.
+
+## 19.3 Verified listing identity (item 3) — before any CJ sourcing
+From the persisted detail: **listing/native id** `1730022317524621403`; **market** GB (`product_region='gb'`); **seller** = TikTok shop id `7494793686240953435` (seller_name not in payload); **variant = NONE recoverable** (`variants_present=false`, `product_description=[]` — no variant/attribute breakdown from Kalodata); economics £11.86–18.33 (unit £11.88), launch 2026-12-05, local delivery, 59 sales, 2 creators. **Variant specs cannot be established from Kalodata** — they must come from the actual TikTok listing (via the dashboard Product Link) or the CJ sourcing confirmation.
+
+## 19.4 TikTok "Get Product" API (item 4) — permissions first
+`catalogue_source_rights` TIKTOK: `analyse_cleared=false, display_cleared=false, candidate_source_enabled=false, redistribute_raw=false, reuse_creative=false` (note: "Commercial ad library; redistribution rights to confirm"). **We hold NO TikTok API permissions.** The new Get Product `detail_url` capability therefore **cannot be integrated under existing permissions** — it would require establishing TikTok Shop Partner API access (new integration/approval), which is **out of scope** ("no new builds/subscriptions until permissions established"). Deferred; capability noted for a future permissions decision.
+
+## 19.5 Nitro Cold Brew (item 5)
+Existing `cj_sourcing_requests` `6df1bd54…` (Nitro Cold Brew US, dashboard id CJSPU958989970, `PENDING_EXTERNAL_CJ_SOURCING`) **remains under email monitoring; not duplicated.** Gmail connector is pending re-auth in this session — monitor on restoration (no duplicate enquiry created).
+
+## 19.6 UNKNOWN saturation (item 6)
+CQ.05 verified: `coalesce(hard_gates->>'saturation','WATCH')='PASS' AND coalesce(saturation_state->>'level','UNKNOWN') NOT IN ('VERY_HIGH','UNKNOWN')`. **UNKNOWN → CQ.05 FAILS** (unverified, not low competition). All 13 CQ remain mandatory. No change. (The GB dog-toy's saturation is UNKNOWN → CQ.05 would block until verified competition evidence exists.)
+
+## 19.7 Provider-call accounting + live balance (item 7)
+- **No untracked spend.** The Kalodata op path records spend in `discovery_credit_ledger` (my test: `RESERVE −1` + `SETTLE success`), **not** in `provider_call_budget.consumed_calls` — that counter is only a *binary per-market authorization switch* for the op path (`fn_discovery_refresh_quote.provider_authorized` checks a matching active KALODATA budget EXISTS). I **backfilled** the test budget `consumed_calls 0→1` for record accuracy and deactivated it.
+- **Ledger is internally consistent:** GRANT +10, PURCHASE +5, REFUND +2, ADJUST −8, RESERVE −9, SETTLE 0 → **net 0**; 9 reserves = 7 settled + 2 refunded (every reserve accounted).
+- **Live balances:** internal discovery-credit pool = **0** (`fn_discovery_credit_balance`); Kalodata *provider* balance ≈ **12.4** (stale, `kalodata_pilot_state` 2026-12-12). The internal pool now **fail-closes** further op-path paid calls (`INSUFFICIENT_CREDITS`) — consistent with "no further paid discovery." The low 6-week reserve count (9) indicates the AWD daily pilot does **not** draw from this founder-tenant pool.
+- **Latent control note (no change made — no new builds):** the op path never increments `consumed_calls`, so a Kalodata op-path budget's `max_calls` is not consumption-enforced (only expiry + the internal-credit balance bound it). Overall spend still fail-closes on the credit balance. Recommend a future one-line hardening (increment `consumed_calls` on reserve) if per-budget call caps are wanted for the op path.
+
+## 19.8 Singapore vs Australia (item 8) — support ≠ evidence
+`discovery_provider_market_config` KALODATA: **SG `supported=true, enabled=true`** (with DE/ES/FR/GB/IT/MY/PH/US). So **SG has documented, enabled Kalodata API support — the gap is the absence of a verified SG evidence run** (the pilot covered GB/US/DE only), not a lack of capability. **AU is absent from the KALODATA config entirely → genuinely unsupported by Kalodata**, so an **alternative authorized AU demand source is required** for the AU premium market. (Corrects §18.5, which conflated SG with AU.)
+
+## 19.9 Consumption + state
+**This turn: $0, 0 paid provider calls** (reads + one budget UPDATE). Internal discovery credits 0; Kalodata provider ≈12.4; CJ 35 / PricesAPI 20 / $5 / 13 Lovable all intact; CJ live OFF; Shopify paused; GOLD 11/22; migrations 554–566, country/tenant isolation + PAL unchanged. **Remaining blockers:** (a) TikTok Product Link + variant specs need the founder dashboard (link) / the live listing (variants); (b) TikTok Get Product API needs new permissions; (c) internal discovery pool depleted (no more op-path paid calls until replenished); (d) CQ.01 identity still unbridged without an external listing + CJ confirmation, and CQ.05 needs verified (non-UNKNOWN) saturation. BE674 OPEN.
