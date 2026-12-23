@@ -442,3 +442,39 @@ BE674.10 frontend acceptance **remains PENDING founder verification** (per direc
 **Founder acceptance confirmed 23 Dec 2026** — all five BE674 frontend acceptance checks passed in the authenticated production workspace. Recorded in the existing **LIVE MASTER — GOLD tracker** ("Strateloq — Polished Master Launch Roadmap", `Launch Acceptance Decisions` tab, row 18) as **BE674.10 — COMPLETE — FOUNDER ACCEPTED**, with mig_566, frontend commit `039cc6f`, backend record `68cbc1e`, and the 1,301-test regression. **GOLD acceptance unchanged at 11/22** (BE674.10 is not a GPD GOLD unit).
 
 **Next-phase work (authoritative identity + exact-product demand):** the only remaining path is the external correspondence — CX02 CJ same-product confirmation + pending GS1 UK / GS1 Ireland / Klarna / Affiliate.com / Kelkoo enquiries. **This is blocked:** the Gmail connector is disconnected (needs founder re-authorization via claude.ai connector settings), so CX02 cannot be sent and provider replies cannot be read. No other authorized business-mail connector is available. There is **no further non-chargeable engineering** that resolves the bridge (existing stored sources exhausted: demand side carries zero authoritative identifiers; CJ barcodes are non-authoritative; "no new major builds or paid integrations" per directive). CX02 remains drafted and ready. **BE674 stays OPEN** until 10 genuine premium recommendations pass all 13 and appear (non-empty) in the authenticated workspace. Controls preserved: 35 CJ / 20 PricesAPI / $5 / 13 Lovable intact; CJ OFF; Shopify paused.
+
+---
+
+# BE674 §17 — CJ sourcing identity-bridge reconciliation (2026-12-23, $0, non-chargeable)
+Consolidated assignment (8 items). Reused existing infrastructure; no duplication; no provider calls.
+
+## 17.1 Infrastructure reconciled (item 1) — BE385–388 + CX02 + mig 554–566
+The CJ sourcing + identity lifecycle already exists and is reused (not rebuilt): table `cj_sourcing_requests`; recorders `fn_record_supplier_identity_confirmation` (tenant,product,source,supplier_pid,confirmed_variant_sku,confirmation_ref,confirmed_by,note) and `fn_record_supplier_product_url` (service-role, https cjdropshipping.com product-level only, provenance FOUNDER_VERIFIED_SUPPLIER_PORTAL); readiness gate `fn_supplier_sourcing_link_readiness` (identity via the BE246 `fn_cross_supplier_exact_variant_check`, authorised supplier URL, fresh availability → CONFIRMED_DIRECT_SOURCING/BLOCKED); CJ executor `cj-execute` + `fn_cj_execute_dispatch`. Premium qualification engine = mig 559–566 (13-gate + autonomous monitoring + per-market reader). All intact.
+
+## 17.2 Existing CJ sourcing requests reconciled (item 2) — RESUME, do not duplicate
+Two requests on file (`cj_sourcing_requests`):
+- **`6df1bd54` — Nitro Cold Brew Maker (US), CJ dashboard Sourcing ID `CJSPU958989970`** — status `PENDING_EXTERNAL_CJ_SOURCING` (founder-confirmed manual dashboard submission). Reconciled facts: `product/sourcing/create` **reachable + authorized**; **`paid_sourcing=false` (FREE)**; **quota `1/5` used → 4 remaining**; `required_field_discovered: productImage`; dashboard Sourcing IDs are **NOT** API-queryable via `product/sourcing/query` (only the API `sourceId` from `create` is); used `accept_similar_products=true`. Awaits CJ dashboard outcome + a reference image to complete via API.
+- **`7a2e7265` — Novelty Old Man Face Ski Mask (GB), suspected CJ PID `2609290358281623700`** — status `PREPARED_NOT_SUBMITTED`; product-level SAME_PRODUCT_IDENTITY but **variant_verified=false** (CJ exact-variant mapping needs visual/specification evidence we cannot produce; external source is FastMoss, excluded as exact evidence). Awaits founder dashboard submission.
+No new/duplicate tickets created.
+
+## 17.3 CJ URL-based sourcing pathway verified (item 4) — `acceptSimilar=0`
+`product/sourcing/create`: **permissions** authorized; **cost** FREE (no paid-sourcing charge); **quota** 4 of 5 remaining; **required inputs** a `productImage` (reference image) + an external product reference; **exact mode** `acceptSimilar=0` (vs the `accept_similar_products=true` used before). **Exact-variant confirmation** from CJ requires visual/spec evidence; API status is queryable only by the `create`-returned `sourceId`, not dashboard IDs. **Submission from this session is not viable** without a reference image and (for exact variant) manual founder dashboard review — both existing requests hit exactly this. No new request submitted (item 4 says verify before submitting; the prerequisites are unmet).
+
+## 17.4 Candidate availability (item 3) — the binding gap
+Queried the demand-verified cohort (COMMERCE_PRODUCT_NATIVE / COMMERCE_SALES_MOMENTUM): **0 carry a sourceable external listing URL** (`product_url` null across all; their only URLs are TikTok **CDN image** links, not listing pages). The DataForSEO **merchant** cohort carries listing URLs (Walmart/Amazon/Google Shopping) but is listing-presence, **not** verified demand. **No product has both a sourceable listing URL and verified demand**, so the URL-based `acceptSimilar=0` pathway has no valid demand-verified input candidate. (Kalodata images are display-cleared for authenticated research only; sending one to CJ as a sourcing reference may exceed those rights — a rights boundary, not assumed.)
+
+## 17.5 Proprietary evidence + PricesAPI (items 5–6)
+- Item 5: the independently-authorized **merchant/supplier records** (DataForSEO merchant: listing URL + seller + price; CJ supplier: PID/VID/SKU/barcode) are reused via existing provenance (`commerce_supplier_products`, `commerce_cross_supplier_identity`, `catalogue_source_rights`) — no parallel engine. They establish listing presence/economics, not the authoritative identity bridge on their own.
+- Item 6: PricesAPI catalogue/retailer-URL matching applies only to a **confirmed** product; none is confirmed yet, so there is nothing to match — **0 PricesAPI calls spent** (20 preserved). To be exhausted the moment a product's identity is confirmed.
+
+## 17.6 One-product target (item 7) — blocked at CQ.01
+No product currently clears CQ.01 (authoritative exact identity): the two sourcing requests await founder CJ-dashboard resolution (Nitro) / submission + visual exact-variant confirmation (Ski Mask), and no demand-verified product has a sourceable URL for a new `acceptSimilar=0` request. CQ.02–CQ.13 engineering stands ready; the bridge is externally bound.
+
+## 17.7 Google Trends / BigQuery (item 8) — recorded
+**Google Trends API alpha application: SUBMITTED 2026-12-23.** **BigQuery: evaluated and NOT selected** — the tested 100 rising terms yielded no relevant dropshipping product candidates, so no BigQuery integration is pursued (no new paid integration).
+
+## 17.8 Genuine blockers to escalate (access/rights)
+1. **CJ exact-variant confirmation** can't be produced programmatically from this session — it needs founder **CJ-dashboard** submission + a reference image (the two existing requests confirm `product/sourcing/create` needs `productImage` and dashboard IDs aren't API-queryable). The founder resolving/polling the two existing CJ dashboard requests is the unblock.
+2. **No demand-verified product carries a sourceable listing URL**, so the URL-based `acceptSimilar=0` pathway has no input; closing this needs either a demand source that also yields listing URLs, or the CJ dashboard sourcing outcomes.
+3. **Image rights**: Kalodata images are authenticated-research-display only; using one as a CJ sourcing reference likely exceeds that grant (don't assume permission).
+Controls preserved throughout: 35 CJ / 20 PricesAPI / $5 / 13 Lovable intact; CJ live OFF; Shopify paused; GOLD 11/22; country/tenant isolation + Product Asset Lock unchanged. BE674 remains OPEN.
