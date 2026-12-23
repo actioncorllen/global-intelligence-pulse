@@ -255,3 +255,28 @@ Signal inventory confirms it: exact-product demand lives only in `COMMERCE_PRODU
 3. **Hold the exact standard:** accept that ~0 products currently carry both, so premium is not demonstrable until option 1 lands.
 
 Competition + price are ready (PricesAPI). The sole blocker to 10 premium recommendations is the demand↔identity join above. **BE674 OPEN.** $0 spent this unit; 35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; Shopify paused; GOLD 11/22 unchanged.
+
+---
+
+# BE674 §9 — Authoritative identity bridge: existing sources exhausted ($0, no new enquiries)
+Founder: retain the exact standard; exhaust existing authorized sources + stored evidence before any new integration; report the precise remaining blocker if they cannot establish a genuine identity bridge. Done, non-chargeable.
+
+## 9.1 Priority 1 — stored identifier evidence (verified across all records)
+- **Demand side — identifiers GENUINELY ABSENT.** Across 1,033 `commerce_products` (kalodata 810, dataforseo_merchant 160, fastmoss 47, reddit, dataforseo) and all 3,684 `commerce_signals`: **0 carry GTIN/EAN/UPC/barcode/MPN/ASIN** in `extended`, `provenance`, or signal `value`. `commerce_products` has no raw column, and the sources themselves don't supply identifiers (the lone native id is a platform-scoped Google product id, not a manufacturer GTIN — corroborated by CX02). Not an ingestion defect: genuinely absent.
+- **Supplier side — barcode present but NON-AUTHORITATIVE, and ingestion-dropped.** CJ `product.query` returns a per-variant `barcode`; my pilot variant-catalog mapping omitted it (listV2 carries none; only 3 CJ rows hold one). Sampled values — `1598448174760`, `1600000069724`, `1600016053440` (+ CX02's `1600016885203`) — are valid-checksum EAN-13 but all sit in **unassigned GS1 prefix ranges (159x/160x)** in a sequential CJ scheme = **CJ-internal/factory codes, NOT GS1-registered GTINs**. So the CJ barcode answers the founder's question: a valid-format but **internal supplier code**, not an authoritative identifier. (Capturing it in ingestion is an actionable fix, but it does not bridge anything — nothing authoritative to match.)
+
+## 9.2 Priority 2 — existing identity architecture
+`fn_cross_supplier_exact_variant_check` already enforces the correct standard: exact identity only via SHARED_GTIN / CJ-native / authoritative supplier_ref (barcode/GTIN/exact_sku). Image/title/spec similarity assists candidate identification but cannot certify exact — unchanged, not weakened. The engine correctly returns `no_authoritative_product_identity` here because neither side carries an authoritative identifier.
+
+## 9.3 Priority 3 — existing provider enquiries reconciled (no duplicates sent)
+- **GS1 Ireland, Klarna, Affiliate.com:** enquiries already PENDING (awaiting written response, per BE661 report). Not re-sent. GS1 is **not an integrated source** (no adapter) and can only validate a GTIN already held — it cannot mint identity for generic/unregistered products, and the CJ codes are not GS1 GTINs.
+- **GS1 UK / Kelkoo:** in the drafted-but-NOT-sent register (LAUNCH-READINESS E1–E5). Not sent.
+- **CX02 (CJ documented same-product confirmation):** drafted, NOT sent, pending founder approval; and even it depends on CJ holding a cross-reference it has not been shown to possess.
+- None can bridge **identifier-less generic products**: GS1 validates existing GTINs; Klarna/Affiliate/Kelkoo key by GTIN/brand that generic products lack on both sides. No new paid integration is authorized, and feasibility for identifier-less generics is negative.
+
+## 9.4 Precise remaining evidence blocker (as requested)
+**An authoritative product-identity bridge cannot be established from existing authorized sources or pending enquiries.** The demand cohort carries no authoritative identifier (genuinely absent) and the CJ supply carries only non-authoritative internal codes; GS1 cannot resolve unregistered/generic items; the catalogue/affiliate enquiries are unanswered and structurally key by identifiers the generics lack. Therefore the exact-standard conjunction BE674.02 ∧ BE674.05 remains unsatisfiable for the demand-discovered cohort, and BE674.04's demonstration (Priority 4) cannot be completed for even one product without an external identity source.
+
+Resolution requires a founder decision on an **external** identity source (all currently unauthorized/unanswered): send the CX02 CJ confirmation; await/escalate the GS1/Klarna/Affiliate/Kelkoo responses; or source products that natively carry a GS1 GTIN on both sides (which excludes IP-blocked branded items from CJ). Non-chargeable fix available meanwhile: capture CJ `product.query` barcodes into the variant catalogue, labelled `NON_AUTHORITATIVE_SUPPLIER_CODE`, so the identity engine never mistakes them for GTINs.
+
+**BE674 OPEN.** $0 spent this unit; no new enquiries; 35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; Shopify paused; GOLD 11/22 unchanged.
