@@ -310,3 +310,30 @@ The 13-requirement CQ standard + mandatory exact-product demand/social-proof + l
 
 ## 10.6 Consumption / safe state
 $0 this turn (all DB/doc inspection + one schema-only migration + synthetic test). No new enquiries sent (Gmail down). **35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; budgets inactive; Shopify paused; GOLD 11/22 unchanged.** BE674 OPEN. The one external dependency needing founder action is Gmail re-auth (to send CX02) + the pending identity-provider responses.
+
+---
+
+# BE674 §11 — Independent commercial-qualification engineering COMPLETED (2026-12-23, $0, deployed+tested)
+Founder: complete the independent engineering now (no Gmail/provider wait); implement + deploy + test in-package; identity blocker gates promotion only. Done — all non-chargeable, deployed to prod, verified.
+
+## 11.1 Identifier ingestion (§1) — DONE
+- **CJ barcode (mig_558):** `fn_map_cj_product_detail_enrichment` preserves each `product.query` variant barcode as `supplier_barcode` + `barcode_authority=NON_AUTHORITATIVE_SUPPLIER_CODE` + observed date + variant association; verified on synthetic input. **Connection:** `fn_ingest_cj_product_media` has no production caller (only a selftest) — CJ detail ingestion is operator/orchestration-driven, so this mapper is the canonical helper for that path (the omission was in the ad-hoc mapping, now replaced); nothing else to re-wire.
+- **DataForSEO merchant (mig_560 + mig_560b):** `fn_dataforseo_merchant_ingest_response` now carries `gtin`/`brand`/`mpn` when present; `fn_dataforseo_merchant_ingest_candidates` persists a VALID-format (`^[0-9]{8,14}$`) GTIN to `commerce_products.extended` (`gtin` for the SHARED_GTIN exact path + `manufacturer_gtin`/`gtin_source`/`gtin_authority=EXTERNAL_RETAIL_REPORTED`) and sets `identity_basis='shared_identifier'`. Backward-compatible; **verified via synthetic dry_run** (item with GTIN `0810073710017` captured; item without → null, not fabricated). No supplier-scoped barcode is ever classified as an authoritative GTIN.
+
+## 11.2 Mandatory 13-requirement premium qualification (§2) — DONE
+- **mig_559:** `fn_be674_premium_gate(req)` (pure: ALL 13 mandatory) + `fn_be674_premium_qualify(tenant,product,country)` (gathers the 13 from existing evidence — pod/pme/xident/signals/price/predictions/monitoring/rights/lifecycle — no duplicate engine). **Demand (CQ.02) and social proof (CQ.03) are now MANDATORY, not score components.** Missing evidence never passes (fail-closed; missing competition ≠ low competition). Country+tenant scoped.
+- CQ.01 exact identity · CQ.02 exact-product demand · CQ.03 social proof · CQ.04 country isolation · CQ.05 competition/saturation · CQ.06 supplier/stock/shipping · CQ.07 local price · CQ.08 conservative net profit · CQ.09 compliance+fulfilment · CQ.10 monitoring · CQ.11 commercial predictions · CQ.12 commercial rights · CQ.13 early-opportunity/lifecycle.
+
+## 11.3 Early opportunity / lifecycle (§3) — DONE
+CQ.13 composes the existing `fn_stage1_early_opportunity_state` (emerging / early-growth only), so premium eligibility prioritises products before markets overcrowd. Per-country (scoped).
+
+## 11.4 Auto-reevaluation + reader integration (§4) — DONE
+- **mig_561:** `get_own_premium_recommendations(limit)` — ADDITIVE reader that reuses `fn_monday_top_opportunities` and promotes only products passing all 13 (`fn_be674_premium_qualify`); blocked ones list their unmet requirements. **Stateless/recomputed per call = automatic reassessment** (promote/downgrade) as evidence changes; existing monitoring/scheduling (`fn_monitor_saved_products`) handles freshness/removal. No duplicate engine or job. Granted to `authenticated`.
+
+## 11.5 Verification (§5) — PASS
+- `fn_be674_premium_qualification_selftest()` → **all_pass=true**: all-13-pass → qualified; **13/13 single-requirement negatives each blocked** (proves every requirement is mandatory, incl. missing identity / demand / saturation / profit / compliance); evidence-less product → fail-closed.
+- Validation product (star projector, GB) → `premium_qualified=false`, 2/13 (correctly NOT promoted on supplier+freight alone).
+- `get_own_premium_recommendations` → 0 premium / 0 ready-to-test considered (honest current state). Country/tenant isolation enforced by scoped reads. Fixtures never surface (base reader excludes `is_fixture`; gate reads persisted non-fixture decisions).
+
+## 11.6 Honest state + resources
+**0 products are premium-qualified today** — correct: exact identity (CQ.01) and exact-product demand (CQ.02) remain blocked on the external identity bridge (CX02 + pending GS1/Klarna/Affiliate/Kelkoo). The engineering now ENFORCES the standard and will surface the 10 the moment genuine evidence clears the gates; nothing is fabricated or promoted early. Migrations 558–561 deployed; selftest green. **$0 spent; 35 CJ / 20 PricesAPI / 13 Lovable credits intact; CJ switch OFF; budgets inactive; Shopify paused; GOLD 11/22 unchanged.** BE674 OPEN until 10 genuine premium recommendations across US/GB/DE/AU/SG.
