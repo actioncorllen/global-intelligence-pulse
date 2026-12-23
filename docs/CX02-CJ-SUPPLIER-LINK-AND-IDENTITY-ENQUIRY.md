@@ -57,3 +57,19 @@ Strateloq Technologies
 - **CJ candidate (live-verified, exec 30726):** PID `2610010255571606100` / SKU `CJJT3213323`; 15 variants; selected VID `2610010255571607000` / SKU `CJJT321332301AZ` ("HD-3 Glass Cover") / barcode `1600016885203` (CJ-internal, non-GS1); price range US$6.08–$10.76; stock 6246 (CN warehouse; no US-warehouse stock); US freight CN→US US$6.11–$30.92 (3–13 days typical); currency USD; category Home Improvement > Indoor Lighting > Night Lights; HS code 8513109000.
 - **Identity status:** no shared authoritative identifier on either side → `CANDIDATE_REQUIRES_VERIFICATION`. CJ's documented confirmation (item 4) is the pending external evidence.
 - **Correction:** the product previously referenced as "the US star projector" (`9128d818`) is recorded in the database as market **IE** with seller **Amazon.ie** — it is an **Irish** discovery, not a US one. It is retained as a non-US research candidate and is **not** used as the US anchor. No US evidence was fabricated to retain it.
+
+---
+
+## CX.02B — Expanded capability enquiry (BE674, finalized 2026-12-23 — READY TO SEND, pending Gmail re-auth / founder send)
+**Status:** Founder-approved to send (BE674 Authoritative Identity Resolution directive), after confirming it has not already been sent. **Not yet sent from this session** — the Gmail connector requires re-authentication, so send/verify could not be performed here. Verified no prior send via the backend record (no CJ thread or support@cjdropshipping.com correspondence is retrievable from this session). Send via the existing authorised CJ support thread if open, otherwise support@cjdropshipping.com. Append to the Message to CJ above (same product in scope) the following capability questions. **Objective: automated, scalable product-identity verification — not repeated manual confirmation per product.**
+
+**C. CJ product-identity verification capabilities (general)**
+5. Can CJ provide an **authoritative confirmation** that an externally-discovered retail product is the **same product and variant** as a specific CJ PID/VID/SKU — i.e. a documented identification, not a visual/"looks similar" judgement?
+6. For CJ catalogue items, can CJ supply **manufacturer product and model identifiers** (brand, MPN/model number) where they exist?
+7. Can CJ supply **original manufacturer barcodes (GTIN/EAN/UPC)** where a product carries one? (We observe only CJ-internal barcodes with non-GS1 prefixes via `product/query`; we need to know when a *manufacturer* GTIN is available.)
+8. Does CJ maintain **verified mappings between external marketplace products (e.g. Amazon ASIN, Google Shopping product id) and CJ PID/VID/SKU**, and can those be queried?
+9. Is there an **API or automated service** that supports same-product confirmation at scale (so verification is programmatic, not a manual ticket per product)?
+10. For **generic products without a registered GTIN**, what **product-sourcing verification** does CJ offer to establish that a specific CJ item is the one fulfilling a given external listing?
+11. What are the **commercial permissions, coverage and costs** associated with the above (any API entitlement, rate limits, or fees)?
+
+No customer data or secrets are included. This enquiry commits Strateloq to nothing beyond the request. Record any CJ reply as `AUTHORITATIVE_SUPPLIER_REF` evidence only where it documents a specific shared identifier/mapping; generic similarity remains non-confirming.

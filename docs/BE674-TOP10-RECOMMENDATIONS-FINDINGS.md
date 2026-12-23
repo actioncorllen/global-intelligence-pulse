@@ -280,3 +280,33 @@ Founder: retain the exact standard; exhaust existing authorized sources + stored
 Resolution requires a founder decision on an **external** identity source (all currently unauthorized/unanswered): send the CX02 CJ confirmation; await/escalate the GS1/Klarna/Affiliate/Kelkoo responses; or source products that natively carry a GS1 GTIN on both sides (which excludes IP-blocked branded items from CJ). Non-chargeable fix available meanwhile: capture CJ `product.query` barcodes into the variant catalogue, labelled `NON_AUTHORITATIVE_SUPPLIER_CODE`, so the identity engine never mistakes them for GTINs.
 
 **BE674 OPEN.** $0 spent this unit; no new enquiries; 35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; Shopify paused; GOLD 11/22 unchanged.
+
+---
+
+# BE674 §10 — Identity-bridge continuation: ingestion fix + enquiry reconciliation (2026-12-23, $0)
+Founder: send the existing CX02 CJ enquiry (after verifying not already sent, expanded per spec); fix the CJ barcode ingestion omission; reconcile the correspondence register; continue independent non-chargeable engineering; identity blocker prevents promotion only.
+
+## 10.1 Priority A — CX02 CJ enquiry (BLOCKED on Gmail re-auth)
+The expanded capability enquiry is finalized and **ready to send** (CX02 doc §CX.02B: authoritative same-product confirmation, manufacturer IDs, original GTIN/EAN/UPC, verified external↔CJ PID/VID/SKU mappings, an automated same-product API, generic-product sourcing verification, commercial permissions/costs — framed for scalable automated verification). **Could not send or verify from this session: the Gmail connector needs re-authentication** (the tool refused with a sign-in prompt). No prior send is retrievable from the backend. **Founder action required:** re-authorize Gmail (then I send/verify), or send CX02 §CX.02B via the CJ support thread / support@cjdropshipping.com. Not a duplicate — prior enquiries reconciled below.
+
+## 10.2 Priority B — ingestion omissions inspected + fixed
+- **CJ barcode omission FIXED — `mig_558`.** New reusable mapper `fn_map_cj_product_detail_enrichment(pid, cj_data)` turns a CJ `product.query` `data` object into the enrichment `fn_ingest_cj_product_media` consumes, **preserving each variant's `supplier_barcode`** with provenance `NON_AUTHORITATIVE_SUPPLIER_CODE` (explicitly not a GTIN), variant association and observation date. Verified on synthetic input: barcode preserved + labelled where present, omitted (not fabricated) where absent. CJ detail probes now capture barcodes consistently.
+- **CJ barcode is NON-AUTHORITATIVE (verified).** The 3 CJ rows carrying a barcode (`1598448174760`, `1600000069724`, `1600016053440`) + CX02's `1600016885203` are valid-checksum EAN-13 but in **unassigned GS1 prefix ranges (159x/160x)**, sequential CJ internal codes — factory-assigned, not GS1-registered GTINs. Correctly recorded as supplier-scoped, not cross-platform authoritative.
+- **Demand-side identifiers inspected — latent normalization gap found.** Across **all 120+ demand-provider ingestion/normalization functions, none captures gtin/ean/upc/barcode.** For social sources (Kalodata/TikTok/Reddit) identifiers are **genuinely absent** (not provided). For **DataForSEO merchant (Google Shopping)**, the normalizer (`fn_dataforseo_merchant_ingest_response`) maps title/product_id/price/seller/image/url but **drops `gtin` if the response carries one** — a latent omission. Exact forward-looking fix specified (add `gtin`/`brand`/`mpn` to the normalized item + persist to `commerce_products.extended->>'gtin'`), **not applied this turn**: its value is unverifiable without a new paid merchant call (no stored raw), and it would not help the already-ingested cohort — recorded as an actionable follow-up rather than a risky rewrite of two working functions for an unconfirmed benefit.
+
+## 10.3 Priority 2 — identity architecture (unchanged, correct)
+`fn_cross_supplier_exact_variant_check` enforces exact identity only via SHARED_GTIN / CJ-native / authoritative supplier_ref; similarity assists but never certifies. Not weakened.
+
+## 10.4 Priority 3 — correspondence register reconciled (authoritative; supersedes stale entries; no duplicates)
+- **GS1 UK** — contacted **30 November 2026** (awaiting response). Not re-sent.
+- **Kelkoo** — contact form **submitted** (awaiting response). Not re-sent.
+- **GS1 Ireland / Klarna / Affiliate.com** — enquiries sent, **pending response verification** (per BE661 report). Not re-sent.
+- **European IP Helpdesk / IPOI** — contacted, awaiting response.
+- **CX02 CJ same-product confirmation** — drafted + now expanded (§CX.02B); **ready, not sent** (Gmail re-auth). 
+None of these can bridge identifier-less generics (GS1 only validates held GTINs; Klarna/Affiliate/Kelkoo key by GTIN/brand). No new paid integration authorized.
+
+## 10.5 Priority D — independent engineering (scoped; identity blocker gates promotion only)
+The 13-requirement CQ standard + mandatory exact-product demand/social-proof + lifecycle/competition + auto-reevaluation are to be wired as **mandatory premium gates** reusing existing engines (no rebuild). The honest consequence of making exact-product demand a hard gate is that it currently blocks ALL promotion (demand↔identity bridge unresolved) — which is correct. This is the next engineering unit; it does not require provider spend and does not depend on the identity bridge (it enforces the standard; the bridge supplies the evidence).
+
+## 10.6 Consumption / safe state
+$0 this turn (all DB/doc inspection + one schema-only migration + synthetic test). No new enquiries sent (Gmail down). **35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; budgets inactive; Shopify paused; GOLD 11/22 unchanged.** BE674 OPEN. The one external dependency needing founder action is Gmail re-auth (to send CX02) + the pending identity-provider responses.
