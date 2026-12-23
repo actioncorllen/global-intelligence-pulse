@@ -478,3 +478,29 @@ No product currently clears CQ.01 (authoritative exact identity): the two sourci
 2. **No demand-verified product carries a sourceable listing URL**, so the URL-based `acceptSimilar=0` pathway has no input; closing this needs either a demand source that also yields listing URLs, or the CJ dashboard sourcing outcomes.
 3. **Image rights**: Kalodata images are authenticated-research-display only; using one as a CJ sourcing reference likely exceeds that grant (don't assume permission).
 Controls preserved throughout: 35 CJ / 20 PricesAPI / $5 / 13 Lovable intact; CJ live OFF; Shopify paused; GOLD 11/22; country/tenant isolation + Product Asset Lock unchanged. BE674 remains OPEN.
+
+---
+
+# BE674 §18 — Bounded Kalodata Product Detail identity-recovery test (2026-12-23, 0.1 Kalodata credit)
+Executed the authorized one-product Product Detail test to attempt exact-identity recovery for a demand candidate. **Result: Kalodata Product Detail does NOT supply authoritative product identity.**
+
+## 18.1 Integration + balance (items 1–2)
+Reconciled the existing Kalodata Product Detail pathway (reused, not duplicated): `fn_kalodata_run_product_detail` → `fn_kalodata_op_reserve` (quote via `fn_discovery_refresh_quote`) → `fn_discovery_refresh_authorize` → `fn_kalodata_op_fire('kalodata-product-detail')` → `fn_persist_kalodata_product_detail`. Balance ample (`kalodata_pilot_state.last_balance 12.4`, ceiling 4.2, 0.1/call). The reserve gate requires an active `provider_call_budget(KALODATA, founder, market)` (`provider_authorized`); none existed for GB.
+
+## 18.2 Candidate (item 3) + test (item 4)
+Selected the most promising generic, demand-verified candidate with a bound Kalodata id and acceptable (non-saturated) competition: **"Interactive Moving Dog Toy, Automatic Rolling & Bouncing Plush Squirrel" (GB)**, product `ef9af4d4-…`, `kalodata_product_id 1730022317524621403`, 3 demand signals, saturation UNKNOWN (not SATURATED), WATCH. No prior stored Product Detail → one live call. Provisioned a bounded KALODATA/GB `provider_call_budget` (max 1), fired (status 200, `SUCCESS_DETAIL`, persisted REFERENCE_ONLY), then **deactivated the budget** (safe state; the 1 remaining active KALODATA row is the unrelated expired AWD DE pilot).
+
+## 18.3 Evidence recovered (item 5) — the decisive finding
+The Product Detail response carries **TikTok-Shop demand metrics only**: revenue / video_revenue / live_revenue / sales_volumn, creator_number / video_number / live_number, min/max/unit price, commission_rate, launch_date, product_review_count, category ids (602118/818696/819080), master_image_url, revenue_trend. **`variants_present=false`, `attributes_present=false`, `description_present=false`.** There is **NO product-listing URL, NO manufacturer identifiers (GTIN/UPC/EAN/MPN), and NO variant specifications.** So **CQ.01 (authoritative exact identity) cannot be established from Kalodata Product Detail** — it supplies demand + an image + category + price, not product identity. No URL invented; similarity not certified as exact.
+
+## 18.4 Downstream (items 6–7)
+With no identifier or sourceable URL recovered, there is nothing to feed the CJ URL-based sourcing (`acceptSimilar=0`) or PricesAPI retailer-URL matching for this product (0 CJ / 0 PricesAPI calls). Kalodata imagery was **not** sent to CJ (respected). The one-product CQ-13 target remains blocked at CQ.01.
+
+## 18.5 Market coverage (item 8)
+Kalodata TikTok-Shop demand coverage in the active pilot is **GB / US / DE**. **AU (and SG) have no Kalodata demand coverage** in the current pilot → an alternative authorized AU demand source would be required (none added — no new subscription). US/GB/DE/AU/SG all preserved as the premium set.
+
+## 18.6 Consumption + controls
+**Spent: ~0.1 Kalodata credit (one Product Detail call).** 0 CJ / 0 PricesAPI / 0 Lovable. Kalodata budget ample (~9–12 cr remaining). CJ live OFF; Shopify paused; GOLD 11/22; country/tenant isolation + Product Asset Lock + completed migrations (554–566) unchanged; test budget deactivated.
+
+## 18.7 Genuine blocker (unchanged, now empirically reinforced)
+Authoritative exact identity for a demand-discovered product is **not obtainable from Kalodata** (Product Detail included) — the demand source carries no sourceable listing URL or manufacturer identifier. The bridge still requires either CJ **sourcing** of a founder-submitted external listing (the 2 existing `cj_sourcing_requests`, §17) or a provider identity confirmation (CX02) — both external/founder-bound. BE674 remains OPEN until a genuinely qualified premium product passes all 13.
