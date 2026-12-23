@@ -197,3 +197,31 @@ Founder consolidated the sequence (BE674.01–.11 + the 13-requirement CQ standa
 
 ## 6.3 Consumption / safe state (this turn)
 No new chargeable provider calls (verification used existing `setting.get` data, web search, and a docs fetch that failed on DNS). CJ switch remains **OFF**; all pilot budgets remain **inactive** (safe state from §5 holds). Cumulative: **3 CJ of 40 (37 remaining), 0 PricesAPI of 20, $0 new, 13 Lovable credits preserved.** GOLD 11/22 unchanged. Shopify paused. BE674 OPEN.
+
+---
+
+# BE674 §7 — BE674.01 implemented + logistics→freight→landed proven live (2026-12-23)
+Founder approved allowlisting the CJ docs host. Executed BE674.01 end-to-end.
+
+## 7.1 Verified official contracts (CJ docs now reachable)
+`developers.cjdropshipping.com/.cn` added to the environment allowlist (founder-approved). Official `/api2.0/v1/logistic/` contracts confirmed verbatim:
+- **getAvailableLogistics** POST `{sku, startCountryCode, destCountryCode, platform?}` → `data:[{logisticsName}]` (empty array = unreachable; read-only; no cost field).
+- **getReachableCountry** POST `{sku, logisticsName, startCountryCode}` → `data:[{countryCode,countryName}]`.
+- **freightCalculate** POST `{startCountryCode, endCountryCode, products:[{quantity,vid}]}` → per-method `logisticName / logisticPrice(USD) / logisticAging(days)`.
+
+## 7.2 Implemented (minimal, read-only) — `mig_556` + `mig_557` + edge cj-execute v23
+- Added `logistic.available_logistics` to the cj-execute allowlist, `fn_cj_execute_gate` (chargeable → counts against the 40), `fn_cj_execute_dispatch` (server-constructs `{sku(from the vid's verified variant), startCountryCode:CN, destCountryCode:market}`; nonce-bound; founder-only; audited), and the edge branch (POST getAvailableLogistics).
+- `mig_557`: `freight.calculate` reachability may be satisfied by a stored CJ `getAvailableLogistics` result (`supplier_enrichment.logistics_available.<market>`), not only `shipping_country_codes`. Origin stays **server-forced CN**. No shipping route is manufactured or written to `shipping_country_codes`; reachability is CJ-confirmed first.
+
+## 7.3 Validated live (authentic CJ data)
+Test product CJ `95839DC7…` ("Night light of Star Projector", supplier $5.46), variant `CJXFJTTY00160-Black-A-USB`, market GB:
+- `product.query` → 8 variants ingested (`fn_ingest_cj_product_media`).
+- **`getAvailableLogistics` → 22 shipping methods CN→GB** (CJPacket Ordinary/Eub, DHL Official, PostNL, YunExpress…) → reachability CJ-confirmed; recorded to `supplier_enrichment.logistics_available.GB`.
+- **`freightCalculate` → 21 options; cheapest CJPacket Ordinary $6.57 (4–9 days)** → recorded as the GB representative freight.
+- **Landed cost GB = $12.03** ($5.46 supplier + $6.57 freight), authentic, fed to the economics resolver. The logistics→freight→landed chain is now unblocked for products whose reachability CJ confirms.
+
+## 7.4 Consumption / safe state
+Cumulative CJ: **5 of 40** (2 `product.list` + 1 `product.query` + 1 `getAvailableLogistics` + 1 `freightCalculate`; **35 remaining**) + free `setting.get`. **PricesAPI 0/20. $0 new. 13 Lovable credits preserved.** CJ switch restored **OFF**; all pilot budgets **inactive**. GOLD 11/22 unchanged; Shopify paused.
+
+## 7.5 Remaining for premium qualification (sequence continues)
+Landed cost is now obtainable, but premium promotion still requires, per the consolidated directive: **BE674.02** genuine CJ-native exact identity (not the title-match / `supplier_research:` projection path); **BE674.04** PricesAPI local price → profitability scenarios; **BE674.05** exact-product demand + social proof as a hard requirement (the cross-cutting gap); **BE674.08** the CQ.01–CQ.13 standard as mandatory gates; markets US/GB/DE/AU/SG. These continue in sequence. **BE674 OPEN.**
