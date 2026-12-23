@@ -1,6 +1,6 @@
 # BE674 §C — Frontend patch spec: wire the Workspace Recommendations UI to the 13-gate premium reader
 
-**Status:** PREPARED — NOT APPLIED. No Lovable credits spent. Bundle into ONE deployment.
+**Status:** ✅ DEPLOYED (2026-12-23) via GitHub sync — repo `actioncorllen/https-www-globalintelligenceactions-com`, commit `5c668da` on `main`; Lovable synced (`latest_commit_sha=5c668da`, status ready, no build error). Verified: tsc 0 errors · vitest 1299/1299 · vite build ✓. **0 Lovable credits spent.** See BE674 findings §14.
 **Backend ready:** `get_own_premium_recommendations(p_limit int)` is live, `authenticated`-granted, returns
 `{status, premium[], premium_count, premium_blocked[], premium_blocked_count, candidate_rows_scanned, premium_market_set}`.
 Each `premium[]` item: `{product_id, market, product, score, premium_qualification:{premium_qualified, passed_count, requirements{cq01..cq13}, blockers[], evidence{...}}}`.

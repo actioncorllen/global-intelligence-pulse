@@ -386,3 +386,32 @@ CX02 CJ enquiry ready; GS1 UK / Kelkoo / GS1 Ireland / Klarna / Affiliate.com pe
 `$0` this turn; **35 CJ / 20 PricesAPI / 13 Lovable credits intact**; CJ live switch OFF (no enabling row, fail-closed); BE674 CJ/PricesAPI budgets inactive (the single active budget is the unrelated AWD KALODATA daily-pilot, 1/1 consumed, expiring — left untouched); Shopify paused; GOLD acceptance **11/22 unchanged** (BE674 is backend commercial qualification, not a GOLD GPD unit — nothing added to the GOLD tracker; recorded here, no duplicate tracker). No duplicate builds/engines/schedulers/trackers. Migrations 563–565 deployed; selftest green.
 
 **Engineering acceptance: PASS** (A, B, C-prepared, E). **Commercial-evidence acceptance: NOT YET MET (correctly)** — 0 premium; binding on CQ.01 exact identity + CQ.02 exact demand (the external identity bridge, §D) and the one recorded frontend deployment. BE674 remains OPEN until 10 genuine premium recommendations satisfy all 13 across US/GB/DE/AU/SG and appear in the authenticated workspace.
+
+---
+
+# BE674 §14 — Consolidated frontend deployment via GitHub sync (2026-12-23, 0 Lovable credits)
+Founder chose the GitHub-direct path (no Lovable agent credits). Implemented, verified and deployed through the established Lovable↔GitHub sync.
+
+## 14.1 Path discovered
+The Lovable project "Pulse Implementation" is mirrored to GitHub repo **`actioncorllen/https-www-globalintelligenceactions-com`** (clone HEAD matched the project's `latest_commit_sha` exactly). Lovable syncs its connected branch (`main`) back into the editor/deploy, so a normal git push deploys **without consuming Lovable build credits**.
+
+## 14.2 Implementation (4 files, commit `5c668da`, branch → merged to `main`)
+- `src/lib/business-discovery/opportunity-recommendations-api.ts`: `PremiumRecommendation`/`PremiumOutcome` types, fail-closed `decodePremium` (requirements default false; non-ok ⇒ temporary_failure), `fetchOwnPremiumRecommendations` (`supabase.rpc('get_own_premium_recommendations',{p_limit:10})`, tenant server-derived), `PREMIUM_REQUIREMENT_KEYS`/`LABELS`.
+- `src/hooks/use-premium-recommendations.ts`: react-query hook mirroring the opportunity hook.
+- `src/components/business-discovery/opportunity-recommendations-view.tsx`: new **"Commercially Qualified — Premium"** section — automatic Top-10, evaluated independently across US/GB/DE/AU/SG, 13/13 badge, per-requirement checklist (explainable), commercial entry-window (lifecycle) line, honest empty state listing held candidates with humanised missing requirements, and the same product drawer (demand/competition/supplier/economics/risk panels). Legacy tier legend relabelled **"Evidence-quality tiers"** with an explicit distinction note (evidence quality ≠ 13-point commercial qualification). Responsive (grid-adaptive). Display-only; no new commerce/publish gates. Legacy pathways cannot mislabel: the premium section is sourced ONLY by `get_own_premium_recommendations`.
+- `opportunity-recommendations-view.test.tsx`: mock the premium hook + 4 regression tests.
+
+## 14.3 Verification (local, before merge to main)
+- **tsc --noEmit: 0 errors** (whole project).
+- **vitest: 149 files / 1299 tests pass** (incl. the 4 new premium tests). No regressions.
+- **vite production build: success** (exit 0).
+- Enabling step: founder approved adding `europe-west1-npm.pkg.dev` + `europe-west4-npm.pkg.dev` (Google Artifact Registry hosting the private `@lovable.dev` toolchain) to the Default environment allowlist so the toolchain could install. Left in place (legitimate package registries for future frontend builds). **No Lovable credits used.**
+
+## 14.4 Deployment + sync
+Fast-forwarded `main` `092659e → 5c668da` (no history rewrite, per AGENTS.md) and pushed. `get_project` confirms `latest_commit_sha = 5c668da`, `status: ready`, `error: null`, `is_published: true` — Lovable synced and accepted the commit with no build error.
+
+## 14.5 Residual verification + controls
+- **Authenticated-workspace eyeball:** the live `/workspace/recommendations` render requires a founder login (no credentials in this session). The deployed code is verified by the full test suite (which renders the exact view with real data shapes) + the production build + the confirmed sync. With 0 products currently premium-qualified, the section will show the **honest empty state** ("No commercially qualified premium products yet") plus held-candidate reasons — correct.
+- **Controls:** 0 Lovable credits spent (13 intact); 35 CJ / 20 PricesAPI / $5 ceiling untouched; CJ switch OFF; Shopify paused; GOLD 11/22 unchanged; no duplicate builds/trackers. Backend migrations 554–565 preserved.
+
+**Frontend engineering acceptance: PASS** (implemented, type-checked, 1299 tests green, built, deployed, synced). **Commercial-evidence acceptance: still NOT YET MET (correctly)** — 0 premium; binding on the external identity bridge (CX02 + GS1/Klarna/Affiliate/Kelkoo). BE674 remains OPEN until 10 genuine premium recommendations pass all 13 and are visible (non-empty) in the authenticated workspace.
