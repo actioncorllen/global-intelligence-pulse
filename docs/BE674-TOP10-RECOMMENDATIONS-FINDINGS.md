@@ -415,3 +415,23 @@ Fast-forwarded `main` `092659e → 5c668da` (no history rewrite, per AGENTS.md) 
 - **Controls:** 0 Lovable credits spent (13 intact); 35 CJ / 20 PricesAPI / $5 ceiling untouched; CJ switch OFF; Shopify paused; GOLD 11/22 unchanged; no duplicate builds/trackers. Backend migrations 554–565 preserved.
 
 **Frontend engineering acceptance: PASS** (implemented, type-checked, 1299 tests green, built, deployed, synced). **Commercial-evidence acceptance: still NOT YET MET (correctly)** — 0 premium; binding on the external identity bridge (CX02 + GS1/Klarna/Affiliate/Kelkoo). BE674 remains OPEN until 10 genuine premium recommendations pass all 13 and are visible (non-empty) in the authenticated workspace.
+
+---
+
+# BE674 §15 — Founder acceptance defect fixed + published to live domain (2026-12-23, 0 Lovable credits)
+Founder reported two defects on the authenticated **production** Recommendations page: (1) only DE/SG/AU/US shown — **GB missing**; (2) legacy **"Opportunity Tiers"** heading still visible (i.e. the §14 relabel wasn't live).
+
+## 15.1 Root causes (traced end-to-end)
+- **GB missing:** the market filter was derived from the opportunity feed, and `fn_monday_top_opportunities` collapses to **one best market per product** (`DISTINCT ON (product_id)`). GB — despite having the **most** decisions (334, vs DE 304 / US 264 / SG 41 / AU 23) — is never any product's single best market, so it was dropped from the feed and the filter. Backend trace confirmed GB is fully present (country isolation intact).
+- **"Opportunity Tiers" still live:** the GitHub sync updates the Lovable **editor/preview** but does **not** deploy the **custom domain**. Verified by content hash: local build of `039cc6f` produces `workspace_.recommendations-DqW27Tss.js`; before publish that chunk returned **404** on `www.strateloq.com` (stale build). A separate Lovable **publish** is required.
+
+## 15.2 Fix (mig_566 + 3 frontend files, commit `039cc6f`)
+- **mig_566:** `get_own_premium_recommendations` now reads the autonomous monitoring status (`be674_premium_status`) and returns `market_breakdown` for **all five approved markets** (US/GB/DE/AU/SG) = `{evaluated, qualified, not_qualified}`. Distinguishes **evaluated-none-qualified** (evaluated>0) from **no-coverage** (evaluated=0). Country-isolated; fixtures excluded; no provider call. Verified: breakdown returns all 5 (GB 58/0, DE 36/0, US 31/0, AU 23/0, SG 21/0).
+- **Frontend:** the premium section now renders a dedicated market filter that **always shows all five approved markets, selectable even at zero qualified**, with honest per-market states (no-coverage vs evaluated-none-qualified) and per-market held-candidate reasons. The legacy tier legend is **"Evidence-quality tiers"** (the old "Opportunity tiers" string is gone from the build).
+- Verification: tsc 0 errors; vitest **149 files / 1301 tests** pass (+2 new: all-5-markets incl. GB always present; evaluated-none-qualified vs no-coverage). vite build ✓.
+
+## 15.3 Deploy + live verification
+Pushed `5c668da → 039cc6f` to `main` (GitHub sync, 0 credits). Then **published** via Lovable `deploy_project` (the custom-domain deploy that sync does not perform). **Verified on the live domain:** `www.strateloq.com` and `strateloq.com` now return **HTTP 200** for `workspace_.recommendations-DqW27Tss.js`, and that served chunk contains `premium-market-filter`, `Commercially Qualified — Premium`, `Evidence-quality tiers`, and the honest per-market empty text — with **0 occurrences of the legacy "Opportunity tiers"**. **Lovable credit usage today: build 0, total 0** (all 13 preserved).
+
+## 15.4 Status
+BE674.10 frontend acceptance **remains PENDING founder verification** (per directive) — the fixes are deployed and technically verified on the live domain, but the founder should confirm all five markets (incl. GB) are visible/selectable and the "Evidence-quality tiers" heading shows in the authenticated workspace (a hard refresh may be needed to clear browser/CDN cache). Preserved: 13 mandatory requirements, strict country isolation, 35 CJ / 20 PricesAPI / $5 untouched, CJ OFF, Shopify paused, GOLD 11/22, backend migrations 554–566. Commercial-evidence acceptance still correctly NOT met (0 premium; binding on the external identity bridge).
