@@ -225,3 +225,33 @@ Cumulative CJ: **5 of 40** (2 `product.list` + 1 `product.query` + 1 `getAvailab
 
 ## 7.5 Remaining for premium qualification (sequence continues)
 Landed cost is now obtainable, but premium promotion still requires, per the consolidated directive: **BE674.02** genuine CJ-native exact identity (not the title-match / `supplier_research:` projection path); **BE674.04** PricesAPI local price → profitability scenarios; **BE674.05** exact-product demand + social proof as a hard requirement (the cross-cutting gap); **BE674.08** the CQ.01–CQ.13 standard as mandatory gates; markets US/GB/DE/AU/SG. These continue in sequence. **BE674 OPEN.**
+
+---
+
+# BE674 §8 — Demand-evidence feasibility established BEFORE spend (2026-12-23, $0)
+Per the founder's research-efficiency instruction (establish whether authorized sources can supply exact-product demand + competition coverage *before* spending on more supplier products; do not scale an incomplete pathway). Verified from the capability + rights registries only — no provider credits spent.
+
+## 8.1 Authorized source capability + rights (verbatim from registries)
+| Need | Source(s) analyse-cleared + available | Exact-product? | Verdict |
+|---|---|---|---|
+| **Local price** | PRICESAPI (analyse_cleared, 2,424 cr) | yes (by product/query) | **OBTAINABLE** |
+| **Competition / saturation** | PRICESAPI listing counts (analyse_cleared) | yes (per price query) | **OBTAINABLE** (adequate) |
+| **Exact-product demand / sales** | KALODATA only (analyse_cleared) — TikTok-Shop product-native | yes, but keyed to **TikTok products** | **NOT obtainable for a CJ product** |
+| Category/keyword demand | DATAFORSEO (analyse_cleared, GLOBAL) | **no — category-level** | insufficient per founder |
+| FASTMOSS / EBAY / REDDIT / META_AD_LIBRARY / TIKTOK | **analyse_cleared = false** (not usable) | — | excluded |
+| BRIGHTDATA | analyse_cleared but SOURCE_UNSUPPORTED (0 markets) | — | unusable |
+
+Signal inventory confirms it: exact-product demand lives only in `COMMERCE_PRODUCT_NATIVE` (869 rows, sources kalodata/fastmoss) + `COMMERCE_SALES_MOMENTUM` (1) — all tied to TikTok-Shop (demand-led) products, none to CJ supplier products.
+
+## 8.2 The structural blocker (genuine evidence/access)
+- **Demand-led (Kalodata/TikTok) products** carry genuine exact-product demand + social proof, but cannot reach **exact CJ supplier identity** (0/887 GTIN; `fn_cross_supplier_exact_variant_check` accepts only SHARED_GTIN / CJ-native / authoritative supplier_ref; no image path).
+- **Supplier-led (CJ) products** reach exact identity + economics (BE674.01–.03), but **no authorized source supplies consumer demand keyed to a CJ product** (CJ `listedNum` is reseller supply, not consumer demand).
+- The only thing that could join the two is an **authoritative cross-platform identifier** (GTIN/barcode). CJ products carry a barcode (seen in `product.query`), but no authorized *demand* source exposes a matching identifier. **So BE674.02 (exact supplier identity) and BE674.05 (mandatory exact-product demand) cannot both hold for the same product under current authorized sources.**
+- Consequence: the premium standard (all of CQ.01–CQ.13, demand mandatory) is not satisfiable for supplier-led candidates, and scaling CJ research across the catalogue would spend the budget without ever clearing BE674.05. Per instruction, **not scaled; $0 spent.**
+
+## 8.3 Decision required to unblock BE674.05 (founder)
+1. **Authoritative identity bridge (recommended):** authorize a GTIN/barcode-bearing data source, or a method that matches a demand-bearing (Kalodata) product to its exact CJ supplier via a shared identifier (CJ already returns a barcode). This joins genuine demand to exact supply and makes the full premium pathway achievable within budget.
+2. **Relax one exact requirement:** accept Kalodata exact-product demand for the demand-led cohort paired with a **best-available (candidate-grade) CJ supplier** and clearly-labelled *reference* economics (changes BE674.02's exact-supplier-for-premium rule — honest, but not "exact").
+3. **Hold the exact standard:** accept that ~0 products currently carry both, so premium is not demonstrable until option 1 lands.
+
+Competition + price are ready (PricesAPI). The sole blocker to 10 premium recommendations is the demand↔identity join above. **BE674 OPEN.** $0 spent this unit; 35 CJ / 20 PricesAPI / 13 Lovable credits intact; switch OFF; Shopify paused; GOLD 11/22 unchanged.
