@@ -542,6 +542,41 @@ CQ.05 verified: `coalesce(hard_gates->>'saturation','WATCH')='PASS' AND coalesce
 
 ---
 
+# BE674 §21 — Controlled commercial evidence recovery (2026-12-24; $0, 0 paid calls, 2 DB writes)
+Non-chargeable across all 8 items. Writes: registered 2 candidates in `saved_products`. No new builds/migrations/engines; no duplicate enquiries/monitors/trackers; 13 requirements and 5 markets unchanged.
+
+## 21.1 Items 1–3 — Candidate priority + existing-CJ-evidence exhaustion
+**Lead = GB Old Man Ski Mask** (`56a6af36…`; the only product with a bound product-level supplier identity AND exact demand). **Second = GB squirrel dog-toy** (`ef9af4d4…`, seller LUMI TOY CLUB). Existing CJ records for the ski mask are **already substantial** (no new call needed to read them): supplier `cjdropshipping` pid `2609290358281623700` (`cjdropshipping.com/product/2609290358281623700.html`); **35 variants catalogued** (8 in the OLD_MAN_FACE family correspond to concept, with SKUs/vids/stock); **economics** for a sampled variant (price $1.83, 60 g, GB landed **$5.34** via CJPacket Ordinary 4–9 d; stock CJ 0 / factory 5299, factory-replenishable); **40 supplier images** (`SUPPLIER_PROVIDED_REFERENCE_ONLY`, advertising NOT cleared). Identity = `SAME_PRODUCT_IDENTITY` (MEDIUM, `CLOSE_COMPARABLE`), `variant_verified=false`, missing `exact_variant_unverified` / `no_shared_product_identifier` / `variant_image_vision_unavailable`.
+
+## 21.2 Item 2 — Visual similarity is not authoritative
+The engine already refuses to certify the exact variant on form/visual corroboration alone (that is exactly why it sits at SAME_PRODUCT_IDENTITY, not EXACT_VARIANT_VERIFIED). Honest position retained: resolving CQ.01 needs **authoritative supplier confirmation** (CJ sourcing review) or a **shared product identifier** — neither of which we can manufacture from the 40 reference images. Visual matching of the listing image to a CJ variant image is explicitly insufficient.
+
+## 21.3 Item 4 — Monitoring registration (done, non-chargeable)
+Registered **both candidates in `saved_products`** (founder tenant, GB) — neither was previously saved (no duplicate monitor). The daily sweep (`cron.job` 3, `fn_monitor_saved_products_sweep`, 03:17 UTC) now snapshots them from **existing** evidence (`fn_saved_product_evidence_snapshot` reads, does not fetch → no chargeable refresh) and the premium re-eval hook (mig_565) will re-score them each run.
+
+## 21.4 Item 5 — Smallest bounded CJ request to resolve CQ.01 (PROPOSAL — not executed)
+We already hold the CJ product + 35 variants + economics, so the only missing evidence is **which exact variant the external GB listing (TikTok Shop / FastMoss id `1729954180193949836`, LUMI/concept) sells, confirmed authoritatively**. The existing **PREPARED** request `7a2e7265` already frames this (the 8 OLD_MAN_FACE candidates + the exact-variant question) — resume it, do not duplicate.
+- **Endpoint:** `POST https://developers.cjdropshipping.com/api2.0/v1/product/sourcing/create` with `{ productName, productImage:<non-Kalodata reference>, productUrl:<external listing URL>, acceptSimilar:0 }`.
+- **Expected evidence:** CJ sourcing team's **authoritative supplier-product confirmation** (confirms/denies pid `2609290358281623700` as the true source) returning an **API-queryable `sourceId`**; this is supplier confirmation, not visual similarity. Enables `fn_record_supplier_identity_confirmation` for the confirmed product.
+- **Cost / credits:** **$0, 0 CJ credits** (free sourcing, `paid_sourcing=false`); **consumes 1 of 4 remaining sourcing-quota slots**; asynchronous (`PENDING_EXTERNAL_CJ_SOURCING`).
+- **Honest caveats / dependencies (why not auto-executed):** (a) CJ sourcing confirms the **product**; single-variant granularity depends on the listing depicting one variant — full exact-variant may still need founder identification of the depicted face against the 8 named candidates; (b) requires a **non-Kalodata** `productImage` (the Kalodata master image must not be redistributed to CJ) — the founder-recovered listing's own public image or a neutral reference; (c) the prepared request notes CJ's API rejects dashboard-format sourcing IDs, so the **reliable authoritative path is the founder submitting the external listing via the CJ merchant portal sourcing review** (CJ offered this 2026-11-29). Per the directive this is stated **before execution**; awaiting the image + go-ahead. No paid call is involved either way.
+
+## 21.5 Item 6 — PricesAPI verification (PREPARED, gated on CQ.01)
+Held until CQ.01 passes (as instructed). When the exact variant is confirmed, a **bounded PricesAPI run** would verify: exact-product **local GB price** (CQ.07), **competition/saturation** seller census (CQ.05, replacing UNKNOWN/SPARSE with observed), and **profitability inputs** (retail price vs the $5.34 landed cost → CQ.08 contribution). Scope: 1 exact-product lookup + bounded seller census in GB, within the 20-call / $5 ceiling and existing commercial-display permissions; to be specified precisely (endpoint, expected rows, cost) at that point. Not prepared for execution now.
+
+## 21.6 Item 7 — Australian exact-product demand source (investigation)
+AU has 0 exact-product demand and no TikTok Shop. Authorised, affordable, non-competitor options (excludes Kalodata/EchoTik/FastMoss):
+- **Keepa API (amazon.com.au)** — best *automatable* option: per-ASIN sales-rank + rank-drop **velocity** (genuine per-product proxy, not category/search). ~**€49/mo** (no free tier). **Commercial customer-display licence NOT established** — must be confirmed in writing before any SaaS display. AU coverage probable (not officially confirmed).
+- **eBay Product Research / Terapeak** — best *true* AU sold-unit data, **free** to sellers, AU confirmed; but the API form (Marketplace Insights) is **partner-approval-gated** (manual/human path otherwise).
+- **Amazon PA-API/Creators API** — free but fragile (needs an active Associates account with ongoing sales; rank proxy, not units).
+- Rejected: Jungle Scout (MSA bars redistribution/customer display), Helium 10/SellerAmp (no public ingestion API), Catch/MyDeal/Kogan (no per-product velocity API).
+- **Honest bottom line:** no affordable authorised API returns absolute per-unit AU sales **with clear customer-display rights**. Pragmatic best = **Keepa** (rank-velocity), *conditional on* a subscription (~€49/mo — **out of scope under "no new subscriptions"**) and a written display-licence confirmation; eBay Terapeak as a free authoritative manual cross-check. Investigation only; nothing activated.
+
+## 21.7 Item 8 — Controls + consumption
+**This turn: $0, 0 paid provider calls; 2 DB writes** (saved_products registration). All 13 mandatory requirements, 5 markets, existing engineering (migrations 554–566), GOLD 11/22, Product Asset Lock, country/tenant isolation and source rights **unchanged**; CJ live OFF; Shopify paused; BE674.10 frontend intact; CJ 35 / PricesAPI 20 / $5 / 13 Lovable budgets intact; no duplicate enquiries (resumed 7a2e7265; Nitro/CX02 untouched). **Objective unchanged:** one genuine 13/13, then repeatable automation to 10 across US/GB/DE/AU/SG. **Genuine external dependencies:** (1) a non-Kalodata listing image + go-ahead to submit the ski-mask CJ sourcing review (free) for authoritative exact-variant confirmation → CQ.01; (2) then a bounded PricesAPI run for CQ.05/07/08; (3) AU demand needs an authorised source (Keepa) that requires a subscription currently out of scope.
+
+---
+
 # BE674 §20 — Identity bridge recovery + commercial validation (2026-12-24; $0, 0 paid calls, 1 DB write)
 Non-chargeable work across all 4 priorities. One write: recorded the founder-recovered seller. No new builds/migrations/engines/enquiries/trackers.
 
