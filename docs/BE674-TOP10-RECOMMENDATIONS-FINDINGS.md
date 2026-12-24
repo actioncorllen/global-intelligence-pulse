@@ -662,3 +662,33 @@ Founder submitted the ski-mask variant-mapping enquiry via the CJ merchant porta
 - Request `status = SUBMITTED_AWAITING_CJ_REPLY`; ticket stored in `specification.cj_ticket`.
 - **CQ.01 remains UNVERIFIED** — flips only on CJ's authoritative exact-variant confirmation, recorded then via `fn_record_supplier_identity_confirmation`. No duplicate tickets to be submitted.
 - Budgets/gates intact: $0, no paid calls, no PricesAPI (gated on CQ.01), CJ live OFF, Shopify paused, GOLD 11/22, 13 requirements + PAL + isolation unchanged. **Next:** on CJ's reply, record the confirmed mapping, re-run the engine; if CQ.01 passes, the bounded PricesAPI verification (CQ.05/07/08) follows. BE674 OPEN.
+
+---
+
+# BE674 §25 — Parallel candidate preparation (2026-12-24; $0, 0 paid calls, 0 writes — all reads)
+Independent prep while CJ ticket `T202612241211272061` and CRO registration are pending. Ski-mask ticket left pending; no duplicate enquiries.
+
+## 25.1 Item 1 — GB squirrel dog-toy (existing CJ/supplier records exhausted)
+Existing supplier records **exhausted and empty**: **0** `commerce_cross_supplier_identity` rows for the dog-toy, **0** `cj_sourcing_requests` for the dog/squirrel/plush/pet-toy concept — no supplier binding exists. The dog-toy has exact demand (3× `COMMERCE_PRODUCT_NATIVE`) + recovered seller (LUMI TOY CLUB) but **no verified public listing URL yet** (`product_url=null`). **13-req: 3/13** (cq02 demand, cq04 isolation, cq12 rights), `early_opportunity_state=RESEARCH_PRIORITY`, saturation UNKNOWN. No new CJ call proposed (the ski-mask ticket holds priority to avoid parallel external load); next step is listing verification via the §25.4 method, then its own sourcing enquiry.
+
+## 25.2 Item 2 — Singapore 20 exact-demand products (evaluated across 13 requirements)
+**All 20 score 3/13**, all `early_opportunity_state=DISCOVERED` (below both GB leads), all saturation UNKNOWN. The **generic** ones are weak dropshipping categories — apparel/pre-order/influencer-exclusive drops (Fu Embroidery Shorts, several jewellery "exclusive" drops, halter/mesh tops, bias midi skirt, a lip serum, a vlogging camera, a sports item); the rest are **branded** and excluded (Sony WH-1000XM6, Samsung Z Fold 8, Lenovo IdeaPad, One Piece TCG ×2, 916 Gold/MoneyMax, Aurawell, ROSYFOXY). **None has a verified listing reference, clear variant spec, or any evidence beyond demand** — so SG offers demand breadth but no evidence-rich, commercially-clean lead.
+
+## 25.3 Item 3 — Candidate closest to full qualification (by evidence, not sales)
+1. **GB Old Man Ski Mask — closest.** Only product with a bound product-level supplier identity (`SAME_PRODUCT_IDENTITY`) **and** exact demand, now with a **verified genuine listing** + **A/B/C + bundle variant spec** + an **active CJ ticket** resolving CQ.01. Most of the 13 have evidence in-flight (CQ.01 pending CJ; CQ.03/05/07 have observed/pending inputs; economics $5.34 landed on file).
+2. **GB dog-toy** — exact demand + seller, but no listing/supplier binding.
+3. **SG cohort** — demand only, DISCOVERED.
+All three read 3/13 on the engine *today* (correctly — unverified evidence never passes), but the ski mask has by far the most evidence assembled and the only live identity-resolution path. **Closest ≠ highest sales** (the SG branded electronics have the highest sales but are excluded/branded and evidence-thin).
+
+## 25.4 Item 4 — Scalable identity-resolution pathway (investigated; reuses existing engine)
+Method proven on the ski mask: **native TikTok product id + market → canonical public PDP URL `shop.tiktok.com/{region}/pdp/{native_id}` → independent verification → listing variants → CJ sourcing → `fn_record_supplier_identity_confirmation`** (feeding the existing `commerce_cross_supplier_identity` engine + `cj_sourcing_requests` architecture + `saved_products` monitoring — **no new engine**). Scalability + authorisation boundary:
+- **Deriving the URL** from the native id is deterministic string construction → scales to every demand product carrying a native id; not data ingestion.
+- **Authorised manual/human verification** of the public listing (as ChatGPT/founder did for the ski mask) is the bridge step → fine.
+- **Automated fetching/scraping** of TikTok PDPs would require TikTok source rights (register = all-false) → **NOT authorised** until the post-CRO TikTok permissions (§20.4) are in place.
+- So the pathway is **scalable in URL-derivation, gated at automated retrieval**; manual authorised verification carries it until TikTok API access exists. Applied to the dog-toy: **derived candidate URL `shop.tiktok.com/gb/pdp/1730022317524621403` — UNVERIFIED** (not asserted genuine until independently verified the same way as the ski mask; no URL invented, this is the deterministic canonical address only).
+
+## 25.5 Item 5 — Australia demand source (continued; no new research, no subscription)
+Prior finding (§20.4/§21.6) stands and is not repeated: no affordable authorised API returns absolute per-unit AU sales with customer-display rights. The only **no-subscription** exact-demand path is **eBay Product Research / Terapeak** (free, authorised, AU sold-unit data) — but it is **manual** and, critically, **we have 0 AU candidate products** (0 AU exact-demand in the catalogue). So AU is doubly blocked: no AU demand product exists *and* no automated authorised AU demand source within budget. No AU spend/subscription incurred.
+
+## 25.6 Item 6 + controls
+Ski-mask ticket `T202612241211272061` left **pending (Awaiting CJ Reply)**; no duplicate enquiry sent. **This turn: $0, 0 paid calls, 0 PricesAPI, 0 writes (reads only), no subscriptions/new builds.** 13 requirements, 5 markets, GOLD 11/22, PAL, isolation, migrations 554–566, BE674.10 unchanged; CJ live OFF; Shopify paused; budgets intact. **Genuine remaining blockers:** (ski mask) CJ authoritative exact-variant reply → then PricesAPI CQ.05/07/08 + supplier/monitoring/prediction data for CQ.06/09/10/11/13; (dog-toy) listing verification + its own CJ sourcing for CQ.01; (SG) no evidence-rich lead — each needs listing verification + CJ + PricesAPI; (AU) no demand product and no in-budget automated authorised demand source. BE674 OPEN.
