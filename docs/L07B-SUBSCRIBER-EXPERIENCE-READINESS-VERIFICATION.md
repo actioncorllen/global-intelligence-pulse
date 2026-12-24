@@ -1,0 +1,27 @@
+# L07-B — Final Subscriber Experience & Commercial Intelligence Readiness: verification
+
+**Date:** 2026-12-24 · **Status:** TECHNICALLY VERIFIED — no outstanding defects; 1301/1301 frontend tests pass; L07-B legal revision live on strateloq.com. $0, no Lovable spend, no paid calls, no billing activation, no new supplier enquiries, no code changes required. Commercial validation NOT claimed (distinct from technical verification). GOLD 11/22 preserved.
+
+## 1. Outstanding acceptance requirements vs deployed version
+No outstanding build or deployment gap found (no duplicate build performed). The **L07-B December legal revision is live**: `/copyright` renders the approved Copyright & Licensed Content policy server-side on https://www.strateloq.com/copyright (HTTP 200; "Product research images", "Prohibited use", "support@strateloq.com" present). The implementing files (`src/routes/copyright.tsx`, `terms.tsx` §9A–9D, `terms-reacceptance-gate.tsx`, `recordTermsAcceptance`, `TERMS_REACCEPTANCE_REQUIRED` in the workspace-access contract + onboarding routing, footer/auth-layout/security/sitemap links, onboarding checkbox third link) are committed (added in `092659e`, an ancestor of the deployed head `039cc6f`) and were published with BE674.10. BE674 premium frontend (`039cc6f`) deployed.
+
+## 2. Subscriber journey (verified by component presence + passing tests)
+Discovery (`product-explorer`), research/intelligence (`product-intelligence`, `own-intelligence-sections`, `explorer-evidence-section`), country comparison (`comparable-pricing-block`, all-5-markets premium breakdown), profitability (`profitability-panel`), shortlist + monitoring (`opportunity-recommendations-view`, saved-product monitoring) all present and covered by the suite.
+
+## 3. GPD.17 estimated net profitability (verified — `profitability-panel-contract.ts`)
+Display-only / REFERENCE_ONLY (never feeds commerce/creative/storefront/ads/publishing or Product Asset Lock). **`isNetProfit: false` hardcoded — the panel is an ESTIMATE and no response can upgrade it to net profit.** Cost breakdown (landed cost, fees, ad reserve, gross & after-ad margin, break-even CAC) + base/conservative/adverse scenarios. Evidence provenance (`supplier_verification`: binding/evidence-grade/supply-confidence/reliability/economics; `achievable_selling_price_basis` OBSERVED vs UNKNOWN). **Missing inputs stay null → rendered "—", never 0.** Uncertainty disclosed (`PROFITABILITY_UNKNOWN` + reason, `unmet_gates`, `assumptions.excludes`). Fail-closed on any non-ok nested status or invalid class.
+
+## 4. 13-premium-qualification gating (verified — item 4)
+The commercial premium section reads **only `get_own_premium_recommendations`**, which returns solely products passing all 13 mandatory requirements (BE674 engine). Products failing any requirement are **not** returned there, so they cannot appear as fully-qualified premium recommendations. The legacy explorer surfaces *evidence-quality* tiers (PREMIUM/GOLD/PLATINUM = evidence strength), relabelled "Evidence-quality tiers" with a distinction note so evidence quality is never conflated with the 13/13 commercial premium. Both decoders are fail-closed (documented keys only; missing → null, never 0/placeholder; nothing feeds PAL).
+
+## 5. Entitlement / founder-only / licensed-content protections (verified — item 5)
+Licensed content (`product-media-contract.ts`): media is REFERENCE_ONLY and separate from Product Asset Lock; `cardImageUrl` returns **null (withheld) unless a genuine server primary image is IMAGE_AVAILABLE** — never a substitute or a labelled placeholder (matches the Copyright policy "withhold rather than label"); restricted research images are served via short-lived signed URLs, fail-closed on 403. Entitlement/onboarding gating via `workspace-access-contract` (states incl. `TERMS_REACCEPTANCE_REQUIRED`, inert while enforcement off); founder-only surfaces via the founder invitation/application-review APIs. All covered by passing tests (terms-consent, media contracts, access routing).
+
+## 6. Defects (item 6)
+**None found.** All contracts are correct and fail-closed; the full suite passes. No code changes made (nothing to fix; no duplicate builds).
+
+## 7. Regression + tracker reconciliation (item 7)
+`vitest run`: **149 files, 1301 tests, all pass** (exit 0; expected stderr paths: malformed-video drop = the suppression test, Stripe not-configured = the no-billing test). **GOLD remains 11/22.** **Technical verification ≠ commercial validation:** the subscriber experience and commercial-intelligence surfaces are implemented correctly and honestly (estimates labelled as estimates, missing data disclosed, licensed content suppressed, 13-gate enforced), but genuine commercial validation requires real authenticated subscriber usage and real founder commercial outcomes — which do not exist yet (CLI.01 loop is inert pending real outcomes; BE674 has 0 products at 13/13 pending the CJ ticket). No GOLD acceptance is claimed from this verification.
+
+## Controls
+$0; no Lovable expenditure; no paid provider calls; no billing activation; no new supplier enquiries; no duplicate builds. CLI.01, LEAN.08, BE674 (+ CJ ticket `T202612241211272061`), country/tenant isolation and Product Asset Lock preserved. No genuinely inaccessible founder action or external dependency surfaced (the legal FE is already live; enforcement activation remains a deliberate, separate founder-gated backend step and was not touched).
