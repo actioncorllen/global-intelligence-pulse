@@ -632,3 +632,23 @@ The CJ API pathway (`fn_cj_execute_dispatch`, gated by `fn_cj_execute_gate`) req
 
 ## 22.5 Controls
 **$0, 0 paid calls, 0 sourcing slots consumed** (slot is consumed only on the founder's submission). No PricesAPI (gated on CQ.01). 13 requirements, 5 markets, GOLD 11/22, PAL, isolation, source rights, migrations 554–566 unchanged; CJ live OFF; Shopify paused; BE674.10 intact; no duplicate enquiry (reused 7a2e7265). **Dependency:** founder submits the prepared listing via the CJ portal (with the listing's own image); on CJ's authoritative exact-variant reply I record the supplier confirmation and only then re-run the engine — if CQ.01 flips, the bounded PricesAPI verification (CQ.05/07/08) follows.
+
+---
+
+# BE674 §23 — Genuine UK ski-mask listing recovered + reconciled (2026-12-24; $0, 0 slots, 2 DB writes)
+Founder/ChatGPT independently opened the genuine public listing `https://shop.tiktok.com/gb/pdp/1729954180193949836`. Reconciled, recorded, and refined the prepared CJ request. CQ.01 still **UNVERIFIED**.
+
+## 23.1 Reconciliation — the recovered listing IS our product (strong cross-source match)
+Recovered facts vs our stored FastMoss references for `56a6af36`: product id `1729954180193949836` ✓, seller **Alder & Latch** = stored `fastmoss_seller_name` ✓, shop id **7494805390457603212** = stored `fastmoss_seller_id` ✓, market GB ✓. Independent recovery matches stored data exactly → the listing is authentically this product. Recorded the genuine `product_url` + observations on the product (price £12.99, platform sales 1.7K, rating 4.3/110, variants **A, B, C + A+B+C 3-piece bundle**), classified `PUBLIC_LISTING_OBSERVATION`.
+
+## 23.2 Variant structure clarified (narrows the mapping)
+The real listing sells only **3 individual designs (A, B, C) + a 3-piece bundle (A+B+C)** — far narrower than the 8 OLD_MAN_FACE CJ singles. Updated request `7a2e7265` to ask CJ to map **each of A/B/C** to a specific CJ vid+SKU+design, and the **A+B+C bundle** to a CJ multipack (candidate: "Combo pack 3pcs" `CJMZ320782804DW` / vid `2609290358281624703`), plus manufacturer identifier (if held), stock, and GB fulfilment per confirmed variant. Reused the existing 8 candidate singles; no duplicate request (same `7a2e7265`).
+
+## 23.3 Image-use permissions (verified separately)
+`catalogue_source_rights` TIKTOK = all false (`analyse`/`display`/`candidate_source_enabled`). The seller's TikTok Shop listing images are therefore **NOT cleared** for us to download, cache or redistribute. Resolution: the CJ submission carries the **public listing URL only** — CJ reviews the live public listing itself; we transmit no imagery. No Kalodata/FastMoss imagery, no visually-similar substitute. Product Asset Lock + source rights unchanged.
+
+## 23.4 Commercial evidence permissions (verified separately)
+The observed £12.99 / 1.7K sales / 4.3★ (110 reviews) are **public-listing observations**: not provider-authoritative and (TikTok rights all-false) **not cleared for customer-facing display**. They are retained as internal reconciliation evidence only and **cannot be used to pass CQ.03 (social proof) or CQ.07 (local price)** — those still require authoritative provider evidence (PricesAPI, gated on CQ.01). No CQ was flipped.
+
+## 23.5 State
+**$0, 0 paid calls, 0 sourcing slots consumed, 2 DB writes** (product + request `7a2e7265`). Request remains `PREPARED_NOT_SUBMITTED` with the genuine URL + A/B/C/bundle mapping questions, ready for founder portal submission. CQ.01 **UNVERIFIED** until CJ returns authoritative exact-variant mapping. No PricesAPI (gated on CQ.01). 13 requirements, 5 markets, GOLD 11/22, PAL, isolation, migrations 554–566, BE674.10 unchanged; CJ live OFF; Shopify paused; budgets intact; no duplicate enquiry. BE674 OPEN.
