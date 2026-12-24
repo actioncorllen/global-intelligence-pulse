@@ -652,3 +652,13 @@ The observed £12.99 / 1.7K sales / 4.3★ (110 reviews) are **public-listing ob
 
 ## 23.5 State
 **$0, 0 paid calls, 0 sourcing slots consumed, 2 DB writes** (product + request `7a2e7265`). Request remains `PREPARED_NOT_SUBMITTED` with the genuine URL + A/B/C/bundle mapping questions, ready for founder portal submission. CQ.01 **UNVERIFIED** until CJ returns authoritative exact-variant mapping. No PricesAPI (gated on CQ.01). 13 requirements, 5 markets, GOLD 11/22, PAL, isolation, migrations 554–566, BE674.10 unchanged; CJ live OFF; Shopify paused; budgets intact; no duplicate enquiry. BE674 OPEN.
+
+---
+
+# BE674 §24 — CJ sourcing ticket submitted + recorded (2026-12-24)
+Founder submitted the ski-mask variant-mapping enquiry via the CJ merchant portal. Recorded against the **existing** request `7a2e7265` (no new/duplicate request or ticket):
+- **CJ ticket:** `T202612241211272061`; **submitted** 2026-12-24 12:11; **status: Awaiting CJ Reply**; exported ticket verifies successful submission.
+- **Enquiry:** exact mapping of listing variants **A, B, C and the A+B+C 3-piece bundle** → CJ vid/SKU/design + manufacturer identifier (if held) + stock + GB fulfilment, against supplier PID `2609290358281623700` (public listing `shop.tiktok.com/gb/pdp/1729954180193949836`).
+- Request `status = SUBMITTED_AWAITING_CJ_REPLY`; ticket stored in `specification.cj_ticket`.
+- **CQ.01 remains UNVERIFIED** — flips only on CJ's authoritative exact-variant confirmation, recorded then via `fn_record_supplier_identity_confirmation`. No duplicate tickets to be submitted.
+- Budgets/gates intact: $0, no paid calls, no PricesAPI (gated on CQ.01), CJ live OFF, Shopify paused, GOLD 11/22, 13 requirements + PAL + isolation unchanged. **Next:** on CJ's reply, record the confirmed mapping, re-run the engine; if CQ.01 passes, the bounded PricesAPI verification (CQ.05/07/08) follows. BE674 OPEN.
