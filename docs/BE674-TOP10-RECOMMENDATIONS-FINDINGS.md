@@ -605,3 +605,30 @@ Non-chargeable work across all 4 priorities. One write: recorded the founder-rec
 
 ## 20.6 Consumption + controls + genuine external dependencies
 **This turn: $0, 0 paid provider calls; 1 DB write** (seller identity recording). CJ 35 / PricesAPI 20 / $5 / 13 Lovable intact; CJ live OFF; Shopify paused; GOLD 11/22; BE674.10 frontend intact; migrations 554–566, country/tenant isolation, Product Asset Lock and source rights all unchanged; no duplicate builds/engines/enquiries/trackers. **Escalated external dependencies (genuine):** (1) exact-variant verification (dog-toy + ski-mask) needs CJ supplier confirmation (CJ live OFF / paid) or founder visual confirmation; (2) the chargeable PricesAPI+CJ evidence pipeline to clear CQ.03/05/06/07/08/09 needs an authorised bounded spend; (3) AU exact-product demand has no authorised source; (4) TikTok API requires post-CRO verification + legal review and, even then, is not a market-demand source. BE674 OPEN.
+
+---
+
+# BE674 §22 — Ski-mask CJ sourcing review: prepared for founder portal submission (2026-12-24; $0, 0 slots consumed, 1 DB write)
+Founder approved one free CJ sourcing review for the Old Man Ski Mask under existing request `7a2e7265`. Executed the authorised prep; **nothing submitted** (0 sourcing slots consumed); CQ.01 **not** marked passed.
+
+## 22.1 Step 1 — Recovered external references (existing records only)
+- **Native product id:** `1729954180193949836` (FastMoss/TikTok Shop platform id; `identity_basis=platform_id`), market GB, `source_family=product_native_commerce`, `provenance=PLATFORM_REPORTED`.
+- **Genuine public listing URL: NOT in records** (`product_url=null`). **Non-restricted product image: NOT in records** (`image_url=null`; the only imagery is CJ supplier reference images + restricted FastMoss/Kalodata research imagery). No URL constructed/invented.
+- **Variant information:** the **8 existing OLD_MAN_FACE CJ candidate variants** (SKUs/vids/stock) already in the request spec — reused, no new discovery.
+
+## 22.2 Step 2 — Submission state verified
+`7a2e7265` = `PREPARED_NOT_SUBMITTED` (untouched since 2026-11-30, `founder_authorization` was null). **Not previously submitted** — no duplicate.
+
+## 22.3 API-pathway decision (step 6) → portal submission prepared
+The CJ API pathway (`fn_cj_execute_dispatch`, gated by `fn_cj_execute_gate`) requires a `p_external_url` (we have none genuine) and runs through the **gated executor (CJ live switch OFF)**; `product/sourcing/create` also requires a **non-restricted `productImage`** (none in records). **Required evidence + permissions are NOT available**, so per the directive I **prepared the exact merchant-portal submission** instead of calling the API. No Kalodata/FastMoss restricted imagery and no visually-similar substitute used.
+
+## 22.4 Prepared portal-submission package (stored in `7a2e7265.specification.portal_submission_package`)
+- **Channel:** CJ merchant portal → Sourcing / Request Product (CJ offered 2026-11-29 to review a submitted external listing). `acceptSimilar=0`.
+- **External product:** native id `1729954180193949836` (GB); concept "Novelty Old Man Face Ski Mask — Thermal Dralon Balaclava". **Image instruction:** attach the actual public listing's own image — not Kalodata/FastMoss restricted research imagery, not a visually-similar substitute.
+- **Suspected CJ product:** pid `2609290358281623700` (`cjdropshipping.com/product/2609290358281623700.html`), SAME_PRODUCT_IDENTITY (MEDIUM), 8/35 OLD_MAN_FACE variants correspond.
+- **Explicit confirmation requested (step 4):** (1) exact matching CJ **variant id (vid) + SKU** among the 8 candidates; (2) the **design/face** of that variant; (3) any **manufacturer identifier (GTIN/UPC/EAN/barcode) if CJ holds one** — "none available" acceptable, no fabrication; (4) current **stock** (CJ warehouse + factory); (5) **GB fulfilment** availability (method, cost, aging).
+- **On confirmation:** record via `fn_record_supplier_identity_confirmation` (FOUNDER_VERIFIED_SUPPLIER_PORTAL). **CQ.01 stays UNVERIFIED until authoritative exact-variant confirmation is received.**
+- `founder_authorization` recorded; status kept `PREPARED_NOT_SUBMITTED` (founder submits). 1 DB write (the request update).
+
+## 22.5 Controls
+**$0, 0 paid calls, 0 sourcing slots consumed** (slot is consumed only on the founder's submission). No PricesAPI (gated on CQ.01). 13 requirements, 5 markets, GOLD 11/22, PAL, isolation, source rights, migrations 554–566 unchanged; CJ live OFF; Shopify paused; BE674.10 intact; no duplicate enquiry (reused 7a2e7265). **Dependency:** founder submits the prepared listing via the CJ portal (with the listing's own image); on CJ's authoritative exact-variant reply I record the supplier confirmation and only then re-run the engine — if CQ.01 flips, the bounded PricesAPI verification (CQ.05/07/08) follows.
