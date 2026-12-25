@@ -21,21 +21,34 @@
 // authorization is not attributed to budget ownership alone. verify_jwt stays false (server-to-server design);
 // positive authorization is via server-held secrets only, never an unverified JWT.
 //
+//   • ZERO-CREDIT-READ (governance correction) — a THIRD, narrowly-scoped authorization that works even when
+//     NO chargeable/automation budget is active. It is resolved ONLY when (a) no chargeable principal matched
+//     AND (b) the requested action is a verified zero-credit READ (limits | catalog). It matches a server-held
+//     secret (x-pulse-eval OR x-pulse-automation) against a FOUNDER-OWNED, ACTIVE, non-expired PRICESAPI budget
+//     row EXPLICITLY tagged market='ZEROCREDIT_READS' (max_calls=0 — it can authorize NO spend). It can NEVER
+//     reach a billable branch (limits/catalog return before any reserve). This fixes the defect where inactive
+//     CHARGEABLE budgets blocked the free /account/limits + /products/catalog probes, WITHOUT weakening the
+//     fail-closed, founder-only, active-budget gate on every chargeable operation. Emergency-stop, tenant
+//     isolation, rate limits and the action allowlist still apply.
+//
 // ─── GATE ORDER (before any PricesAPI HTTP call) ───────────────────────────────────────────────────────
 //   1. server config present (SUPABASE_URL + SERVICE_ROLE_KEY)                 -> else 500
 //   2. PRICESAPI_API_KEY present                                               -> else refuse secret_missing
-//   3. authorization principal resolved (founder-eval OR automated-research)   -> else refuse (subscriber_
-//      acquisition_forbidden if an authenticated-user JWT was presented, else unauthorized/missing)
+//   3. authorization principal resolved (founder-eval OR automated-research,   -> else refuse (subscriber_
+//      OR zero-credit-read for limits|catalog)                                    acquisition_forbidden if an
+//      authenticated-user JWT was presented, else unauthorized/missing)
 //   4. discovery_orchestration_control.emergency_stop == false                 -> else refuse
-//   5. action in {limits, search, snapshot, history, schedules}                -> else refuse action_not_allowed
+//   5. action in {limits, catalog, search, snapshot, history, schedules}       -> else refuse action_not_allowed
+//      (a zero-credit-read principal is restricted to {limits, catalog})
 //
 // ─── CREDITS ───────────────────────────────────────────────────────────────────────────────────────────
-// Per PricesAPI docs: limits + ALL schedule management (list/get/create/update/pause/remove/settings) + the
-// background scheduled refreshes themselves = 0 credits. Billable: search 2cr/product-with-offers; snapshot 1cr;
-// history 1cr/day-with-offers. Billable calls charge the provider-reported credits_used (concurrency-safe;
-// /account/limits delta recorded for transparency only — never charges), reserved-then-reconciled atomically
-// (mig_433/436 fn_pricesapi_budget_reserve / fn_pricesapi_budget_reconcile, FOR UPDATE row lock). Billable calls
-// REQUIRE a single-use x-pulse-nonce (replay protection). Schedule management + limits never reserve/charge.
+// Per PricesAPI docs: limits + catalog (identity lookup) + ALL schedule management (list/get/create/update/
+// pause/remove/settings) + the background scheduled refreshes themselves = 0 credits. Billable: search
+// 2cr/product-with-offers; snapshot 1cr; history 1cr/day-with-offers. Billable calls charge the provider-reported
+// credits_used (concurrency-safe; /account/limits delta recorded for transparency only — never charges),
+// reserved-then-reconciled atomically (mig_433/436 fn_pricesapi_budget_reserve / fn_pricesapi_budget_reconcile,
+// FOR UPDATE row lock). Billable calls REQUIRE a single-use x-pulse-nonce (replay protection). Schedule
+// management + limits + catalog never reserve/charge.
 //
 // Auth discrepancy (dashboard x-api-key vs docs Authorization: Bearer) RESOLVED on the free limits endpoint:
 // try x-api-key first, fall back to Bearer; the working mode is reused for the paired call.
@@ -43,9 +56,10 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const BASE = "https://api.pricesapi.io/api/v1";
-const ALLOWED = ["limits", "search", "snapshot", "history", "schedules"] as const;
+const ALLOWED = ["limits", "catalog", "search", "snapshot", "history", "schedules"] as const;
 type Action = (typeof ALLOWED)[number];
 const SCHEDULE_OPS = ["list", "get", "create", "update", "remove", "settings_get", "settings_set"] as const;
+const ZERO_CREDIT_READ_ACTIONS: readonly string[] = ["limits", "catalog"];
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -68,6 +82,35 @@ function decodeJwtClaims(bearer: string): { sub?: string; role?: string } | null
     const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
     return { sub: payload?.sub, role: payload?.role };
   } catch { return null; }
+}
+
+// Defensive normalization of the catalogue identity response. We do not assume the exact provider envelope
+// (the live 0-credit call reveals it); we extract identity fields ONLY. image_url is intentionally NOT surfaced
+// for display (Product Asset Lock) — identity/coverage fields only. A catalogue entry is an identity CANDIDATE;
+// it never, by itself, proves exact product or variant identity.
+function normalizeCatalog(raw: unknown): Array<Record<string, unknown>> {
+  if (!raw || typeof raw !== "object") return [];
+  const r = raw as Record<string, any>;
+  const arr: any[] = Array.isArray(r) ? r
+    : Array.isArray(r.data) ? r.data
+    : Array.isArray(r.products) ? r.products
+    : Array.isArray(r.results) ? r.results
+    : Array.isArray(r.items) ? r.items
+    : Array.isArray(r?.data?.products) ? r.data.products
+    : [];
+  return arr.slice(0, 20).map((it) => ({
+    id: it?.id ?? it?.pricesapi_id ?? it?.pricesapiId ?? null,
+    id_type: it?.id_type ?? it?.idType ?? (it?.id ? "pricesapi" : null),
+    catalog_id: it?.catalog_id ?? it?.catalogId ?? it?.catalog ?? null,
+    title: it?.title ?? it?.name ?? it?.product_name ?? null,
+    brand: it?.brand ?? it?.manufacturer ?? null,
+    category_id: it?.category_id ?? it?.categoryId ?? null,
+    category: it?.category ?? it?.category_name ?? null,
+    status: it?.status ?? null,
+    seller: it?.seller ?? it?.retailer ?? it?.store ?? null,
+    coverage: it?.coverage ?? it?.summary ?? it?.data_summary ?? it?.dataSummary ?? null,
+    has_offers_hint: it?.has_offers ?? it?.offers_count ?? (Array.isArray(it?.offers) ? it.offers.length : null) ?? null,
+  }));
 }
 
 async function readLimits(key: string, preferMode?: "x-api-key" | "bearer"): Promise<{
@@ -130,13 +173,15 @@ Deno.serve(async (req) => {
   const evalHdr = (req.headers.get("x-pulse-eval") ?? "").trim();
   const autoHdr = (req.headers.get("x-pulse-automation") ?? "").trim();
   let budget: Record<string, any> | undefined;
-  let principal: "founder_eval" | "automated_research" | null = null;
+  let principal: "founder_eval" | "automated_research" | "zero_credit_read" | null = null;
+  let zeroCreditOnly = false;
 
   if (evalHdr) {
     const evalHash = await sha256Hex(evalHdr);
     const { data: budgets, error: bErr } = await db.from("provider_call_budget")
       .select("id,provider,user_id,market,max_calls,consumed_calls,active,expires_at,approval_key")
-      .eq("provider", "PRICESAPI").eq("active", true).eq("approval_key", evalHash).limit(1);
+      .eq("provider", "PRICESAPI").eq("active", true).eq("approval_key", evalHash)
+      .neq("market", "ZEROCREDIT_READS").limit(1);
     if (bErr) return json({ ok: false, reason: "gate_error", detail: bErr.message }, 200);
     const b = budgets && budgets[0];
     if (b) {
@@ -160,6 +205,27 @@ Deno.serve(async (req) => {
       budget = b; principal = "automated_research";
     }
   }
+  // --- Gate 3 (governance correction): ZERO-CREDIT-READ authorization. Resolved ONLY when no chargeable
+  //     principal matched AND the action is a verified zero-credit read. Matches a server-held secret against
+  //     a FOUNDER-OWNED, ACTIVE, non-expired, EXPLICITLY-TAGGED market='ZEROCREDIT_READS' row (max_calls=0).
+  //     Authorizes ONLY limits|catalog — it can never reach a billable branch. Does NOT weaken the chargeable
+  //     fail-closed gate (billable ops still require an active chargeable/automation budget above). ---
+  if (!principal && ZERO_CREDIT_READ_ACTIONS.includes(action)) {
+    const z = evalHdr || autoHdr;
+    if (z) {
+      const zHash = await sha256Hex(z);
+      const { data: zb, error: zErr } = await db.from("provider_call_budget")
+        .select("id,provider,user_id,market,max_calls,consumed_calls,active,expires_at,approval_key")
+        .eq("provider", "PRICESAPI").eq("active", true).eq("market", "ZEROCREDIT_READS").eq("approval_key", zHash).limit(1);
+      if (zErr) return json({ ok: false, reason: "gate_error", detail: zErr.message }, 200);
+      const b = zb && zb[0];
+      if (b && (!b.expires_at || new Date(b.expires_at).getTime() > Date.now()) && b.user_id) {
+        const { data: isFounder, error: fErr } = await db.rpc("fn_is_founder_uid", { p_auth_user_id: b.user_id });
+        if (fErr) return json({ ok: false, reason: "founder_check_error", detail: fErr.message }, 200);
+        if (isFounder === true) { budget = b; principal = "zero_credit_read"; zeroCreditOnly = true; }
+      }
+    }
+  }
   if (!principal) {
     // Fail closed. If an authenticated end-user (subscriber) JWT was presented without a server secret, make the
     // refusal explicit: subscribers cannot invoke provider acquisition directly.
@@ -168,15 +234,18 @@ Deno.serve(async (req) => {
     return json({ ok: false, reason: "unauthorized_token" }, 401);
   }
 
-  // --- Gate 4: emergency stop ---
+  // --- Gate 4: emergency stop (applies to every principal, zero-credit included) ---
   const { data: ctrl } = await db.from("discovery_orchestration_control").select("emergency_stop").eq("singleton", true).limit(1);
   if (ctrl && ctrl[0] && ctrl[0].emergency_stop === true) return json({ ok: false, reason: "emergency_stop_engaged" }, 200);
 
   // --- Gate 2 (after identity so the refusal is only visible to an authorized caller) ---
   if (!secretPresent) return json({ ok: false, reason: "secret_missing_fail_closed" }, 200);
 
-  // --- Gate 5: action allowlist ---
+  // --- Gate 5: action allowlist (+ zero-credit-read scope restriction) ---
   if (!ALLOWED.includes(action)) return json({ ok: false, reason: "action_not_allowed", allowed: ALLOWED }, 400);
+  if (zeroCreditOnly && !ZERO_CREDIT_READ_ACTIONS.includes(action)) {
+    return json({ ok: false, reason: "zero_credit_read_scope_only", allowed: ZERO_CREDIT_READ_ACTIONS }, 403);
+  }
 
   const budgetId = String(budget!.id);
   const budgetOwnerUid = budget!.user_id ? String(budget!.user_id) : null;
@@ -203,6 +272,56 @@ Deno.serve(async (req) => {
       emergency_stop: false,
       note: "FREE /account/limits; resolves x-api-key vs Bearer; zero credits; key never returned",
       reason: lim.ok ? undefined : (lim.reason ?? "limits_failed"),
+    });
+  }
+
+  // ---------------- FREE: catalogue identity lookup (0 credits per provider docs) ----------------
+  // GET /products/catalog?q=&market=[&seller=][&page=] — returns PricesAPI stable identifiers (id + id_type,
+  // catalog_id), title/brand/category and a coverage summary, NO prices/offers. A catalogue match is an identity
+  // CANDIDATE only; exact/variant identity is decided downstream by the identity-resolution engine, never by a
+  // catalogue id alone. 30 requests/min (provider) — a local guard refuses above that to stay within the limit.
+  if (action === "catalog") {
+    const market = typeof p.market === "string" ? p.market.trim().toLowerCase() : "";
+    if (!/^[a-z]{2}$/.test(market)) return json({ ok: false, reason: "market_must_be_iso2_lowercase" }, 400);
+    const q = typeof p.q === "string" ? p.q.trim() : "";
+    if (!q) return json({ ok: false, reason: "q_required" }, 400);
+    if (q.length > 300) return json({ ok: false, reason: "q_too_long" }, 400);
+    const seller = typeof p.seller === "string" ? p.seller.trim() : "";
+    let page = Number.isInteger(p.page) ? Number(p.page) : 1;
+    if (page < 1) page = 1; if (page > 20) page = 20;
+
+    // Local 30/min rate guard (respects the provider's documented catalogue rate limit; fail-safe).
+    let recentCatalog = 0;
+    try {
+      const { count } = await db.from("provider_call_ledger")
+        .select("id", { count: "exact", head: true })
+        .eq("provider", "PRICESAPI")
+        .gte("created_at", new Date(Date.now() - 60000).toISOString())
+        .contains("detail", { action: "catalog" });
+      recentCatalog = typeof count === "number" ? count : 0;
+    } catch (_e) { recentCatalog = 0; }
+    if (recentCatalog >= 30) {
+      await writeLedger({ action: "catalog", cost_credits: 0, free: true, refused: "rate_limit_local_guard", recent_1min: recentCatalog }, market);
+      return json({ ok: false, reason: "catalog_rate_limit_local_guard", limit_per_min: 30, recent_1min: recentCatalog }, 200);
+    }
+
+    const lim = await readLimits(key);
+    if (!lim.ok || !lim.mode) return json({ ok: false, reason: "cannot_resolve_auth", auth_statuses: lim.statuses ?? null }, 200);
+    const qs = new URLSearchParams({ q, market });
+    if (seller) qs.set("seller", seller);
+    if (page !== 1) qs.set("page", String(page));
+
+    let status = 0; let result: unknown = null; let callError: string | null = null;
+    try { const r = await providerFetch(key, lim.mode, "GET", `/products/catalog?${qs.toString()}`); status = r.status; result = r.json; }
+    catch (e) { callError = String(e); }
+    const candidates = normalizeCatalog(result);
+    await writeLedger({ action: "catalog", cost_credits: 0, free: true, http_status: status, call_error: callError, market, q, seller: seller || null, page, candidate_count: candidates.length }, market);
+    return json({
+      ok: callError == null && status >= 200 && status < 300, action, market, free: true, principal,
+      http_status: status, q, seller: seller || null, page, candidate_count: candidates.length,
+      candidates, result,
+      note: "0-credit catalogue identity lookup; stable ids/catalog_id + coverage only, NO prices/offers; a catalogue id does NOT prove exact product or variant identity (decided by the identity-resolution engine); image_url not surfaced (Product Asset Lock); key never returned",
+      call_error: callError,
     });
   }
 
