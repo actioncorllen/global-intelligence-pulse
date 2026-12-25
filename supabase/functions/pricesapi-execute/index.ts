@@ -341,9 +341,27 @@ Deno.serve(async (req) => {
       const id = String(p.schedule_id ?? "").trim(); if (!id) return json({ ok: false, reason: "schedule_id_required" }, 400);
       path = `/schedules/${encodeURIComponent(id)}`;
     } else if (op === "create") {
-      const terms = Array.isArray(p.terms) ? p.terms : null;
-      if (!terms || terms.length === 0) return json({ ok: false, reason: "terms_required" }, 400);
-      if (terms.length > 25) return json({ ok: false, reason: "too_many_terms_bounded_trial", max: 25 }, 400);
+      const rawTerms = Array.isArray(p.terms) ? p.terms : null;
+      if (!rawTerms || rawTerms.length === 0) return json({ ok: false, reason: "terms_required" }, 400);
+      if (rawTerms.length > 25) return json({ ok: false, reason: "too_many_terms_bounded_trial", max: 25 }, 400);
+      // Each PricesAPI schedule term is an OBJECT {term, market, frequency_minutes}; a bare string is rejected
+      // ("missing_market"). Accept strings (apply the request-level market) or objects (pass term/market/freq).
+      // Personal tier supports frequency_minutes 1440 (daily) and 10080 (weekly) at 0 credits; default daily.
+      const defMarket = typeof p.market === "string" ? p.market.trim().toLowerCase() : "";
+      const reqFreq = Number.isInteger(p.frequency_minutes) ? Number(p.frequency_minutes) : 1440;
+      const defFreq = [1440, 10080].includes(reqFreq) ? reqFreq : 1440;
+      const terms = rawTerms.map((t) => {
+        if (typeof t === "string") return { term: t, market: defMarket, frequency_minutes: defFreq };
+        if (t && typeof t === "object") {
+          const o = t as Record<string, unknown>;
+          const fm = Number.isInteger(o.frequency_minutes) ? Number(o.frequency_minutes) : defFreq;
+          return { term: String(o.term ?? ""), market: String(o.market ?? defMarket).trim().toLowerCase(), frequency_minutes: [1440, 10080].includes(fm) ? fm : 1440 };
+        }
+        return { term: "", market: "", frequency_minutes: defFreq };
+      });
+      if (terms.some((t) => !/^[a-z]{2}$/.test(String(t.market || "")) || String(t.term || "").trim() === "")) {
+        return json({ ok: false, reason: "schedule_term_and_iso2_market_required", note: "each term needs a non-empty term and a 2-letter market" }, 400);
+      }
       method = "POST"; path = "/schedules"; body = { terms };
     } else if (op === "update") {
       const id = String(p.schedule_id ?? "").trim(); if (!id) return json({ ok: false, reason: "schedule_id_required" }, 400);
