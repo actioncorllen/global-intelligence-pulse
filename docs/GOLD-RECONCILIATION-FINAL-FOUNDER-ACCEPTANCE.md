@@ -49,7 +49,7 @@ Appended dated `2026-12-25` reconciliation notes to the `UPDATED` column of **GP
 1. **CRO certificate** — business registration required before TikTok Shop activation (parked) and some live commercial outcomes.
 2. **Exact-product identity-bound marketplace source commercial-display rights** — eBay Browse API and/or DataForSEO Amazon (Labs `product_competitors`, 16 markets incl. SG). Unblocks GPD.08/10/11 and feeds GPD.16/17/19.
 3. **CJ exact-variant freight/economics** (and a live, non-delisted variant) — unblocks GPD.16/17.
-4. **PricesAPI Developer plan** for sanctioned commercial use at scale.
+4. ~~PricesAPI Developer plan~~ — **RECONCILED (not a dependency).** Per mig_543, PricesAPI commercial approval (2026-12-11) was confirmed valid on 2026-12-21 for both pay-as-you-go credits and subscriptions; the $49/mo Developer plan is **optional, not mandatory**, and `catalogue_source_rights.PRICESAPI.commercial_display_active` is **TRUE** (live). The earlier "withheld until Developer plan activates" precondition (mig_491) is obsolete.
 5. **30-day temporal census** — already accumulating (every-3-days 03:07 UTC, ≤264-credit ceiling, to 2027-01-24); needs elapsed time, not a build.
 6. **Real founder commercial outcomes** — required before CLI.01 production calibration can be enabled (currently disabled) and before any unit is called commercially validated.
 
