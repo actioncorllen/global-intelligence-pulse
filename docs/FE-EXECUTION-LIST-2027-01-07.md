@@ -1,0 +1,106 @@
+# Frontend Execution List — 7 January 2027
+
+_Strateloq Technologies · founder-only commercial surfaces · Lovable project `12db6c84-161b-4c23-aac4-e19e8cd24ab1`_
+
+**Scope:** wire the frontend to the backend completed in commits `45ec68f → a38eec0` (publication-rights gate, Shopify
+synchronization, premium multi-page store generation, Creative video-composition runtime) and the reconciled regression.
+**Spec only — no Lovable credits to be spent until the founder approves each item.** Reuse existing components; add
+sections/fetches, not redesigns. All surfaces are **founder-only** (gate on `fn_is_founder`), tenant-isolated, and must
+preserve: no live checkout/payment, no paid generation without the founder cost-gate, authorized-media-only display.
+
+Backend is live and `authenticated`-granted unless noted. Full backend regression: **15 selftest suites green**
+(`fn_backend_regression_suite()` = 12/12, 129 assertions; plus `publish_rights`, `preview_contract`, `public_parity` 10/10).
+
+---
+
+## 1. Publication-rights UX (P0.1) — blocks before any publish
+
+**Backend:** `fn_storefront_publish_context(page_id)` (per-row `content_ready` vs `publication_ready`,
+`PUBLISHABLE_COMMERCIAL_ASSET`, `IMAGE_RIGHTS_NOT_AUTHORIZED` blocker); `fn_storefront_publish` / `fn_storefront_transition_state`
+return `BLOCKED_IMAGE_RIGHTS_NOT_AUTHORIZED` when 0 images are `storefront_display`-authorized.
+
+**FE tasks:**
+1. On the page/store editor, read `fn_storefront_publish_context` and show two distinct states: **Content ready** (copy/layout
+   done) and **Ready to publish** (content + ≥1 merchant-authorized image). Never conflate them.
+2. If `publication_ready=false` due to image rights, show a non-blocking banner: "Images need per-image own-store
+   authorization before this product can go live." Link to the clearance capture (item 1a).
+3. (1a) Per-image clearance capture UI: for each gallery image, let the founder record own-store authorization
+   (writes a `commerce_supplier_image_rights` row via a founder-only RPC — **RPC to be added if not present; do not write the
+   table directly from the client**). Surface the CJ 22-Nov-2026 rule verbatim: own-store display generally permitted; SaaS
+   not auto-licensed; per-image verification required.
+4. Acceptance: publishing a page with 0 authorized images shows the block (never a success toast); the dash-cam page
+   currently has 0 authorized images (expected).
+
+## 2. Shopify synchronization (P1)
+
+**Backend:** `fn_shopify_build_sync_payload(page_id, connection_id)` (preview the rights-enforced payload),
+`fn_shopify_sync_apply(page_id, connection_id, operation, idempotency_key, mock_response)` (operations
+`FULL|INVENTORY|PRICE|PUBLISH|UNPUBLISH`), `fn_shopify_sync_status(connection_id)`, `fn_shopify_revoke_connection(connection_id)`.
+Reuses existing connection management (`fn_store_connection_*`). **No live OAuth yet** — with no `mock_response` the apply
+returns `PENDING_LIVE_CALL` + the prepared contract.
+
+**FE tasks:**
+1. Connection panel: list the merchant's Shopify connections + state (reuse connection management). Show "Not connected"
+   until the founder completes OAuth (separate, founder-gated — out of scope here).
+2. Per-product "Sync to Shopify" action: call `fn_shopify_build_sync_payload` first and show a **preview** (title, price,
+   variants, **authorized images only**, `authorized_image_count`). If `authorized_image_count=0`, disable sync and point to §1.
+3. On confirm, call `fn_shopify_sync_apply(..., operation:'FULL', idempotency_key: <uuid-v4 per intent>)`. Generate the
+   idempotency key client-side once per sync intent and reuse it on retry (so a retry returns `SKIPPED_IDEMPOTENT`, not a
+   duplicate). Render `PENDING_LIVE_CALL` as "Prepared — awaiting live Shopify connection"; render `APPLIED` (mock/live) as synced.
+4. Status view: `fn_shopify_sync_status` → per-product map (gid, sync_state, authorized_image_count, last_synced_at) + recent
+   sync log (operation, status, time). Surface `STALE_REVOKED` after revocation.
+5. Inventory/price-only re-sync buttons → `operation:'INVENTORY'|'PRICE'`.
+6. Revoke: `fn_shopify_revoke_connection` → confirm dialog; on success show all maps as revoked/stale.
+7. Acceptance: dedup (one map per product/connection), idempotent retry, media-rights block, revocation staling — all
+   already covered by `fn_shopify_sync_selftest` (11/11); FE must not bypass the payload preview.
+
+## 3. Premium multi-page store (P1)
+
+**Backend:** `fn_public_store_render(slug|id)` (public, anon+authenticated) → premium store model (design system,
+navigation, homepage sections, collections, product refs, cart, policies, SEO structured data, responsive contract),
+PUBLISHED + authorized-media only, public-safe. `fn_store_set_policies(store_id, policies)` (founder).
+
+**FE tasks:**
+1. Store preview/renderer: consume `fn_public_store_render` and render homepage (HERO_EDITORIAL, FEATURED_COLLECTION,
+   PRODUCT_GRID, EDITORIAL_TRUST, POLICY_BAND), collection pages, and product links. Honour the `design_system` tokens
+   (palette, type scale, spacing, grid, motion) — editorial Still&Form/Restwell/Arcwave quality, not a basic template.
+2. Inject `seo.structured_data` (Organization, WebSite, BreadcrumbList, per-collection ItemList) as JSON-LD; apply
+   `responsive.breakpoints`; wire the cart contract with the **safe** checkout state (`CHECKOUT_NOT_CONFIGURED` — no payment).
+3. Policies editor (shipping/returns/privacy/contact) → `fn_store_set_policies`; re-render to confirm.
+4. Empty state: `status:'OK_EMPTY_STORE'` when the merchant has no published+authorized products (expected today).
+5. Acceptance: covered by `fn_store_multipage_selftest` (15/15); FE must show only published + authorized products.
+
+## 4. Creative Ad Studio — video composition (P1)
+
+**Backend:** `fn_ad_compositor_runtime_manifest()` (internal conventional compositor `AVAILABLE_NOW`; paid generative-AI
+`SEPARATE_OPTIONAL` + founder-gated; asset-rights boundary). `fn_ad_compositor_validate_output(expected, probe)`. The
+reusable render worker is `scripts/ad-compositor/compositor.mjs` (ffmpeg + ImageMagick, no paid AI); it executes the
+existing `media_video_jobs.render_spec → render_asset_ref` lane.
+
+**FE tasks:**
+1. Capability panel: read `fn_ad_compositor_runtime_manifest` and clearly separate **Conventional composition (included,
+   no per-creative cost)** from **Generative AI video (optional, paid, founder approval required)**. Never present the paid
+   path as default or free.
+2. Video brief → render: let the founder assemble a render spec (scenes, captions, branding, format
+   vertical/square/landscape) from **owned/licensed/synthetic** assets only (enforce the rights boundary: supplier images are
+   storefront-only, never ad-eligible). Submit through the existing video-job pipeline (`fn_media_create_video_job` →
+   render lane); show render status + the validated output (via `fn_ad_compositor_validate_output` result).
+3. Any generative-AI image→motion step must route through the founder cost-gate (`fn_creative_generation_cost_gate` /
+   `fn_video_generation_authorization_state`) and never fire without explicit approval.
+4. Acceptance: `fn_ad_compositor_runtime_selftest` (9/9); demonstrated real renders exist (3 formats, test fixtures).
+
+## 5. Cross-cutting guardrails (apply to every surface above)
+
+- Founder-only: hide/disable all store/sync/creative write actions for non-founder sessions (`FORBIDDEN_FOUNDER_ONLY`).
+- Authorized-media only: never display or sync an image that the backend did not return as authorized.
+- No live checkout/payment; no paid generation without the founder cost-gate; no auto-publish.
+- Treat all backend `status` enums as the source of truth; render blocks/pending states honestly (do not show success on a
+  block). Preserve the 2,423 PricesAPI credits, CJ closure + ticket `T202612241211272061`, PAL, tenant/country isolation.
+
+---
+
+## Sequencing for 7 Jan 2027
+
+1. §1 publication-rights UX (unblocks everything visible). 2. §3 multi-page store preview (highest demo value). 3. §2
+Shopify sync preview + status (no live OAuth). 4. §4 Creative video capability panel + conventional render path. Each item
+is an additive section/fetch; estimate per item before spending Lovable credits, and get founder approval per item.
