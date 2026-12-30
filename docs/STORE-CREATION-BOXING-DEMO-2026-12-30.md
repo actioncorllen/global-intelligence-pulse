@@ -126,7 +126,61 @@ Deliverables: 4 interactive founder-only previews (`store_*.html`) + 8 full-page
 Compositor: `scripts/ad-compositor/compositor.mjs` (reused from bc984ab; extended backward-compatibly with a
 `device_kind='boxing'` original device illustration + boxing scene copy — the camera path is unchanged).
 
-_(outputs + QA appended after render)_
+### 3.1 Outputs — 12 videos, all QA-passed
+Four directions × three formats (`vertical 1080×1920`, `square 1080×1080`, `landscape 1920×1080`):
+
+| Direction | Palette | Vertical | Square | Landscape |
+|---|---|---|---|---|
+| Premium Cinematic | dark + gold, serif | ✓ | ✓ | ✓ |
+| Lifestyle & Demonstration | light cream, warm | ✓ | ✓ | ✓ |
+| Technology-Focused | dark + cyan | ✓ | ✓ | ✓ |
+| High-Conversion Direct-Response | dark + red | ✓ | ✓ | ✓ |
+
+QA (per `render_log.json`): `all_qa_pass = true`; every clip dims-ok, duration ~10.3s, h264+aac, **loudness −16 LUFS**
+(EBU-R128), scene assets ok. Static creative variations (hook / benefit / CTA stills) exported in all three aspect ratios.
+
+### 3.2 Compliance
+- **Imagery:** ads use the **original conceptual device illustration only** — the supplied supplier images are **not**
+  advertising-cleared (verified §1.5), so none are used in the ads. Each clip carries a "SYNTHETIC TEST FIXTURE" label.
+- **Audio:** original two-oscillator synthesised bed normalised to −16 LUFS — **no third-party soundtrack**; no
+  separate soundtrack verification needed because none is reused.
+- **Copy:** feature-accurate, no weight-loss / medical / child-safety / professional-training / performance claims.
+- Exact product identity (six-target disc) preserved across every scene and format.
+
+---
+
+## §4 — Benchmark acceptance
+
+Weighted assessment of the **demonstration craft quality** (previously-agreed storefront + ad-studio criteria):
+
+| Group | Dimension | Score |
+|---|---|---|
+| Storefront (50) | Visual design & art direction | 9/10 |
+| | Typography & hierarchy | 7/8 |
+| | Product storytelling (feature-accurate, category-adapted) | 9/10 |
+| | Imagery quality & integrity (conceptual + labelled eval; honest) | 6/7 |
+| | Mobile purchasing experience | 7/8 |
+| | Trust, compliance & claim discipline | 7/7 |
+| Ad Studio (35) | Creative-direction variety (4 distinct) | 8/8 |
+| | Motion, pacing & transitions | 6/7 |
+| | Typography / hierarchy / safe zones | 6/6 |
+| | Audio quality (−16 LUFS) | 5/5 |
+| | Format coverage (vertical/square/landscape) | 5/5 |
+| | Compliance (no prohibited claims, honest labelling, original assets) | 4/4 |
+| Rigor (15) | Rights / PAL correctness & honesty | 8/8 |
+| | Reproducibility & engineering (self-contained, QA-gated) | 7/7 |
+| **Total** | | **94/100** |
+
+**What 94/100 means — and does not.** This scores the **demonstration quality** (design, craft, engineering, compliance).
+It is **not** a claim of commercial publication readiness. Two honest gates remain, both from §1, neither a design defect:
+1. **Imagery rights.** Public storefront/advertising imagery is blocked until founder-owned product photography is
+   supplied (→ PAL `CUSTOMER_OWNED`, unlocks all uses, £0) or a verified per-image supplier own-store licence is recorded
+   (needs the CJ linkage first + model/text clearance). The renderer has an `owned` flag that flips labelling and
+   publication posture the moment owned photography arrives.
+2. **Supplier facts.** Exact supplier cost, inventory, delivery, variants and confirmed package contents are not on file
+   (no CJ record) and must be established before a real listing.
+
+Private previews and technical renders working is **not** treated as commercial readiness.
 
 ---
 
