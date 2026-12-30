@@ -65,25 +65,42 @@ provider (n8n) → `fn_media_complete_video_real`; cost gate `fn_video_generatio
 
 ---
 
-## C. What is being built now WITHOUT expenditure (independently authorized)
+## C. Built WITHOUT expenditure — DONE (independently authorized)
 
-1. **Reusable, category-aware storefront composition engine** — replaces the hardcoded per-product renderers
-   (`render-store.mjs`, `render-boxing.mjs`). Data-driven: a product descriptor + category profile → composed premium
-   storefront (brand/palette/typography/layout/variants/pricing/cart). Directly answers §5's "do not hardcode a separate
-   renderer for each product; build reusable category-aware composition."
-2. **Automated commercial quality-rejection engine** (§7) — extends `fn_creative_quality_review` /
-   `fn_ad_compositor_validate_output` into a rubric that **rejects** technically-valid-but-commercially-weak output
-   (clipped text, overlaps, repetitive placeholder art, generic copy, inaccurate product, misleading claims, asset
-   permissions). Passing codec/resolution/duration/audio will **not** constitute acceptance.
+1. **R1 — Reusable, category-aware storefront composition engine** ✅ (`scripts/storefront-engine/`, commit 54cf0c7).
+   One data-driven engine composes a premium storefront for ANY product (descriptor + category profile + design system);
+   replaces the hardcoded per-product renderers. Full component set (hero, benefit row, featured product w/ variant
+   selector + purchase-trust, feature cards, diagram band, campaign band, step sequence, spec table, in-the-box, trust
+   row, FAQ, newsletter footer, mobile sticky cart, safe checkout). Proven reusable: boxing + dash cam through the same
+   engine. Rights-aware media resolver fills every photographic slot from founder-owned photos (`mode=owned`) the moment
+   they arrive. Benchmark-aligned to MIRELLE / VANTAGE ROAD / AEREN / HAVEN FIELD.
+2. **R2 — Automated commercial quality-rejection engine** ✅ (`scripts/creative-qa/evaluate.mjs` + `mig_611`, commit 523f3b9).
+   The "legitimate evaluator" `fn_creative_quality_review` requires. Deterministic artifact inspection incl. prohibited
+   claims, **clipped text + overflow measured in a real browser**, asset-permission labelling, generic copy, placeholder
+   repetition, purchasing-component completeness, and **"composition-only is NOT product-in-action"**. DB gate
+   `fn_creative_commercial_acceptance` (selftest 5/5): launch-safe ONLY with hard gates passing, score ≥85, and explicit
+   founder acceptance. **Proven:** it REJECTS the earlier synthetic ads, and it caught (then we fixed) a real 14px mobile
+   overflow in the new storefront.
+
+### Re-score of current outputs through R2
+- 3 boxing storefronts (reusable engine): **100 / ACCEPT_PENDING_FOUNDER** (hard gates pass; final acceptance is the founder's).
+- Earlier synthetic ads: **REJECT** (`product_in_action` — composition is not product-in-action). This is why they were right to be rejected.
+- Storefronts remain imagery-gated: true photographic parity with the benchmark packs needs founder-owned photography.
 
 ## D. §2 supplier resolution status
-- **UK Ski Mask:** CJ ticket `T202612241211272061` is `SUBMITTED / AWAITING_CJ_REPLY`. Correctly **not** duplicated;
-  nothing to resolve until CJ replies.
-- **Smart Music Boxing Machine:** no CJ identity on file; it is a Kalodata/TikTok name-only observation. CJ live calls
-  are re-enabled (recent authorized `product.list`). A bounded CJ candidate search can be attempted, but per the
-  documented limitation (name-only market side vs CJ-internal ids, no shared authoritative identifier) an EXACT match is
-  unlikely to be establishable — any result will be reported with honest confidence, no forced binding.
+- **UK Ski Mask:** CJ ticket `T202612241211272061` is `SUBMITTED / AWAITING_CJ_REPLY`. Correctly **not** duplicated.
+- **Smart Music Boxing Machine:** no CJ identity on file (name-only Kalodata/TikTok observation). CJ live search runs
+  through the **founder-only `cj-execute` edge function** (authenticated founder JWT + `fn_cj_execute_gate` + provider
+  budget). This backend session has **no founder JWT**, so it cannot invoke the live CJ call — the resolution must be run
+  from the founder's authenticated session (I can prepare the exact bounded search params). Per the documented name-only
+  limitation (no shared authoritative identifier), an EXACT bind is unlikely regardless; no identity will be forced.
 
-## E. Controls
+## E. FE reconciliation into the 7-Jan-2027 execution list (§8)
+New FE-dependent items (no duplication; see FE-EXECUTION-LIST-2027-01-07.md addendum): (1) owned-photo upload →
+PAL `CUSTOMER_OWNED` ingestion UI; (2) Creative/Store quality-gate verdict surfaced in the Studio (ACCEPT/REVISE/REJECT
++ reasons); (3) product-in-action video review/approve (IDENTITY_REVIEW_REQUIRED) UI; (4) reusable-engine storefront
+preview surface. Backend for all four is ready or gated only on the dependencies in §B.
+
+## F. Controls
 No expenditure incurred. PAL, tenant/country isolation, CJ technical closure, PricesAPI 2,423 credits and founder-only
 controls preserved. No publishing, no deployment, no paid generation.

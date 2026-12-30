@@ -104,3 +104,21 @@ existing `media_video_jobs.render_spec → render_asset_ref` lane.
 1. §1 publication-rights UX (unblocks everything visible). 2. §3 multi-page store preview (highest demo value). 3. §2
 Shopify sync preview + status (no live OAuth). 4. §4 Creative video capability panel + conventional render path. Each item
 is an additive section/fetch; estimate per item before spending Lovable credits, and get founder approval per item.
+
+---
+
+## Addendum — 2026-12-30 (Store Creation / Creative programme; no duplication)
+
+Backend-ready or dependency-gated; FE work to reconcile here (estimate + founder approval per item before Lovable spend):
+
+A. **Owned-photo upload → PAL `CUSTOMER_OWNED` ingestion** — founder uploads product photography; recorded via
+   `fn_media_register_source_asset` with `rights_state=CUSTOMER_OWNED` + `rights_confirmed=true`; unlocks storefront /
+   advertising / ai_input / video. (Unblocks photographic parity with the benchmark packs and the video seed.)
+B. **Creative/Store quality-gate verdict surface** — show `fn_creative_commercial_acceptance` result (ACCEPT_PENDING_
+   FOUNDER / REVISE / REJECT + failed checks) in the Studio; founder-accept toggle flips launch-safe. (mig_611 ready.)
+C. **Product-in-action video review** — list generated clips (IDENTITY_REVIEW_REQUIRED), play, approve/reject per the
+   existing `commercial-video-generate` lifecycle. Gated on the §R3 spend authorization.
+D. **Reusable-engine storefront preview** — render the `scripts/storefront-engine` output in the builder with the
+   design-system + category selectors (MINIMALIST/CONVERSION/TECH × category profile).
+
+These supersede the earlier "§4 Creative video capability panel" line by making it concrete; no other items duplicated.
