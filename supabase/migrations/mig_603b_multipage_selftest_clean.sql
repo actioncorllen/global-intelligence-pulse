@@ -1,0 +1,2 @@
+-- mig_603b (APPLIED 2026-12-30): cosmetic re-apply of fn_store_multipage_selftest to drop an unused scratch variable.
+-- No behavioural change; canonical body lives in mig_603_multipage_store_selftest.sql. Verified: 15/15, zero residue.
