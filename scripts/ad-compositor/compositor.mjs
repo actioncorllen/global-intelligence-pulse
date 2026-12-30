@@ -47,6 +47,17 @@ const DIRECTIONS = {
     scrim:'rgba(10,8,6,0.55)', cta:'button', motion:['zoomin','zoomin','panright','zoomin'], tone:174, light:false },
 };
 
+// Smart Music Boxing Machine — factual, feature-accurate copy; NO prohibited claims
+// (no weight-loss / medical / child-safety / professional-training / performance guarantees).
+function boxingScenes(dir){
+  return [
+    { kind:'hook',    eyebrow:'SMART MUSIC BOXING MACHINE', headline:'Box to the beat', sub:'Six light-guided targets \u00B7 your music' },
+    { kind:'feature', eyebrow:'SIX TARGETS',                 headline:'Follow the lights', sub:'Lit pads cue each punch in rhythm' },
+    { kind:'benefit', eyebrow:'BLUETOOTH \u00B7 LED \u00B7 NO-DRILL', headline:'Your music, your pace', sub:'Built-in speaker, adjustable speed, no-drill mount' },
+    { kind:'cta',     eyebrow:'RHYTHM & RANGE',              headline: dir==='CINEMATIC'?'Bring it home':'Box to the beat', sub:'Wall-mounted \u00B7 all ages \u00B7 gloves included', ctaLabel: dir==='DIRECT_RESPONSE'?'Shop now':'See it' },
+  ];
+}
+
 // product-focused, factual, non-claim copy (no testimonials/urgency/discounts/performance guarantees)
 function demoScenes(dir){
   return [
@@ -113,6 +124,34 @@ function drawDevice(d, dir){
   ];
 }
 
+// Smart Music Boxing Machine device: round disc + 6 light-haloed target pads + central LED display.
+// Original conceptual illustration (Strateloq-authored) — publication-safe; NOT a supplier image.
+function drawBoxingDevice(d, dir){
+  const {cx,cy,s}=d;
+  const RD=Math.round(252*s), RR=Math.round(150*s), PR=Math.round(56*s), halo=PR+Math.round(11*s);
+  const W2=v=>String(Math.max(1,Math.round(v*s)));
+  const pads=[90,150,210,270,330,30].map(a=>{const r=a*Math.PI/180;return [Math.round(cx+RR*Math.cos(r)), Math.round(cy-RR*Math.sin(r))];});
+  const args=[
+    // mount tab
+    '-fill','#0C0B0A','-stroke','none','-draw',`roundrectangle ${cx-Math.round(36*s)},${cy-RD-Math.round(30*s)} ${cx+Math.round(36*s)},${cy-RD+Math.round(16*s)} ${W2(8)},${W2(8)}`,
+    // outer disc
+    '-fill','#16181d','-stroke','#05070b','-strokewidth',W2(5),'-draw',`circle ${cx},${cy} ${cx+RD},${cy}`,
+    // faint inner ring
+    '-fill','none','-stroke','rgba(255,255,255,0.06)','-strokewidth',W2(2),'-draw',`circle ${cx},${cy} ${cx+Math.round(RD*0.9)},${cy}`,
+  ];
+  for(const [x,y] of pads){
+    args.push('-fill','none','-stroke',dir.accent,'-strokewidth',W2(6),'-draw',`circle ${x},${y} ${x+halo},${y}`);
+    args.push('-fill','#1a2230','-stroke','#0b0f16','-strokewidth',W2(2),'-draw',`circle ${x},${y} ${x+PR},${y}`);
+    args.push('-fill','#0f1620','-stroke','none','-draw',`circle ${x},${y} ${x+Math.round(PR*0.3)},${y}`);
+  }
+  // central LED display + two buttons + a hint of red digits
+  args.push('-fill','#0a0e14','-stroke','#1d2735','-strokewidth',W2(2),'-draw',`roundrectangle ${cx-Math.round(52*s)},${cy-Math.round(24*s)} ${cx+Math.round(52*s)},${cy+Math.round(24*s)} ${W2(8)},${W2(8)}`);
+  for(const dx of [-30,-10,14]) args.push('-fill','#ff4133','-stroke','none','-draw',`rectangle ${cx+Math.round(dx*s)},${cy-Math.round(10*s)} ${cx+Math.round((dx+12)*s)},${cy+Math.round(10*s)}`);
+  args.push('-fill',dir.accent,'-stroke','none','-draw',`circle ${cx-Math.round(26*s)},${cy+Math.round(40*s)} ${cx-Math.round(26*s)+Math.round(6*s)},${cy+Math.round(40*s)}`);
+  args.push('-fill',dir.accent,'-draw',`circle ${cx+Math.round(26*s)},${cy+Math.round(40*s)} ${cx+Math.round(26*s)+Math.round(6*s)},${cy+Math.round(40*s)}`);
+  return args;
+}
+
 function captionLayer(text, font, color, box, outPng, extra=[]){
   run('convert', ['-background','none','-fill',color,'-font',font,'-size',`${box.w}x${box.h}`,'-gravity', box.gravity||'West',
     ...extra, `caption:${text}`, outPng]);
@@ -125,7 +164,8 @@ function composeScene(spec, dir, scene, sceneIdx, fmt, dirKey, outDir, tag){
   // base + device (device on every scene so hook/cta are never empty)
   const dscale = (scene.kind==='cta') ? 0.82 : (scene.kind==='hook') ? 1.12 : 1.0;
   const dev = { ...L.device, s: L.device.s*dscale };
-  const args=['-size',`${w}x${h}`, grad, ...drawDevice(dev, b),
+  const devArgs = (spec.device_kind==='boxing') ? drawBoxingDevice(dev, b) : drawDevice(dev, b);
+  const args=['-size',`${w}x${h}`, grad, ...devArgs,
     '-fill',b.accent,'-stroke','none','-draw',`rectangle 0,${h-Math.round(Math.min(w,h)*0.010)} ${w},${h}`, base0];
   run('convert', args);
   // smooth gradient scrim for readability (removes the hard-edged seam)
@@ -229,12 +269,17 @@ function renderOne(spec, dirKey, fmtKey, outDir){
 
 // ---- main ----
 const specArg=process.argv[2]||'--demo'; const outDir=process.argv[3]||'/tmp/adrender'; const onlyDir=process.argv[4];
+const BOXING = specArg==='--demo-boxing';
 if(!existsSync(outDir)) mkdirSync(outDir,{recursive:true});
 const results=[];
 const dirKeys = onlyDir ? [onlyDir] : Object.keys(DIRECTIONS);
-const fmtPlan = onlyDir ? Object.keys(FORMATS) : ['vertical','landscape']; // demo: 4 dirs x {vertical,landscape}; single dir -> all 3
+// boxing demo: 4 dirs x {vertical,square,landscape}; camera demo: 4 dirs x {vertical,landscape}; single dir -> all 3
+const fmtPlan = onlyDir ? Object.keys(FORMATS) : (BOXING ? ['vertical','square','landscape'] : ['vertical','landscape']);
 for(const dk of dirKeys){
-  const spec = specArg==='--demo' ? { brand:{name:'STRATELOQ',tagline:'Store & Creative Studio'}, scenes: demoScenes(dk).map((s,i)=>({...s,dur:[3.0,2.9,2.9,3.2][i]})) } : JSON.parse(run('cat',[specArg]).toString());
+  const spec = BOXING
+     ? { brand:{name:'Rhythm & Range',tagline:'Smart home boxing'}, device_kind:'boxing', scenes: boxingScenes(dk).map((s,i)=>({...s,dur:[3.0,2.9,2.9,3.2][i]})) }
+     : specArg==='--demo' ? { brand:{name:'STRATELOQ',tagline:'Store & Creative Studio'}, scenes: demoScenes(dk).map((s,i)=>({...s,dur:[3.0,2.9,2.9,3.2][i]})) }
+     : JSON.parse(run('cat',[specArg]).toString());
   for(const fk of fmtPlan){ results.push(renderOne(spec, dk, fk, outDir)); }
 }
 // cleanup intermediate pngs/wavs
