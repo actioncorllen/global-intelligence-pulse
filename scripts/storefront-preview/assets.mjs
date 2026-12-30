@@ -70,6 +70,37 @@ export function produce(dir, scene, w, h, out){
     a.push(...deviceDraw(p,cx,cy,s*0.95,true));
     a.push('-fill',p.accent+'55','-stroke','none','-draw',`polygon ${cx},${cy} ${Math.round(w*0.1)},${h} ${Math.round(w*0.9)},${h}`); // soft beam
   }
+  else if(scene==='incar'){ // windshield POV with mounted dash cam + road at dusk (Vantage Road hero)
+    a[2]=`gradient:#1C2A44-#0A0E16`;
+    const ry=Math.round(h*0.52);
+    a.push('-fill','#30405f','-stroke','none','-draw',`rectangle 0,${ry-3} ${w},${ry+3}`); // horizon glow
+    for(let i=0;i<7;i++){const bx=Math.round(w*(0.06+i*0.13));const bh=Math.round(h*(0.05+0.055*((i*7)%3)));a.push('-fill','#141f30','-draw',`rectangle ${bx},${ry-bh} ${bx+Math.round(w*0.08)},${ry}`);}
+    a.push('-fill','#0E1420','-stroke','none','-draw',`polygon ${Math.round(w*0.4)},${ry} ${Math.round(w*0.6)},${ry} ${w},${h} 0,${h}`); // road
+    for(let i=0;i<5;i++){const t=i/5;const y=ry+(h-ry)*t;const lw=2+9*t;a.push('-fill',p.accent+'99','-draw',`rectangle ${Math.round(w/2-lw/2)},${Math.round(y)} ${Math.round(w/2+lw/2)},${Math.round(y+14+22*t)}`);}
+    a.push('-fill','#C0392B','-draw',`circle ${Math.round(w*0.56)},${Math.round(ry+h*0.12)} ${Math.round(w*0.56)+5},${Math.round(ry+h*0.12)}`,'-draw',`circle ${Math.round(w*0.6)},${Math.round(ry+h*0.12)} ${Math.round(w*0.6)+5},${Math.round(ry+h*0.12)}`);
+    a.push('-fill','#05080E','-stroke','none','-draw',`rectangle 0,0 ${w},${Math.round(h*0.1)}`); // windshield top frame
+    a.push('-fill','#0B1018','-draw',`roundrectangle ${Math.round(w*0.43)},${Math.round(h*0.085)} ${Math.round(w*0.57)},${Math.round(h*0.15)} 10,10`); // mirror
+    a.push(...deviceDraw(p,cx,Math.round(h*0.26),Math.min(w,h)*0.0012,true));
+  }
+  else if(scene==='roadfront'){ a[2]=`gradient:#223450-#0A0E16`; const ry=Math.round(h*0.46);
+    a.push('-fill','#0E1420','-draw',`polygon ${Math.round(w*0.36)},${ry} ${Math.round(w*0.64)},${ry} ${w},${h} 0,${h}`);
+    for(let i=0;i<6;i++){const t=i/6;const y=ry+(h-ry)*t;const lw=2+10*t;a.push('-fill',p.accent+'aa','-draw',`rectangle ${Math.round(w/2-lw/2)},${Math.round(y)} ${Math.round(w/2+lw/2)},${Math.round(y+14+24*t)}`);}
+    for(let i=0;i<6;i++){const bx=Math.round(w*(0.05+i*0.15));const bh=Math.round(h*(0.06+0.06*((i*5)%3)));a.push('-fill','#15202f','-draw',`rectangle ${bx},${ry-bh} ${bx+Math.round(w*0.09)},${ry}`);}
+  }
+  else if(scene==='cabin'){ a[2]=`gradient:${p.surface}-${p.bg}`;
+    [[0.34,'#1A2432'],[0.64,'#1A2432']].forEach(([fx,col])=>{const sx=Math.round(w*fx);a.push('-fill',col,'-stroke',p.line,'-strokewidth','3','-draw',`roundrectangle ${sx-Math.round(w*0.1)},${Math.round(h*0.3)} ${sx+Math.round(w*0.1)},${h} ${Math.round(w*0.08)},${Math.round(w*0.08)}`);a.push('-fill','#0E151F','-stroke','none','-draw',`roundrectangle ${sx-Math.round(w*0.06)},${Math.round(h*0.16)} ${sx+Math.round(w*0.06)},${Math.round(h*0.34)} ${Math.round(w*0.05)},${Math.round(w*0.05)}`);});
+    a.push('-fill',p.accent+'55','-draw',`rectangle 0,${Math.round(h*0.12)} ${w},${Math.round(h*0.14)}`);
+  }
+  else if(scene==='roadrear'){ a[2]=`gradient:#141d2e-#070A10`; const ry=Math.round(h*0.44);
+    a.push('-fill','#0C121C','-draw',`polygon ${Math.round(w*0.36)},${ry} ${Math.round(w*0.64)},${ry} ${w},${h} 0,${h}`);
+    const cyy=Math.round(h*0.6),cw=Math.round(w*0.26);a.push('-fill','#10151F','-stroke',p.line,'-strokewidth','2','-draw',`roundrectangle ${cx-(cw>>1)},${cyy} ${cx+(cw>>1)},${cyy+Math.round(h*0.16)} 14,14`);
+    a.push('-fill','#E24B3B','-draw',`circle ${cx-Math.round(cw*0.3)},${cyy+Math.round(h*0.05)} ${cx-Math.round(cw*0.3)+6},${cyy+Math.round(h*0.05)}`,'-draw',`circle ${cx+Math.round(cw*0.3)},${cyy+Math.round(h*0.05)} ${cx+Math.round(cw*0.3)+6},${cyy+Math.round(h*0.05)}`);
+  }
+  else if(scene==='mountain'){ a[2]=`gradient:#1A2740-#0A0E16`;
+    a.push('-fill','#121c2c','-draw',`polygon 0,${Math.round(h*0.6)} ${Math.round(w*0.3)},${Math.round(h*0.3)} ${Math.round(w*0.55)},${Math.round(h*0.6)} ${w},${Math.round(h*0.35)} ${w},${h} 0,${h}`);
+    a.push('-fill','#0C1420','-draw',`polygon 0,${Math.round(h*0.75)} ${Math.round(w*0.45)},${Math.round(h*0.5)} ${w},${Math.round(h*0.78)} ${w},${h} 0,${h}`);
+    a.push('-stroke',p.accent+'cc','-strokewidth',String(Math.max(3,Math.round(w*0.006))),'-fill','none','-draw',`bezier ${Math.round(w*0.5)},${h} ${Math.round(w*0.46)},${Math.round(h*0.82)} ${Math.round(w*0.56)},${Math.round(h*0.78)} ${Math.round(w*0.5)},${Math.round(h*0.66)}`);
+  }
   else { a.push(...deviceDraw(p,cx,cy,s,dark)); }
   a.push(...label(p,w,h,'Conceptual'));
   a.push(out); run('convert',a); return b64(out);

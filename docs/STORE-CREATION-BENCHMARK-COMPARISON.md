@@ -60,3 +60,31 @@ and mobile. **The 90/100 target is not yet met on any design — solely because 
 requires authorized product photography.** With authorized photos the non-imagery dimensions (≈86–90) plus a photographed
 imagery dimension would bring each design to the 90 range, subject to founder visual review. No conversion performance is
 claimed. No publishing/deployment; all controls preserved.
+
+---
+
+## Addendum — Category-specific design intelligence (Vantage Road), 2026-12-30
+
+Adopted the official **Category-Specific Storefront Benchmark** as an additional mandatory standard. The engine now selects
+a category-appropriate design via `fn_storefront_category_profile(category)` (mig_610):
+
+| Category | Profile | Benchmark | Recommended design |
+|---|---|---|---|
+| Beauty & wellness | sensory, refined, educational | Mirelle | MINIMALIST |
+| **Technology & automotive** | **precision, functionality, evidence** | **Vantage Road** | **AUTOMOTIVE** |
+| Fashion & lifestyle | editorial, aspirational, shoppable | Aeren | CONVERSION |
+| Home & living | warm, contextual, practical | Haven Field | MINIMALIST |
+
+The 3-Channel Dash Cam is `electronics` → **TECH_AUTOMOTIVE → AUTOMOTIVE (Vantage Road)**. A new AUTOMOTIVE design system
+was added to `fn_storefront_design_system` (dark navy `#0C1017` + electric blue `#2E9BE0`), **preserving** MINIMALIST /
+CONVERSION / TECH unchanged. A dedicated Vantage-Road layout was added to the renderer: in-context automotive hero
+("See the road from every angle"), a Front/Cabin/Rear channel-coverage diagram + channel rows, detail cards, numbered
+ordering steps, a dark purchase block with a full specifications table + blue purchase controls, and a "Drive with a
+clearer perspective" footer band. New automotive conceptual scenes (in-car, road-ahead, cabin, rear, mountain road) were
+added. Content remains 100% engine output; conceptual-illustration labels retained; single configuration (no invented
+variants).
+
+**Vantage Road assessment (honest engineering estimate):** layout/branding/storytelling/purchasing/spec-table now closely
+track the Vantage Road benchmark; non-imagery dimensions ≈87–90. As with the other designs, the overall 90/100 remains
+gated by the product-imagery dimension (conceptual illustration until authorized product photography is supplied — the
+photo-ready pipeline is in place, mig: render-store.mjs photos ingestion). No conversion claims; no publish/deploy.

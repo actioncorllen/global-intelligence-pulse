@@ -51,6 +51,10 @@ const BUNDLE = {
       palette:{bg:'#0B0B0D',surface:'#151517',ink:'#F4F1EA',muted:'#9A958C',accent:'#D8B37A',line:'#272521',onAccent:'#141110'},
       fonts:{display:'"Inter","Liberation Sans",system-ui,sans-serif',body:'"Inter","Liberation Sans",system-ui,sans-serif',mono:'"IBM Plex Mono","DejaVu Sans Mono",monospace'},
       type_scale:{display:'clamp(2.5rem,5vw,4.2rem)',h1:'clamp(1.9rem,3.2vw,2.8rem)',h2:'1.7rem',h3:'1.15rem',body:'1.0625rem',small:'0.8rem'}, radius:{card:'10px',control:'999px'}, density:'technical' },
+    AUTOMOTIVE:{ label:'Technology & Automotive', benchmark:'Vantage Road', category:true,
+      palette:{bg:'#0C1017',surface:'#141C27',ink:'#EAF2FA',muted:'#8CA0B3',accent:'#2E9BE0',accent2:'#5BC0F0',line:'#1E2A38',onAccent:'#04121E'},
+      fonts:{display:'"Inter","Liberation Sans",system-ui,sans-serif',body:'"Inter","Liberation Sans",system-ui,sans-serif',mono:'"IBM Plex Mono","DejaVu Sans Mono",monospace'},
+      type_scale:{display:'clamp(2.5rem,5.2vw,4.2rem)',h1:'clamp(1.9rem,3.2vw,2.8rem)',h2:'1.7rem',h3:'1.15rem',body:'1.0625rem',small:'0.8rem'}, radius:{card:'12px',control:'8px'}, density:'technical' },
   },
 };
 
@@ -113,7 +117,7 @@ function css(d){ const p=d.palette,t=d.type_scale,pad=d.density==='spacious'?'7r
 }
 
 function render(key){
-  const d=BUNDLE.designs[key], c=BUNDLE.content, brand=BUNDLE.brand.brand_name;
+  const d=BUNDLE.designs[key], c=BUNDLE.content, brand=BUNDLE.brand.brand_name, p=d.palette;
   const P=(scene,w,h)=>produce(d,scene,w,h,join(OUT,`asset_${key}_${scene}.png`));
   const g=i=>PHOTOS[i%PHOTOS.length];
   const hero=PHOTO_MODE?g(0):P('hero',1300,1200), coverage=PHOTO_MODE?g(1):P('coverage',900,760), trio=PHOTO_MODE?g(2):P('trio',1000,620),
@@ -156,7 +160,7 @@ function render(key){
         <div style="margin-top:1.2rem;font-size:.9rem" class="muted">▸ ${esc(c.shipping.copy)}<br>▸ Returns within 30 days (demo policy)</div></div></div></section>
     <section id="faq"><div class="wrap" style="max-width:820px"><p class="eyebrow">Frequently asked</p><h2 class="display" style="font-size:2.1rem">Common questions</h2><div style="margin-top:1.2rem">${faqs}</div></div></section>
     <section class="band"><div class="wrap" style="text-align:center"><h2 class="display" style="font-size:2.3rem">Ready to order?</h2><p class="muted">${esc(c.trust.copy)}</p><button class="btn" style="margin-top:1rem" onclick="checkout()">Checkout (safe preview)</button></div></section>`;
-  } else { // TECH / Arcwave
+  } else if(key==='TECH'){ // TECH / Arcwave
     const callouts=c.benefits.slice(0,3).map((b,i)=>`<div class="callout"><div class="ic">${SPEC_ICONS[i]}</div><div class="ln"></div><div><strong>${esc(b.split(',')[0])}</strong></div></div>`).join('');
     nav=`<div class="nav"><div class="wrap"><div class="logo">${esc(brand)}</div><nav class="navlinks"><a href="#features">Features</a><a href="#specs">Specifications</a><a href="#faq">FAQ</a><button class="btn pill" style="padding:.6rem 1.4rem" onclick="addToCart()">Buy now</button></nav></div></div>`;
     body=`
@@ -168,6 +172,33 @@ function render(key){
     <section id="buy"><div class="wrap split" style="grid-template-columns:1fr 1fr;align-items:start"><div><h2 class="display" style="font-size:1.9rem">${esc(c.hero.headline)}</h2><p class="muted">${esc(c.short_description)}</p><div class="price" style="margin:.6rem 0">${money(91.79)}</div><div style="display:flex;gap:12px;align-items:center"><div class="qty"><button onclick="q(-1)">−</button><span id="qty">1</span><button onclick="q(1)">+</button></div><button class="btn pill" onclick="addToCart()">Add to cart</button></div><p class="pill" style="margin-top:1rem">Single configuration · no variants</p></div>
       <div class="card"><h3>Shipping & trust</h3><p class="muted">${esc(c.shipping.copy)}</p><p class="muted">${esc(c.trust.copy)}</p><ul class="muted" style="font-size:.84rem;padding-left:1.1rem">${c.trust.disclaimers.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></section>
     <section id="faq" class="band"><div class="wrap" style="max-width:840px"><p class="eyebrow">FAQ</p><h2 class="display" style="font-size:2rem">Frequently asked</h2><div style="margin-top:1.2rem">${faqs}</div></div></section>`;
+  } else { // AUTOMOTIVE / Vantage Road (category-matched for the dash cam)
+    const incar=PHOTO_MODE?g(0):P('incar',1500,920), rf=PHOTO_MODE?g(1):P('roadfront',760,470), cab=PHOTO_MODE?g(2):P('cabin',760,470), rr=PHOTO_MODE?g(3):P('roadrear',760,470), mtn=PHOTO_MODE?g(4):P('mountain',1700,520);
+    const chan=[['Front channel','1080P recording of the road ahead.',rf],['Cabin channel','480P interior / cabin recording.',cab],['Rear channel','480P recording of the view behind.',rr]];
+    const detailCards=[['Three dedicated lenses','Front 1080P · cabin & rear 480P.'],['Loop recording','Records to the included 32G card.'],['Driving-aware','G-sensor · motion · parking monitor.'],['Connectivity','No GPS · No Wi-Fi.']];
+    const specTable=[['Channels','Front / Cabin / Rear (1080P / 480P / 480P)'],['Recording','Loop recording'],['Lens','Wide-angle, three channels'],['Mounting','Windshield · interior · rear'],['Power','Vehicle power (cable)'],['Storage','32G MMC card included'],['In the box','Cameras, mounts, cable (confirm from supplier data)']];
+    nav=`<div class="nav"><div class="wrap"><div class="logo"><span style="color:var(--accent)">//</span> ${esc(brand)}</div><nav class="navlinks"><a href="#channels">Channels</a><a href="#details">Details</a><a href="#specs">Specs</a><a href="#faq">FAQ</a><button class="btn" style="padding:.55rem 1.2rem" onclick="addToCart()">Buy now</button></nav></div></div>`;
+    body=`
+    <section style="position:relative;min-height:78vh;display:flex;align-items:center;overflow:hidden"><img src="${incar}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(90deg,${p.bg}f2,${p.bg}cc 42%,${p.bg}33)"></div>
+      <div class="wrap" style="position:relative"><div style="max-width:44ch"><p class="eyebrow" style="color:var(--accent)">3-channel dash camera</p><h1 class="display">See the road from every angle.</h1><p class="muted" style="font-size:1.15rem;margin-top:1rem">${esc(c.hero.subheadline)} Front, cabin and rear coverage in one device.</p><div style="display:flex;gap:14px;margin-top:1.8rem;flex-wrap:wrap"><button class="btn" onclick="addToCart()">Buy now – ${money(91.79)} →</button><a class="btn" style="background:transparent;border:1px solid var(--line);color:var(--ink)" href="#channels">Explore features</a></div></div></div>
+      <div class="concept" style="position:absolute;right:14px;bottom:10px;background:${p.bg}aa;padding:2px 8px;border-radius:4px">${PHOTO_MODE?'Verified product photograph · founder-owned':'Conceptual illustration — not a verified product photo'}</div></section>
+    <section id="channels" class="band"><div class="wrap"><p class="eyebrow" style="color:var(--accent)">Three channels. A fuller picture.</p><h2 class="display" style="font-size:2.2rem;margin-bottom:2rem">Front. Cabin. Rear.</h2>
+      <div class="split" style="grid-template-columns:.9fr 1.1fr;align-items:center"><div><img class="img" src="${coverage}">${conceptCap}</div>
+      <div>${chan.map(([t,ds,im])=>`<div style="display:flex;gap:16px;align-items:center;padding:.9rem 0;border-bottom:1px solid var(--line)"><img src="${im}" style="width:130px;height:78px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><div><strong>${esc(t)}</strong><div class="muted" style="font-size:.92rem">${esc(ds)}</div></div></div>`).join('')}</div></div></div></section>
+    <section id="details"><div class="wrap"><p class="eyebrow" style="color:var(--accent)">Designed for the drive</p><h2 class="display" style="font-size:2rem;margin-bottom:1.6rem">A closer look at the details.</h2>
+      <div class="split" style="grid-template-columns:1.2fr 1fr;align-items:center"><div><img class="img" src="${detail}">${conceptCap}</div><div class="grid" style="grid-template-columns:1fr 1fr">${detailCards.map(([t,ds])=>`<div class="card"><h3 style="margin:.1rem 0">${esc(t)}</h3><p class="muted" style="margin:0;font-size:.9rem">${esc(ds)}</p></div>`).join('')}</div></div></div></section>
+    <section class="band"><div class="wrap"><p class="eyebrow" style="color:var(--accent)">Simple ordering</p><h2 class="display" style="font-size:2rem;margin-bottom:1.6rem">A clear path to your order.</h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">${c.how_it_works.map((s,i)=>`<div style="flex:1;min-width:200px" class="card"><div style="width:34px;height:34px;border-radius:999px;background:var(--accent);color:var(--onAccent);display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:.6rem">${i+1}</div><strong>${esc(s)}</strong></div>`).join('')}</div></div></section>
+    <section id="specs"><div class="wrap split" style="grid-template-columns:1fr 1fr;gap:40px;align-items:start">
+      <div class="card"><img class="img" src="${hero}" style="border:0">${conceptCap}<h3 style="margin-top:1rem">3-Channel Dash Cam</h3><p class="muted">Front + cabin + rear coverage.</p></div>
+      <div><div style="display:flex;align-items:baseline;gap:14px"><span class="price" style="font-size:2.6rem">${money(91.79)}</span><span class="pill" style="color:var(--accent);border-color:var(--accent)">In stock</span></div>
+        <div style="display:flex;gap:12px;align-items:center;margin:1.2rem 0"><div class="qty"><button onclick="q(-1)">−</button><span id="qty">1</span><button onclick="q(1)">+</button></div><button class="btn" onclick="addToCart()">Add to cart →</button></div>
+        <button class="btn" style="background:transparent;border:1px solid var(--accent);color:var(--accent);width:100%;justify-content:center" onclick="checkout()">Buy now (safe preview)</button>
+        <p class="muted" style="font-size:.85rem;margin:.8rem 0 1.4rem">▸ ${esc(c.shipping.copy)} · Single configuration (no variants).</p>
+        <h3>Specifications</h3><ul class="speclist">${specTable.map(r=>`<li><span>${esc(r[0])}</span><span style="text-align:right">${esc(r[1])}</span></li>`).join('')}</ul></div></div></section>
+    <section id="faq"><div class="wrap" style="max-width:840px"><p class="eyebrow" style="color:var(--accent)">FAQ</p><h2 class="display" style="font-size:2rem">Frequently asked questions</h2><div style="margin-top:1.2rem">${faqs}</div></div></section>
+    <section style="position:relative;min-height:36vh;display:flex;align-items:center;overflow:hidden;border-top:1px solid var(--line)"><img src="${mtn}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(90deg,${p.bg}ee,${p.bg}66)"></div>
+      <div class="wrap" style="position:relative"><h2 class="display" style="font-size:2rem">Drive with a clearer perspective.</h2><div class="iconrow" style="margin-top:1.2rem"><div class="it"><span class="ic">▸</span><div><strong>Fast shipping</strong><div class="muted" style="font-size:.85rem">Ships in 1–2 days (estimate)</div></div></div><div class="it"><span class="ic">▸</span><div><strong>Dedicated support</strong><div class="muted" style="font-size:.85rem">Help when you need it</div></div></div><div class="it"><span class="ic">▸</span><div><strong>Hassle-free returns</strong><div class="muted" style="font-size:.85rem">30 days (demo policy)</div></div></div></div></div></section>`;
   }
   const sticky = key==='CONVERSION' ? `<div class="cartbar" id="cartbar"><div class="wrap"><div><strong>${esc(c.hero.headline)}</strong> · <span class="price" style="font-size:1.1rem">${money(91.79)}</span></div><button class="btn" onclick="checkout()">Checkout (safe preview)</button></div></div>`:'';
   const foot=`<div class="foot"><div class="wrap"><strong style="font-family:${d.fonts.display};letter-spacing:.1em">${esc(brand)}</strong> · Demonstration storefront · ${esc(d.label)} (${esc(d.benchmark)} benchmark)<br>Founder-only private preview. Conceptual illustrations are not verified product photographs. No live checkout; no payment processed; no order placed.</div></div>`;
