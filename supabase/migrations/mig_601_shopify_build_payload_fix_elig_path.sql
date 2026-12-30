@@ -1,0 +1,7 @@
+-- mig_601 (APPLIED 2026-12-30, P1 Shopify sync): corrective record. fn_asset_use_eligibility returns
+-- uses.storefront_display as an OBJECT {allowed, basis, context, tenant_scoped}, not a scalar boolean. The initial
+-- fn_shopify_build_sync_payload read ->>'storefront_display' (always non-'true' for an object), yielding 0 authorized
+-- images. The deployed canonical definition reads ->'storefront_display'->>'allowed' (matching the canonical publish
+-- gate in mig_592), and is already reflected in mig_599_shopify_sync_functions.sql. This file documents the fix in the
+-- migration sequence; the authoritative function body lives in mig_599. No schema change.
+-- (Re-applying mig_599's fn_shopify_build_sync_payload is the operation that corrected the deployed function.)
