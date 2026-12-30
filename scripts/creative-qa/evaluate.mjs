@@ -46,7 +46,6 @@ const GENERIC_COPY = [
 const HONEST_MARKERS = [/estimate/i, /not\s+(a\s+)?guarantee/i, /no\s+reviews/i];
 
 const results = [];
-function rec(file, kind, verdict, score, checks) { results.push({ file: basename(file), kind, verdict, score, checks }); }
 
 // ── storefront (HTML) ───────────────────────────────────────────────────────
 async function measureLayout(htmlPath) {
@@ -179,18 +178,24 @@ function evalMedia(path, kind) {
 }
 
 // ── verdict ──────────────────────────────────────────────────────────────────
+// IMPORTANT: this evaluator scores ONLY the machine-assessable dimensions — technical functionality and
+// structural/responsive quality (+ hard rights/claim gates). It can NEVER return "premium". Aesthetic/visual,
+// product-in-action video, commercial experience and actual conversion are NOT machine-assessable and are reported
+// as FOUNDER_REVIEW_REQUIRED. Premium acceptance (>=90 structural AND founder approval) is decided by
+// fn_creative_commercial_acceptance (mig_612), not here. A structural 100 does NOT imply premium visual quality.
+const PREMIUM_THRESHOLD = 90;
+const HUMAN_DIMENSIONS = { aesthetic_visual: 'FOUNDER_REVIEW_REQUIRED', product_in_action_video: 'FOUNDER_REVIEW_REQUIRED', commercial_experience: 'FOUNDER_REVIEW_REQUIRED', actual_conversion: 'REQUIRES_AUTHORIZED_LIVE_TESTING' };
 function finalize(path, kind, checks) {
   const entries = Object.entries(checks);
   const hardFails = entries.filter(([, c]) => c.hard && !c.pass);
   const softFails = entries.filter(([, c]) => !c.hard && !c.pass);
   const passCount = entries.filter(([, c]) => c.pass).length;
-  const score = Math.round((passCount / entries.length) * 100);
+  const structural_score = Math.round((passCount / entries.length) * 100);
   let verdict;
   if (hardFails.length) verdict = 'REJECT';
-  else if (softFails.length > 1) verdict = 'REJECT';
-  else if (softFails.length === 1) verdict = 'REVISE';
-  else verdict = 'ACCEPT_PENDING_FOUNDER'; // machine + commercial checks pass; final acceptance is the founder's
-  rec(path, kind, verdict, score, checks);
+  else if (structural_score < PREMIUM_THRESHOLD || softFails.length > 1) verdict = 'REVISE';
+  else verdict = 'STRUCTURAL_PASS_PENDING_FOUNDER'; // machine never grants premium; founder decides human dimensions
+  results.push({ file: basename(path), kind, verdict, structural_score, premium_threshold: PREMIUM_THRESHOLD, checks, human_dimensions: HUMAN_DIMENSIONS });
   return verdict;
 }
 
@@ -209,15 +214,17 @@ for (const f of files) {
 }
 
 const anyReject = results.some(r => r.verdict === 'REJECT');
-const summary = { status: 'EVALUATED', publication: PUBLICATION, generation: GENERATION || null, artifacts: results.length,
-  accepted: results.filter(r => r.verdict.startsWith('ACCEPT')).length, revise: results.filter(r => r.verdict === 'REVISE').length,
-  rejected: results.filter(r => r.verdict === 'REJECT').length, results };
+const summary = { status: 'EVALUATED', publication: PUBLICATION, generation: GENERATION || null, premium_threshold: PREMIUM_THRESHOLD,
+  note: 'Structural score is machine-only (technical + structural/responsive). It does NOT imply premium visual quality. Aesthetic/visual, product-in-action video, commercial experience and conversion require founder review / live testing. Premium acceptance is decided by fn_creative_commercial_acceptance (>=90 structural AND founder approval).',
+  artifacts: results.length,
+  structural_pass_pending_founder: results.filter(r => r.verdict.startsWith('STRUCTURAL_PASS')).length,
+  revise: results.filter(r => r.verdict === 'REVISE').length, rejected: results.filter(r => r.verdict === 'REJECT').length, results };
 if (JSONOUT) console.log(JSON.stringify(summary, null, 2));
 else {
   for (const r of results) {
-    console.log(`\n[${r.verdict}] ${r.file} (${r.kind}) — score ${r.score}`);
+    console.log(`\n[${r.verdict}] ${r.file} (${r.kind}) — structural ${r.structural_score}/100 (premium needs >=${PREMIUM_THRESHOLD} + founder review of aesthetic/video/commercial)`);
     for (const [k, c] of Object.entries(r.checks)) console.log(`   ${c.pass ? '✓' : (c.hard ? '✗ HARD' : '△ soft')} ${k}: ${c.note}`);
   }
-  console.log(`\n${summary.accepted} accept-pending-founder · ${summary.revise} revise · ${summary.rejected} REJECT  (of ${summary.artifacts})`);
+  console.log(`\n${summary.structural_pass_pending_founder} structural-pass (pending founder) · ${summary.revise} revise · ${summary.rejected} REJECT  (of ${summary.artifacts})`);
 }
 process.exit(anyReject ? 1 : 0);
