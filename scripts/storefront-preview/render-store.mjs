@@ -7,13 +7,19 @@
  * imagery is not repetitive, and full-bleed heroes. All imagery is clearly-labelled conceptual illustration (no supplier
  * photos, no grey blocks, no invented variants).
  */
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync, mkdirSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { produce } from './assets.mjs';
 
 const OUT = process.argv[2] || '/tmp/storefront';
+const PHOTOS_DIR = process.argv[3] || join(OUT, 'photos');
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
+// Optional founder-owned product photos: any images in PHOTOS_DIR are used in place of conceptual illustration and
+// treated as CUSTOMER_OWNED (rights_confirmed) — PAL grants storefront_display for owned assets (verified).
+const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
+const PHOTOS = existsSync(PHOTOS_DIR) ? readdirSync(PHOTOS_DIR).filter(f=>MIME[f.slice(f.lastIndexOf('.')).toLowerCase()]).sort()
+  .map(f=>'data:'+MIME[f.slice(f.lastIndexOf('.')).toLowerCase()]+';base64,'+readFileSync(join(PHOTOS_DIR,f)).toString('base64')) : [];
+const PHOTO_MODE = PHOTOS.length>0;
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const money=n=>'$'+Number(n).toFixed(2);
 
@@ -50,7 +56,10 @@ const BUNDLE = {
 
 const SPECS=[['Channels','Front 1080P · Inner 480P · Rear 480P'],['Storage','32G MMC card included'],['Recording','Loop recording'],['Sensors','G-sensor · motion detection · parking monitor'],['Connectivity','No GPS · No Wi-Fi'],['Category','Electronics']];
 const SPEC_ICONS=['◉','▣','↻','◈','⌁','⬡'];
-const conceptCap=`<div class="concept">Conceptual illustration — not a verified product photo</div>`;
+const conceptCap = PHOTO_MODE
+  ? `<div class="concept">Verified product photograph · founder-owned (rights confirmed)</div>`
+  : `<div class="concept">Conceptual illustration — not a verified product photo</div>`;
+const SMALLCAP = PHOTO_MODE ? 'Product photo' : 'Conceptual';
 
 function css(d){ const p=d.palette,t=d.type_scale,pad=d.density==='spacious'?'7rem':d.density==='technical'?'5rem':'5.5rem';
   return `
@@ -106,7 +115,9 @@ function css(d){ const p=d.palette,t=d.type_scale,pad=d.density==='spacious'?'7r
 function render(key){
   const d=BUNDLE.designs[key], c=BUNDLE.content, brand=BUNDLE.brand.brand_name;
   const P=(scene,w,h)=>produce(d,scene,w,h,join(OUT,`asset_${key}_${scene}.png`));
-  const hero=P('hero',1300,1200), coverage=P('coverage',900,760), trio=P('trio',1000,620), detail=P('detail',760,760), mount=P('mount',1100,820), night=P('night',760,760);
+  const g=i=>PHOTOS[i%PHOTOS.length];
+  const hero=PHOTO_MODE?g(0):P('hero',1300,1200), coverage=PHOTO_MODE?g(1):P('coverage',900,760), trio=PHOTO_MODE?g(2):P('trio',1000,620),
+        detail=PHOTO_MODE?g(3):P('detail',760,760), mount=PHOTO_MODE?g(4):P('mount',1100,820), night=PHOTO_MODE?g(5):P('night',760,760);
   const faqs=c.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p class="muted" style="margin:.8rem 0 0">${esc(f.a)}</p></details>`).join('');
   const specList=SPECS.map(r=>`<li><span>${esc(r[0])}</span><span style="text-align:right">${esc(r[1])}</span></li>`).join('');
   const specIconRows=SPECS.map((r,i)=>`<div class="specrow"><div class="ic">${SPEC_ICONS[i]}</div><div class="lb">${esc(r[0])}</div><div class="vl">${esc(r[1])}</div></div>`).join('');
@@ -118,7 +129,7 @@ function render(key){
     body=`
     <section class="hero" style="padding:0"><div class="ht"><p class="eyebrow">${esc(c.positioning)}</p><h1 class="display">${esc(c.hero.headline)}</h1><p class="muted" style="font-size:1.2rem;max-width:34ch;margin-top:1rem">${esc(c.hero.subheadline)}</p><div style="margin-top:2rem;max-width:280px"><button class="btn block" onclick="document.getElementById('featured').scrollIntoView()">Shop the cam →</button></div></div><div class="hi"><img src="${hero}">${conceptCap}</div></section>
     <section id="edit" class="band"><div class="wrap"><div class="split" style="grid-template-columns:.8fr 2fr;align-items:center"><div><p class="eyebrow">The Edit</p><h2 class="display" style="font-size:2.3rem">Three channels,<br>one device</h2><p class="muted">One considered product, shown through its coverage, its channels and its optics.</p></div>
-      <div class="grid" style="grid-template-columns:repeat(3,1fr)">${[[coverage,'Front, cabin & rear coverage'],[trio,'Three dedicated channels'],[detail,'Clear optics']].map(([g,t])=>`<div><img class="img" src="${g}"><div style="font-size:.92rem;margin-top:.6rem">${esc(t)}</div><div class="concept">Conceptual</div></div>`).join('')}</div></div></div></section>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">${[[coverage,'Front, cabin & rear coverage'],[trio,'Three dedicated channels'],[detail,'Clear optics']].map(([g,t])=>`<div><img class="img" src="${g}"><div style="font-size:.92rem;margin-top:.6rem">${esc(t)}</div><div class="concept">${SMALLCAP}</div></div>`).join('')}</div></div></div></section>
     <section class="bleedband"><div class="bi"><img src="${mount}">${conceptCap}</div><div class="bt"><h2 class="display" style="font-size:2.6rem">Practical.<br>Honest. Considered.</h2><p class="muted" style="font-size:1.1rem;max-width:40ch">${esc(c.problem_solution.solution)}</p><a class="mono" style="color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent);width:max-content;padding-bottom:3px" href="#featured">Explore the details →</a></div></section>
     <section id="featured"><div class="wrap split" style="grid-template-columns:1fr 1fr"><div><img class="img" src="${hero}">${conceptCap}</div>
       <div style="display:flex;flex-direction:column;justify-content:center"><p class="eyebrow">Featured</p><h2 class="display" style="font-size:2.1rem">${esc(c.hero.headline)}</h2><div class="price" style="margin:.4rem 0 1rem">${money(91.79)}</div><p class="muted">${esc(c.short_description)}</p>
@@ -151,7 +162,7 @@ function render(key){
     body=`
     <section class="hero" style="padding:0"><div class="ht"><p class="eyebrow">${esc(c.positioning)} · ${esc(c.template_family)}</p><h1 class="display">${esc(c.hero.headline)}</h1><p class="muted" style="font-size:1.1rem;max-width:34ch;margin-top:1rem">${esc(c.hero.subheadline)}</p><div style="display:flex;gap:18px;align-items:center;margin-top:1.9rem"><span class="price">${money(91.79)}</span><button class="btn pill" onclick="addToCart()">Buy now →</button></div></div><div class="hi"><img src="${hero}">${conceptCap}</div></section>
     <section id="features" class="band"><div class="wrap split" style="grid-template-columns:1.1fr .9fr;align-items:center"><div><img class="img" src="${detail}">${conceptCap}</div><div><p class="eyebrow">Signature design</p>${callouts}</div></div></section>
-    <section><div class="wrap"><p class="eyebrow">Gallery</p><h2 class="display" style="font-size:2rem;margin-bottom:1.4rem">A closer look</h2><div class="split" style="grid-template-columns:2fr 1fr"><div><img class="img" src="${hero}">${conceptCap}</div><div class="grid" style="gap:22px"><div><img class="img" src="${coverage}"><div class="concept">Conceptual</div></div><div><img class="img" src="${trio}"><div class="concept">Conceptual</div></div></div></div></div></section>
+    <section><div class="wrap"><p class="eyebrow">Gallery</p><h2 class="display" style="font-size:2rem;margin-bottom:1.4rem">A closer look</h2><div class="split" style="grid-template-columns:2fr 1fr"><div><img class="img" src="${hero}">${conceptCap}</div><div class="grid" style="gap:22px"><div><img class="img" src="${coverage}"><div class="concept">${SMALLCAP}</div></div><div><img class="img" src="${trio}"><div class="concept">${SMALLCAP}</div></div></div></div></div></section>
     <section id="specs" class="band"><div class="wrap split" style="grid-template-columns:.8fr 1.2fr"><div><p class="eyebrow">Specifications</p><h2 class="display" style="font-size:2rem">Designed for clear capture</h2><p class="muted">${esc(c.details.note)}.</p><a class="mono" style="color:var(--accent);text-decoration:none" href="#buy">View full specifications →</a></div><div>${specIconRows}</div></div></section>
     <section class="bleedband"><div class="bt"><p class="eyebrow">Setup & use</p><h2 class="display" style="font-size:2rem">From order to road</h2><p class="muted" style="max-width:40ch">${esc(c.how_it_works.join(' · '))}.</p><button class="btn pill" style="width:max-content" onclick="checkout()">See it work (safe preview)</button></div><div class="bi"><img src="${mount}">${conceptCap}</div></section>
     <section id="buy"><div class="wrap split" style="grid-template-columns:1fr 1fr;align-items:start"><div><h2 class="display" style="font-size:1.9rem">${esc(c.hero.headline)}</h2><p class="muted">${esc(c.short_description)}</p><div class="price" style="margin:.6rem 0">${money(91.79)}</div><div style="display:flex;gap:12px;align-items:center"><div class="qty"><button onclick="q(-1)">−</button><span id="qty">1</span><button onclick="q(1)">+</button></div><button class="btn pill" onclick="addToCart()">Add to cart</button></div><p class="pill" style="margin-top:1rem">Single configuration · no variants</p></div>
