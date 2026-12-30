@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30 · **Authority:** founder instruction ("Review CJ's 22 Nov 2026 written permission; distinguish the founder-owned retail storefront from the subscriber-facing SaaS research platform; determine whether a genuine non-branded workspace product has sufficient **documented** rights for a founder-owned commercial demonstration; record permissions only when supported by evidence; no blanket permissions, no duplicate enquiries, no PAL bypass").
 
-**Note on sources:** the raw 22 Nov 2026 CJ email lives in founder Gmail, which is disconnected from this session (re-auth needed), so this determination relies on the **system of record** — `catalogue_source_rights.CJ`, `COPYRIGHT-AND-LICENSED-CONTENT-POLICY.md`, `BE267-CJ-IMAGE-RIGHTS-CLARIFICATION-DRAFT.md`, and `BE674` — all of which summarise that written permission. If the raw email is needed verbatim, re-authenticate Gmail and it can be re-reviewed.
+**Note on sources:** this determination relied on the **system of record** (`catalogue_source_rights.CJ`, `COPYRIGHT-AND-LICENSED-CONTENT-POLICY.md`, `BE267`, `BE674`). **UPDATE 2026-12-30: the founder has since retrieved the original 22 Nov 2026 CJ email verbatim — see the final "Original CJ email retrieved" section, which supersedes the prior option (B).**
 
 ## The two contexts (as the founder framed)
 1. **Subscriber-facing SaaS research platform** — showing supplier data/images to Strateloq's paying subscribers as research. 
@@ -43,3 +43,30 @@ CJ's general dropshipping model does commonly permit a merchant to use a product
 
 ## Controls
 Recorded no permission (no supporting evidence); no blanket permission; no duplicate enquiry; PAL intact; mig_586/587 preserved (10/10). No paid generation, no production deployment, nothing published. The SaaS platform's existing image-withholding is unchanged and correct.
+
+---
+
+## Original CJ email retrieved (2026-12-30) — reconciliation + clearance pathway
+
+The founder independently retrieved the original **22 November 2026** CJ email, verbatim:
+
+> "While images on CJ product pages can generally be used for selling the corresponding product on your own store, using them in a third-party paid research/SaaS context does not automatically grant commercial licensing rights. We do not issue written commercial licenses or authorization letters for product images. You must verify copyright and brand authorization for each image individually before displaying them in your platform to avoid infringement risks."
+
+**Reconciliation:**
+- **Own-store selling** — CJ images *can generally be used* to sell the corresponding product on your own store → supports the **founder-owned retail storefront** (and the approved **TikTok Shop** merchant channel).
+- **SaaS research context** — does not automatically grant commercial licensing → the SaaS platform keeps withholding (consistent with `catalogue_source_rights.CJ` and the copyright policy; no conflict — different context).
+- **No licence letters** — CJ issues **none**, so the prior "obtain a CJ authorization document" (option B) is **unobtainable by design**; do not seek one.
+- **Per-image verification is the gating obligation** — Strateloq must verify **copyright + brand authorization for each image individually** before display.
+- **Neither** the general own-store permission **nor** the SaaS research permission constitutes individual product-image authorization. (Confirmed.)
+- **Copyright-policy reconciliation** — §4's phrase "ecommerce storefronts" governs *subscribers'* use of research images and Strateloq's *SaaS* display; it does **not** govern the founder acting as an authorized **merchant** on its own store / TikTok Shop, which operates under CJ's own-store permission + per-image verification. A one-line clarifying footnote distinguishing "subscriber/SaaS display" from "founder-merchant own-store sale" is **proposed for founder approval** (not edited unilaterally — it is a legal policy).
+
+**Product-specific clearance pathway (no duplicate enquiries):**
+1. Select a **non-branded** product.
+2. Perform the **individual per-image copyright + brand check** on each supplier image (generic product shot; no third-party trademark/brand/copyrighted work).
+3. Leverage the **approved TikTok Shop merchant status** — listing the product on TikTok Shop runs TikTok's own IP/brand listing review, a concrete product-specific, platform-verified clearance signal for the own-channel sale.
+4. Record the result **per image** via `fn_record_verified_product_image_clearance(page_id, image_refs[], scope, evidence)` (**mig_588**): founder-only; own-merchant scope only (`OWN_STORE_RETAIL_SELL_PRODUCT` / `OWN_CHANNEL_TIKTOK_SHOP`); specific URLs only (no wildcard); only images belonging to the product's own gallery; evidence must assert `copyright_verified`, `brand_verified`, `basis`, `verified_by`, `verified_on`. The existing preview contract (mig_586) then surfaces those images as `display_authorized=true` automatically. **No CJ enquiry is sent.**
+
+Verified this session: non-founder → forbidden; bad/SaaS scope → rejected; blank/wildcard refs → rejected; missing evidence → rejected; non-gallery URL → recorded 0; `commerce_supplier_image_rights` still **0 rows** (nothing recorded without genuine verification); mig_586/mig_587 selftest still **pass (10/10)**.
+
+**Proposed product (for clearance or founder-owned photography):** the **3-Channel Dash Cam** (`page ae458526`, product `66b60d77`, **US**) — the single strongest eligible product: genuinely **non-branded** (generic; no third-party trademark), complete claim-safe page, viable economics, defined market, 8 supplier images. Natural subject for either (a) per-image verification + TikTok-Shop-channel clearance, or (b) founder-owned photography (uploads record as `FIRST_PARTY_OWNED`; a small owned-image surfacing step to be added then).
+
