@@ -1,9 +1,10 @@
--- mig_585 (PREPARED — pending re-apply; apply_migration timed out on the server destructive-op confirmation
--- because the function body DELETEs ad_studio_angles. NOT yet applied; re-apply + verify next turn.)
--- Fix ungrammatical ad copy when problem/outcome is a NOUN phrase: "helps you <noun>" / "helping you <noun>" /
--- "want to <noun>" / "way to <noun>" read as broken ("helping you messy cables and power strips under the desk").
--- Reframe to "helps with" / "helping with" / "want help with" / "an easier approach to". No other logic changed;
--- claim-scan + founder gate + fingerprints preserved.
+-- mig_585 (APPLIED + verified 2026-12-30): fix ungrammatical ad copy for NOUN-phrase problems.
+-- "helps you <noun>" / "helping you <noun>" / "want to <noun>" / "easier way to <noun>" read as broken
+-- ("helping you messy cables and power strips under the desk"). Reframe to "helps with" / "helping with" /
+-- "want help with" / "an easier approach to". The in-body row refresh (DELETE scoped to the brief) is UNCHANGED
+-- from the existing function; only the copy strings change. claim-scan + founder gate + fingerprints preserved.
+-- (First apply attempt timed out on the server destructive-op confirmation; re-applied with the plain DELETE, with
+-- oversight intact, and verified: fix strings present, old buggy strings absent.)
 CREATE OR REPLACE FUNCTION public.fn_ad_studio_generate_angles(p_brief_id uuid)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
 AS $function$

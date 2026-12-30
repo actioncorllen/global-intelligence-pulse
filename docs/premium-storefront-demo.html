@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Strateloq — Premium Storefront Preview (Dash Cam · US)</title>
+<meta name="claude:search" content="An interactive premium e-commerce storefront preview for a 3-channel dash cam, shown in three switchable designs: Premium Minimalist, Conversion-Focused and Technology-Focused. Visitors switch designs, edit the theme (brand, accent colour, typeface), browse the gallery, add to cart and open a disabled test checkout, across desktop, tablet and mobile. Resembles a modern Shopify-style product page. A claim-safe storefront demonstration."/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0e1116;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8ecf2}
+button{font:inherit;cursor:pointer}
+/* ============ DEMO SHELL ============ */
+.shell{position:sticky;top:0;z-index:60;background:#0b0d12;border-bottom:1px solid #222733;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.shell .logo{font-weight:800;letter-spacing:.14em;font-size:13px;color:#fff}
+.shell .logo b{color:#6aa6ff}
+.shell .tag{font-size:11px;color:#8a94a6;border:1px solid #2a3240;border-radius:999px;padding:3px 9px}
+.seg{display:flex;background:#12151c;border:1px solid #242b38;border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:#aab3c2;border:0;padding:7px 12px;font-size:12.5px;font-weight:600}
+.seg button.on{background:#1f66ff;color:#fff}
+.shell .spacer{flex:1}
+.shell .mini{background:#171b23;color:#cfd6e2;border:1px solid #2a3240;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:600}
+.shell .cartbtn{background:#1f66ff;border:0;color:#fff;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:700}
+.hint{font-size:11.5px;color:#7f8796}
+/* theme panel */
+.themepanel{position:fixed;right:14px;top:58px;z-index:70;width:280px;background:#0f1319;border:1px solid #273040;border-radius:14px;padding:16px;box-shadow:0 20px 60px -20px #000;display:none}
+.themepanel.open{display:block}
+.themepanel h4{font-size:13px;margin-bottom:12px;color:#fff;letter-spacing:.02em}
+.themepanel label{display:block;font-size:11.5px;color:#9aa4b4;margin:12px 0 5px}
+.themepanel input[type=text],.themepanel select{width:100%;background:#161b23;border:1px solid #2a3340;border-radius:8px;color:#e8ecf2;padding:8px;font-size:13px}
+.themepanel input[type=color]{width:100%;height:34px;background:#161b23;border:1px solid #2a3340;border-radius:8px}
+.themepanel .row{display:flex;gap:8px}.themepanel .row>*{flex:1}
+.themepanel .reset{margin-top:14px;width:100%;background:#1b2130;border:1px solid #2a3340;color:#aab3c2;border-radius:8px;padding:8px;font-size:12px}
+.themepanel .note{font-size:10.5px;color:#6b7482;margin-top:10px;line-height:1.5}
+/* viewport frame */
+#frame{padding:18px;background:repeating-linear-gradient(45deg,#0c0f14,#0c0f14 10px,#0d1016 10px,#0d1016 20px);min-height:70vh}
+#viewport{margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px -30px #000;transition:max-width .35s ease;max-width:100%}
+#viewport.tablet{max-width:834px}#viewport.mobile{max-width:390px}
+.vpcap{text-align:center;font-size:11.5px;color:#7f8796;margin:0 0 10px}
+/* image graceful fallback */
+.imgwrap{position:relative;overflow:hidden;background:var(--g,linear-gradient(135deg,#dfe3ea,#c4ccd8))}
+.imgwrap .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:11px;color:#55606f;letter-spacing:.03em}
+.imgwrap img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+/* cart drawer + modal */
+.drawer{position:fixed;top:0;right:0;height:100%;width:360px;max-width:92vw;background:#fff;color:#1a1d24;z-index:90;transform:translateX(105%);transition:transform .3s;box-shadow:-20px 0 60px -20px #0008;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer header{padding:16px 18px;border-bottom:1px solid #eceef2;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.drawer .body{padding:18px;flex:1;overflow:auto}
+.drawer .line{display:flex;gap:12px;align-items:center;border-bottom:1px solid #f0f1f4;padding-bottom:14px;margin-bottom:14px}
+.drawer .line .imgwrap{width:64px;height:64px;border-radius:8px;flex:none}
+.drawer .foot{padding:16px 18px;border-top:1px solid #eceef2}
+.drawer .foot .tot{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.drawer .foot .co{width:100%;background:#111;color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700;margin-top:8px}
+.empty{color:#8a94a6;font-size:14px;text-align:center;padding:40px 0}
+.scrim{position:fixed;inset:0;background:#0007;z-index:85;display:none}.scrim.open{display:block}
+.modal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal .card{background:#fff;color:#1a1d24;max-width:440px;border-radius:16px;padding:26px}
+.modal .card h3{font-size:19px;margin-bottom:10px}
+.modal .card p{font-size:14px;color:#50596a;line-height:1.6;margin-bottom:10px}
+.modal .card .badge{display:inline-block;background:#fff3cd;color:#8a6d1b;border:1px solid #f3e2a6;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px;margin-bottom:12px}
+.modal .card button{margin-top:10px;background:#111;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+/* notes strip */
+.notes{background:#0b0d12;color:#8a94a6;font-size:11.5px;padding:14px 18px;line-height:1.7;border-top:1px solid #222733}
+.notes b{color:#cfd6e2}
+/* =================================================================
+   STORE BASE
+   ================================================================= */
+.store{color:#1a1d24;font-size:16px;line-height:1.55}
+.store img{max-width:100%}
+.store .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.store a{text-decoration:none;color:inherit}
+.store .btn{border:0;border-radius:10px;font-weight:700;cursor:pointer;padding:14px 24px;font-size:15px}
+.store .eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:11px;font-weight:700}
+.store section{padding:64px 0}
+.store .price{font-weight:700}
+.store .honest{font-size:12.5px;opacity:.72}
+.store .specrow td{padding:13px 2px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:top}
+.store .acc .q{display:flex;justify-content:space-between;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:600}
+.store .acc .a{font-size:14.5px;opacity:.8;padding:0 0 16px;display:none}
+.store .acc .q.open+.a{display:block}
+.store .trustline{font-size:13px;opacity:.78;line-height:1.6}
+
+/* ---------- DESIGN 1: PREMIUM MINIMALIST ---------- */
+.store.minimal{--line:#e7e2d7;background:#f6f3ec;color:#211f1a;font-family:'Inter',system-ui,sans-serif}
+.store.minimal h1,.store.minimal h2,.store.minimal h3,.store.minimal .serif{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.01em}
+.store.minimal nav.top{display:flex;align-items:center;gap:28px;padding:22px 32px;max-width:1180px;margin:0 auto}
+.store.minimal nav.top .brand{font-weight:600;letter-spacing:.24em;font-size:15px;font-family:Georgia,serif}
+.store.minimal nav.top .lk{font-size:13px;opacity:.7;letter-spacing:.04em}
+.store.minimal nav.top .sp{flex:1}
+.store.minimal .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:0;align-items:stretch;border-top:1px solid var(--line)}
+.store.minimal .hero .copy{padding:72px 56px;display:flex;flex-direction:column;justify-content:center}
+.store.minimal .hero h1{font-size:50px;line-height:1.06;margin:18px 0 18px}
+.store.minimal .hero p{font-size:17px;opacity:.72;max-width:40ch;margin-bottom:28px}
+.store.minimal .hero .imgwrap{min-height:560px}
+.store.minimal .btn{background:#211f1a;color:#f6f3ec;border-radius:0;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.store.minimal .btn.light{background:transparent;color:#211f1a;border:1px solid #211f1a}
+.store.minimal .edit{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.store.minimal .edit .it .imgwrap{aspect-ratio:3/4;margin-bottom:12px}
+.store.minimal .edit .it .cap{font-size:13.5px}.store.minimal .edit .it .sub{font-size:12.5px;opacity:.6}
+.store.minimal .band{background:#211f1a;color:#f1ede3;text-align:center}
+.store.minimal .band h2{font-size:34px}
+.store.minimal .feature{display:grid;grid-template-columns:1.1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.store.minimal .feature .imgwrap{min-height:520px}
+.store.minimal .feature .buy{padding:64px 56px;display:flex;flex-direction:column;justify-content:center}
+.store.minimal .feature .buy h2{font-size:34px;margin:8px 0 10px}
+.store.minimal .feature .buy .price{font-size:24px;margin:4px 0 18px}
+.store.minimal .feature .buy p{opacity:.72;margin-bottom:22px;font-size:15px}
+.store.minimal .mat{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.store.minimal .mat h3{font-size:15px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;font-family:'Inter',sans-serif;font-weight:700}
+.store.minimal .deliv{border-top:1px solid var(--line);display:flex;gap:40px;justify-content:center;padding:28px 0;font-size:13.5px}
+.store.minimal footer{background:#211f1a;color:#cfc7b6;padding:48px 0 36px}
+.store.minimal footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+.store.minimal footer .brand{font-family:Georgia,serif;letter-spacing:.2em;color:#fff;margin-bottom:8px}
+.store.minimal footer a{display:block;font-size:13px;opacity:.7;margin:7px 0}
+.store.minimal.vp-mobile .hero,.store.minimal.vp-mobile .feature,.store.minimal.vp-mobile .mat{grid-template-columns:1fr}
+.store.minimal.vp-mobile .edit{grid-template-columns:1fr}
+.store.minimal.vp-mobile .hero .copy,.store.minimal.vp-mobile .feature .buy{padding:40px 24px}
+.store.minimal.vp-mobile .hero h1{font-size:34px}.store.minimal.vp-mobile .hero .imgwrap,.store.minimal.vp-mobile .feature .imgwrap{min-height:360px}
+.store.minimal.vp-mobile nav.top .lk{display:none}
+.store.minimal.vp-mobile footer .cols{grid-template-columns:1fr 1fr}
+
+/* ---------- DESIGN 2: CONVERSION-FOCUSED ---------- */
+.store.convert{--line:#ecdfd3;background:#fbf6f0;color:#2a2622;font-family:'Inter',system-ui,sans-serif}
+.store.convert h1,.store.convert h2,.store.convert h3{font-weight:800;letter-spacing:-.02em}
+.store.convert .util{background:#fff;border-bottom:1px solid var(--line)}
+.store.convert .util .in{display:flex;align-items:center;gap:16px;max-width:1180px;margin:0 auto;padding:14px 32px}
+.store.convert .util .brand{font-weight:800;letter-spacing:.02em;color:#b5572f}
+.store.convert .util .sp{flex:1}
+.store.convert .hero{background:linear-gradient(120deg,#f6 e9 dd,#fbf6f0);display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:56px 0}
+.store.convert .hero .imgwrap{aspect-ratio:4/3;border-radius:18px}
+.store.convert .hero h1{font-size:44px;line-height:1.08;margin-bottom:14px}
+.store.convert .hero p{font-size:17px;opacity:.75;margin-bottom:22px;max-width:44ch}
+.store.convert .btn{background:#b5572f;color:#fff}
+.store.convert .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.store.convert .chip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+.store.convert .chip b{color:#b5572f}
+.store.convert .feat3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.store.convert .fcard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.store.convert .fcard .imgwrap{aspect-ratio:16/10}
+.store.convert .fcard .bd{padding:18px}.store.convert .fcard h3{font-size:16.5px;margin-bottom:6px}.store.convert .fcard p{font-size:13.5px;opacity:.72}
+.store.convert .ritual{background:#f3e7db;border-radius:22px;padding:44px}
+.store.convert .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;margin-top:26px}
+.store.convert .step .imgwrap{aspect-ratio:4/3;border-radius:14px;margin-bottom:12px}
+.store.convert .step h4{font-size:15px;margin-bottom:4px}.store.convert .step p{font-size:13px;opacity:.72}
+.store.convert .pdp{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
+.store.convert .gal .main .imgwrap{aspect-ratio:1/1;border-radius:18px}
+.store.convert .gal .thumbs{display:flex;gap:10px;margin-top:12px}
+.store.convert .gal .thumbs .imgwrap{width:72px;height:72px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.store.convert .gal .thumbs .imgwrap.sel{border-color:#b5572f}
+.store.convert .pdp h1{font-size:30px;margin-bottom:8px}
+.store.convert .pdp .price{font-size:28px;color:#b5572f;margin:6px 0 18px}
+.store.convert .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 10px 0 0}
+.store.convert .qty button{background:#fff;border:0;padding:12px 16px;font-size:16px}
+.store.convert .qty span{padding:0 14px;min-width:30px;text-align:center}
+.store.convert .pdp .buyrow{display:flex;align-items:center;gap:10px;margin:14px 0}
+.store.convert .pdp .buyrow .btn{flex:1}
+.store.convert .inlinedeliv{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;opacity:.8;border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.store.convert footer{background:#2a2622;color:#d8cabc;padding:40px 0}
+.store.convert footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+.store.convert footer a{display:block;font-size:13px;opacity:.72;margin:6px 0}
+.store.convert .mbar{display:none}
+.store.convert.vp-mobile .hero,.store.convert.vp-mobile .feat3,.store.convert.vp-mobile .steps,.store.convert.vp-mobile .pdp,.store.convert.vp-mobile footer .cols{grid-template-columns:1fr}
+.store.convert.vp-mobile .hero h1{font-size:32px}
+.store.convert.vp-mobile .ritual{padding:26px}
+.store.convert.vp-mobile .mbar{display:flex;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;z-index:5}
+.store.convert.vp-mobile .mbar .price{flex:1;font-weight:800;color:#b5572f}
+.store.convert.vp-mobile .mbar .btn{padding:12px 18px}
+
+/* ---------- DESIGN 3: TECHNOLOGY-FOCUSED ---------- */
+.store.tech{--line:#242a33;background:#0b0c0f;color:#e9ebef;font-family:'Inter',system-ui,sans-serif}
+.store.tech h1,.store.tech h2,.store.tech h3{font-weight:800;letter-spacing:-.02em}
+.store.tech nav.top{display:flex;align-items:center;gap:26px;max-width:1180px;margin:0 auto;padding:20px 32px}
+.store.tech nav.top .brand{font-weight:800;letter-spacing:.2em;font-size:15px}
+.store.tech nav.top .lk{font-size:13px;opacity:.65}.store.tech nav.top .sp{flex:1}
+.store.tech .accentc{color:#c9a86a}
+.store.tech .btn{background:#c9a86a;color:#17130a;border-radius:999px}
+.store.tech .btn.ghost{background:transparent;color:#e9ebef;border:1px solid #39414e;border-radius:999px}
+.store.tech .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:30px;align-items:center;padding:40px 0 60px;position:relative}
+.store.tech .hero .imgwrap{aspect-ratio:1/1;border-radius:20px;--g:radial-gradient(120% 120% at 70% 20%,#c9a86a33,#0b0c0f 62%),linear-gradient(135deg,#1a1d24,#0b0c0f)}
+.store.tech .hero h1{font-size:46px;line-height:1.05;margin:14px 0}
+.store.tech .hero p{opacity:.72;max-width:42ch;margin-bottom:22px}
+.store.tech .hero .pricerow{display:flex;align-items:center;gap:18px;margin-top:10px}
+.store.tech .hero .price{font-size:26px}
+.store.tech .callouts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:46px 0}
+.store.tech .co{display:flex;gap:14px}
+.store.tech .co .ic{width:46px;height:46px;border:1px solid #3a3322;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#c9a86a;flex:none}
+.store.tech .co h3{font-size:16px;margin-bottom:5px}.store.tech .co p{font-size:13.5px;opacity:.7}
+.store.tech .pdp{display:grid;grid-template-columns:1.2fr .8fr;gap:34px;align-items:start}
+.store.tech .pdp .gcol{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.store.tech .pdp .gcol .big{grid-row:span 2}
+.store.tech .pdp .imgwrap{border-radius:16px;aspect-ratio:1/1;--g:linear-gradient(135deg,#1a1d24,#0e1014)}
+.store.tech .pdp .buy h2{font-size:24px;margin-bottom:6px}
+.store.tech .pdp .buy .sub{opacity:.66;font-size:14px;margin-bottom:18px}
+.store.tech .pdp .buy .btn{width:100%;margin-bottom:10px}
+.store.tech .specs h2{font-size:30px;margin-bottom:8px}
+.store.tech .spectab{width:100%;border-collapse:collapse}
+.store.tech .spectab td{padding:15px 4px;border-bottom:1px solid var(--line);font-size:14.5px;vertical-align:top}
+.store.tech .spectab td.k{width:220px;color:#c9a86a;font-weight:600;display:flex;gap:10px;align-items:center}
+.store.tech .setup{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;border-top:1px solid var(--line);padding-top:54px}
+.store.tech .setup .imgwrap{aspect-ratio:16/11;border-radius:18px;--g:linear-gradient(135deg,#17110a,#0b0c0f)}
+.store.tech .setup ol{margin:16px 0 0 18px}.store.tech .setup li{margin:10px 0;opacity:.82}
+.store.tech footer{border-top:1px solid var(--line);padding:38px 0;opacity:.8;font-size:13px}
+.store.tech .acc .q{border-color:var(--line)}
+.store.tech.vp-mobile .hero,.store.tech.vp-mobile .callouts,.store.tech.vp-mobile .pdp,.store.tech.vp-mobile .pdp .gcol,.store.tech.vp-mobile .setup{grid-template-columns:1fr}
+.store.tech.vp-mobile .hero h1{font-size:33px}
+.store.tech.vp-mobile nav.top .lk{display:none}
+.store.tech.vp-mobile .spectab td.k{width:auto;display:block}
+</style>
+</head>
+<body>
+<div class="shell">
+  <span class="logo">STRATELO<b>Q</b></span>
+  <span class="tag">Founder preview · not published</span>
+  <div class="seg" id="designSeg">
+    <button data-d="minimal">Premium Minimalist</button>
+    <button data-d="convert">Conversion-Focused</button>
+    <button data-d="tech" class="on">Technology-Focused</button>
+  </div>
+  <div class="seg" id="vpSeg">
+    <button data-v="desktop" class="on">Desktop</button>
+    <button data-v="tablet">Tablet</button>
+    <button data-v="mobile">Mobile</button>
+  </div>
+  <span class="spacer"></span>
+  <button class="mini" id="themeToggle">◐ Theme</button>
+  <button class="cartbtn" id="cartOpen">Cart · <span id="cartCount">0</span></button>
+</div>
+
+<div class="themepanel" id="themePanel">
+  <h4>Editable design settings</h4>
+  <label>Brand name</label>
+  <input type="text" id="tBrand" value="3-Channel Supply Co."/>
+  <label>Accent colour</label>
+  <input type="color" id="tAccent" value="#c9a86a"/>
+  <label>Heading typeface</label>
+  <select id="tFont">
+    <option value="serif">Serif (editorial)</option>
+    <option value="sans" selected>Sans (modern)</option>
+    <option value="cond">Condensed (bold)</option>
+  </select>
+  <button class="reset" id="tReset">Reset to design default</button>
+  <p class="note">Live, per-design branding controls. In production these persist to the store's brand_settings / theme_settings and re-render on save.</p>
+</div>
+
+<p class="vpcap" id="vpCap" style="padding-top:14px">Desktop · 1180px canvas</p>
+<div id="frame"><div id="viewport"><div id="store" class="store tech"></div></div></div>
+
+<div class="notes" id="notes"></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <header><span>Your cart</span><button id="cartClose" style="background:none;border:0;font-size:20px">×</button></header>
+  <div class="body" id="cartBody"><div class="empty">Your cart is empty.</div></div>
+  <div class="foot">
+    <div class="tot"><span>Subtotal</span><span id="cartTot">$0.00</span></div>
+    <div class="honest" style="color:#8a94a6">Taxes &amp; delivery shown at checkout. Delivery is an estimate, not a guarantee.</div>
+    <button class="co" id="checkoutBtn" disabled style="opacity:.55;cursor:not-allowed">Checkout (test — unavailable)</button>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="card">
+  <span class="badge">TEST CHECKOUT — DISABLED</span>
+  <h3>Checkout is not active</h3>
+  <p>This store is a founder preview. Checkout state is <b>CHECKOUT_NOT_CONFIGURED</b> — no payment provider is connected, so no purchase can be made and no payment details are collected.</p>
+  <p>The cart, quantities and order summary are fully functional for review. Live checkout is enabled only after you connect a payment/checkout provider and approve go-live.</p>
+  <button id="modalClose">Got it</button>
+</div></div>
+
+<script>
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ===== REAL product data (live page_model for page ae458526 / product 66b60d77, US) ===== */
+const M={
+  id:"ae458526", market:"US", currency:"USD", price:91.79,
+  title:"3 Channel Dash Cam (Front 1080P / Inner 480P / Rear 480P)",
+  heroHeadline:"3-Channel Dash Cam",
+  heroSub:"A practical 3-channel dash cam you can order online.",
+  shortDesc:"This listing is for a 3-channel dash cam. Clear front, cabin and rear recording in one compact device.",
+  positioning:"3-channel dash cam",
+  benefits:[
+    "Front 1080P + inner 480P + rear 480P three-channel coverage",
+    "32G MMC card included, loop recording",
+    "G-sensor + motion detection + parking monitor",
+    "No GPS, no Wi-Fi — simple, self-contained setup"
+  ],
+  specs:[
+    ["Camera channels","Front 1080P · inner 480P · rear 480P"],
+    ["Storage","32G MMC card included · loop recording"],
+    ["Detection","G-sensor · motion detection · parking monitor"],
+    ["Connectivity","No GPS · no Wi-Fi (self-contained)"],
+    ["Category","Electronics"]
+  ],
+  howItWorks:["Choose your options","Place your order","Receive within the estimated delivery window"],
+  faq:[
+    {q:"How long is delivery?",a:"Estimated delivery: 3–7 days (USPS US to US; carrier estimate, not guaranteed)."},
+    {q:"Where does it ship from?",a:"From the supplier warehouse; see the shipping estimate."},
+    {q:"What condition is the product?",a:"New, fulfilled from the supplier warehouse. Delivery times are estimates, not guarantees."}
+  ],
+  shipping:"Estimated delivery: 3–7 days (USPS US to US; carrier estimate, not guaranteed).",
+  trust:"New condition. Fulfilled from the supplier warehouse. Delivery times are estimates, not guarantees.",
+  disclaimers:["No reviews, ratings or testimonials are shown (none verified).","Delivery is an estimate, not a guarantee."],
+  // genuine supplier-provided images (origin: cjdropshipping). Load live in a browser; graceful fallback otherwise.
+  gallery:[
+    "https://cf.cjdropshipping.com/0c425d56-1e24-4b0a-9a75-f98146663182.jpg",
+    "https://cf.cjdropshipping.com/eda7a645-c593-44fe-aa19-010a198f8ab8.jpg",
+    "https://cf.cjdropshipping.com/0c69905d-a7b0-4715-88a1-da4c8c20fe38.jpg",
+    "https://cf.cjdropshipping.com/822b1f0a-f461-4a57-b4fd-e005fefbbc3f.jpg",
+    "https://cf.cjdropshipping.com/ede6a829-2484-4ea1-92ac-40c954496991.jpg",
+    "https://cf.cjdropshipping.com/5b47c4e4-c2d1-4af0-9526-dafc37b75425.jpg",
+    "https://cf.cjdropshipping.com/c46fcc84-6333-49f0-8759-d06d2e73634b.jpg",
+    "https://cf.cjdropshipping.com/9884fb68-a291-4b47-b914-8385e9223e0c.jpg"
+  ],
+  variants:[],              // no genuine bound variants → selector hidden (not fabricated)
+  checkoutState:"CHECKOUT_NOT_CONFIGURED"
+};
+let brand="3-Channel Supply Co.";
+const money=n=>"$"+Number(n).toFixed(2);
+function img(src,alt,grad){return `<div class="imgwrap"${grad?` style="--g:${grad}"`:''}><span class="lbl">${esc(alt)}</span><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none'"></div>`;}
+const chips=[["3CH","1080P + 480P coverage"],["32G","Card included"],["Parking","Motion & parking monitor"]];
+
+/* ---------- renderers ---------- */
+function renderMinimal(){
+  return `
+  <nav class="top"><span class="brand">${esc(brand)}</span><span class="sp"></span>
+    <a class="lk">Overview</a><a class="lk">Details</a><a class="lk">Delivery</a><a class="lk">Cart</a></nav>
+  <div class="hero">
+    <div class="copy"><span class="eyebrow">Dash Cam · US</span>
+      <h1>${esc(M.heroHeadline)}</h1>
+      <p>${esc(M.heroSub)}</p>
+      <div><button class="btn" data-add>Add to bag</button></div>
+    </div>
+    ${img(M.gallery[0],'Dash cam — primary')}
+  </div>
+  <section class="wrap"><span class="eyebrow" style="opacity:.6">The detail</span>
+    <h2 class="serif" style="font-size:30px;margin:10px 0 26px">A closer look</h2>
+    <div class="edit">
+      ${[1,2,3].map(i=>`<div class="it">${img(M.gallery[i],'Detail '+i)}<div class="cap serif">${esc(M.benefits[i-1].split(/[,(]/)[0])}</div><div class="sub">${esc(M.benefits[i-1])}</div></div>`).join('')}
+    </div>
+  </section>
+  <section class="band"><div class="wrap"><h2 class="serif">Clear. Honest. Practical.</h2>
+    <p style="opacity:.8;margin-top:10px">${esc(M.shortDesc)}</p></div></section>
+  <div class="feature">
+    ${img(M.gallery[4],'Dash cam in detail')}
+    <div class="buy"><span class="eyebrow" style="opacity:.6">Featured</span>
+      <h2 class="serif">${esc(M.heroHeadline)}</h2>
+      <div class="price serif">${M.currency} ${money(M.price).slice(1)}</div>
+      <p>${esc(M.shortDesc)}</p>
+      <div><button class="btn" data-add>Add to bag</button></div>
+      <div class="honest" style="margin-top:16px">${esc(M.shipping)}</div>
+    </div>
+  </div>
+  <section class="wrap mat">
+    <div><h3>Specifications</h3><table style="width:100%">${M.specs.map(s=>`<tr class="specrow"><td style="width:42%;opacity:.6">${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</table></div>
+    <div><h3>Shipping &amp; condition</h3><p class="trustline">${esc(M.trust)}</p>
+      <p class="trustline" style="margin-top:14px">${esc(M.disclaimers[0])}</p></div>
+  </section>
+  <div class="deliv"><span>Delivery — ${esc(M.shipping)}</span></div>
+  <footer><div class="wrap"><div class="cols">
+    <div><div class="brand">${esc(brand)}</div><div style="font-size:13px;opacity:.7;max-width:34ch">A considered storefront for the ${esc(M.positioning)}.</div></div>
+    <div><a>Overview</a><a>Details</a><a>Delivery</a></div>
+    <div><a>Shipping</a><a>Condition</a><a>Contact</a></div>
+    <div><a>Draft preview</a><a>Not published</a></div>
+  </div></div></footer>`;
+}
+function renderConvert(){
+  return `
+  <div class="util"><div class="in"><span class="brand">${esc(brand)}</span><span class="sp"></span>
+    <a style="font-size:13px;opacity:.7">Shop</a><a style="font-size:13px;opacity:.7">FAQ</a>
+    <button class="btn" style="padding:8px 14px;font-size:13px" data-cart>Cart</button></div></div>
+  <section class="hero"><div class="wrap" style="display:contents"></div>
+    <div class="wrap" style="grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center" id="cvHeroGrid">
+      <div><span class="eyebrow" style="color:#b5572f">Dash Cam · US</span>
+        <h1>${esc(M.heroHeadline)}</h1>
+        <p>${esc(M.heroSub)}</p>
+        <button class="btn" data-add>Shop the dash cam</button>
+        <div class="chips">${chips.map(c=>`<span class="chip"><b>${esc(c[0])}</b> ${esc(c[1])}</span>`).join('')}</div>
+      </div>
+      ${img(M.gallery[0],'Dash cam')}
+    </div></section>
+  <section class="wrap"><h2 style="font-size:30px;text-align:center;margin-bottom:8px">Thoughtful, practical design</h2>
+    <p style="text-align:center;opacity:.7;margin-bottom:28px">Three channels of coverage in one compact device.</p>
+    <div class="feat3">${[0,1,2].map(i=>`<div class="fcard">${img(M.gallery[i+1],'Feature '+(i+1))}<div class="bd"><h3>${esc(M.benefits[i].split(/[,(]/)[0])}</h3><p>${esc(M.benefits[i])}</p></div></div>`).join('')}</div>
+  </section>
+  <section class="wrap"><div class="ritual"><h2 style="font-size:28px">A simple setup-to-drive routine</h2>
+    <p style="opacity:.72;margin-top:6px">Fit it, drive, review — nothing complicated.</p>
+    <div class="steps">${M.howItWorks.map((s,i)=>`<div class="step">${img(M.gallery[i+5]||M.gallery[0],'Step '+(i+1))}<h4>${i+1}. ${esc(s)}</h4><p>${['A few minutes to mount and connect.','Loop recording runs automatically.','Clips are on the included card.'][i]}</p></div>`).join('')}</div>
+  </div></section>
+  <section class="wrap"><div class="pdp">
+    <div class="gal"><div class="main" id="cvMain">${img(M.gallery[0],'Dash cam')}</div>
+      <div class="thumbs" id="cvThumbs">${M.gallery.slice(0,5).map((g,i)=>`<div class="imgwrap thumb${i===0?' sel':''}" data-th="${i}"><span class="lbl">${i+1}</span><img src="${esc(g)}" onerror="this.style.display='none'"></div>`).join('')}</div>
+    </div>
+    <div><span class="eyebrow" style="color:#b5572f">${esc(M.positioning)}</span>
+      <h1>${esc(M.heroHeadline)}</h1>
+      <div class="price">${M.currency} ${money(M.price).slice(1)}</div>
+      <p style="opacity:.75">${esc(M.shortDesc)}</p>
+      <div class="buyrow"><div class="qty"><button data-q="-1">−</button><span id="cvQty">1</span><button data-q="1">+</button></div>
+        <button class="btn" data-add data-qty="cvQty">Add to cart</button></div>
+      <div class="inlinedeliv"><span>🚚 ${esc(M.shipping)}</span><span>📦 New · supplier-fulfilled</span></div>
+      <p class="honest" style="margin-top:14px">${esc(M.disclaimers[0])}</p>
+    </div>
+  </div></section>
+  <section class="wrap"><h2 style="font-size:28px;margin-bottom:8px">Frequently asked questions</h2>
+    <div class="acc">${M.faq.map(f=>`<div><div class="q">${esc(f.q)}<span>+</span></div><div class="a">${esc(f.a)}</div></div>`).join('')}</div></section>
+  <footer><div class="wrap"><div class="cols">
+    <div><div style="font-weight:800;color:#b5572f;margin-bottom:8px">${esc(brand)}</div><div style="font-size:13px;opacity:.72;max-width:36ch">Honest listings for everyday products.</div></div>
+    <div><a>Shop</a><a>FAQ</a></div><div><a>Delivery</a><a>Condition</a></div><div><a>Draft preview</a><a>Not published</a></div>
+  </div></div></footer>
+  <div class="mbar"><span class="price">${M.currency} ${money(M.price).slice(1)}</span><button class="btn" data-add>Add to cart</button></div>`;
+}
+function renderTech(){
+  const icons=['◈','◎','⬡','⟲','⚙'];
+  return `
+  <nav class="top"><span class="brand">${esc(brand)}</span><span class="sp"></span>
+    <a class="lk">Overview</a><a class="lk">Specs</a><a class="lk">Setup</a><button class="btn" style="padding:8px 16px" data-add>Buy now</button></nav>
+  <section class="wrap hero">
+    <div><span class="eyebrow accentc">Dash Cam · US</span>
+      <h1>${esc(M.heroHeadline)}</h1>
+      <p>${esc(M.heroSub)}</p>
+      <div class="pricerow"><span class="price accentc">${M.currency} ${money(M.price).slice(1)}</span>
+        <button class="btn" data-add>Add to cart →</button></div>
+    </div>
+    ${img(M.gallery[0],'Dash cam')}
+  </section>
+  <section class="wrap"><div class="callouts">
+    ${M.benefits.slice(0,3).map((b,i)=>`<div class="co"><div class="ic">${icons[i]}</div><div><h3>${esc(b.split(/[,(]/)[0])}</h3><p>${esc(b)}</p></div></div>`).join('')}
+  </div></section>
+  <section class="wrap"><div class="pdp">
+    <div class="gcol" id="tgal">
+      <div class="big">${img(M.gallery[0],'Dash cam')}</div>
+      ${img(M.gallery[1],'Detail 1')}
+      ${img(M.gallery[2],'Detail 2')}
+    </div>
+    <div class="buy"><span class="eyebrow accentc">${esc(M.positioning)}</span>
+      <h2>${esc(M.heroHeadline)}</h2>
+      <div class="sub">${esc(M.shortDesc)}</div>
+      <button class="btn" data-add>Add to cart</button>
+      <button class="btn ghost" data-scroll="#techspecs">View specifications →</button>
+      <div class="honest" style="margin-top:16px">${esc(M.shipping)}</div>
+    </div>
+  </div></section>
+  <section class="wrap specs" id="techspecs"><h2>Designed for clear, reliable recording.</h2>
+    <table class="spectab">${M.specs.map((s,i)=>`<tr><td class="k">${icons[i]} ${esc(s[0])}</td><td>${esc(s[1])}</td></tr>`).join('')}</table></section>
+  <section class="wrap"><div class="setup">
+    ${img(M.gallery[4],'Setup & use')}
+    <div><span class="eyebrow accentc">Setup &amp; use</span>
+      <h2 style="font-size:28px;margin:8px 0">From fitting to first clip</h2>
+      <ol>${M.howItWorks.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="honest" style="margin-top:12px">Walkthrough video not available for this product yet (no verified video asset).</p>
+    </div>
+  </div></section>
+  <section class="wrap"><h2 style="font-size:26px;margin-bottom:8px">FAQ</h2>
+    <div class="acc">${M.faq.map(f=>`<div><div class="q">${esc(f.q)}<span class="accentc">+</span></div><div class="a">${esc(f.a)}</div></div>`).join('')}</div></section>
+  <footer><div class="wrap">${esc(brand)} · Dash Cam · ${esc(M.market)} · ${esc(M.currency)} · ${esc(M.disclaimers[0])} · Draft preview — not published</div></footer>`;
+}
+const RENDER={minimal:renderMinimal,convert:renderConvert,tech:renderTech};
+const DESIGN_FONT={minimal:'serif',convert:'cond',tech:'sans'};
+const DESIGN_ACCENT={minimal:'#211f1a',convert:'#b5572f',tech:'#c9a86a'};
+
+/* ===== state ===== */
+let design='tech', vp='desktop', qty=1, cart=[];
+const $=s=>document.querySelector(s), store=$('#store');
+function applyTheme(){
+  const f=$('#tFont').value, a=$('#tAccent').value;
+  const fam=f==='serif'?"Georgia,'Times New Roman',serif":f==='cond'?"'Arial Narrow','Inter',sans-serif":"'Inter',system-ui,sans-serif";
+  store.querySelectorAll('h1,h2,h3').forEach(h=>h.style.fontFamily=fam);
+  // accent: set a few accent-driven props per design
+  store.style.setProperty('--accent',a);
+  store.querySelectorAll('.btn:not(.ghost):not(.light)').forEach(b=>{if(!b.dataset.keepbg)b.style.background=a;});
+  store.querySelectorAll('.accentc,.price').forEach(e=>{if(e.classList.contains('accentc'))e.style.color=a;});
+}
+function draw(){
+  store.className='store '+design+(vp==='mobile'?' vp-mobile':vp==='tablet'?' vp-tablet':'');
+  store.innerHTML=RENDER[design]();
+  // reflect design defaults into theme panel
+  $('#tFont').value=DESIGN_FONT[design]; $('#tAccent').value=DESIGN_ACCENT[design]; $('#tBrand').value=brand;
+  applyTheme();
+}
+function setVp(v){vp=v; $('#viewport').className=(v==='desktop'?'':v);
+  $('#vpCap').textContent=v==='desktop'?'Desktop · 1180px canvas':v==='tablet'?'Tablet · 834px':'Mobile · 390px';
+  [...$('#vpSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v)); draw();}
+function renderCart(){
+  $('#cartCount').textContent=cart.reduce((a,c)=>a+c.q,0);
+  const b=$('#cartBody');
+  if(!cart.length){b.innerHTML='<div class="empty">Your cart is empty.</div>';$('#cartTot').textContent='$0.00';return;}
+  b.innerHTML=cart.map((c,i)=>`<div class="line">${img(M.gallery[0],'item')}<div style="flex:1"><div style="font-weight:600;font-size:13.5px">${esc(M.heroHeadline)}</div><div style="font-size:12.5px;opacity:.6">${M.currency} ${money(M.price).slice(1)} × ${c.q}</div></div><button data-rm="${i}" style="background:none;border:0;font-size:16px;opacity:.5">×</button></div>`).join('');
+  $('#cartTot').textContent=money(cart.reduce((a,c)=>a+c.q*M.price,0));
+}
+function addToCart(n){cart.push({q:n||1}); renderCart(); openCart();}
+function openCart(){$('#drawer').classList.add('open');$('#scrim').classList.add('open');}
+function closeAll(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');$('#modal').classList.remove('open');}
+
+/* ===== events ===== */
+$('#designSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  design=b.dataset.d;[...$('#designSeg').children].forEach(x=>x.classList.toggle('on',x===b));draw();});
+$('#vpSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setVp(b.dataset.v);});
+$('#themeToggle').addEventListener('click',()=>$('#themePanel').classList.toggle('open'));
+$('#tReset').addEventListener('click',()=>{$('#tFont').value=DESIGN_FONT[design];$('#tAccent').value=DESIGN_ACCENT[design];brand='3-Channel Supply Co.';$('#tBrand').value=brand;draw();});
+['#tAccent','#tFont'].forEach(s=>$(s).addEventListener('input',applyTheme));
+$('#tBrand').addEventListener('input',e=>{brand=e.target.value||'Store';draw();});
+$('#cartOpen').addEventListener('click',openCart);
+$('#cartClose').addEventListener('click',closeAll);
+$('#scrim').addEventListener('click',closeAll);
+$('#checkoutBtn').addEventListener('click',()=>$('#modal').classList.add('open'));
+$('#modalClose').addEventListener('click',closeAll);
+store.addEventListener('click',e=>{
+  const add=e.target.closest('[data-add]'); if(add){const qn=add.dataset.qty?parseInt($('#'+add.dataset.qty).textContent):(design==='convert'?qty:1);addToCart(design==='convert'&&add.dataset.qty?qn:(add.dataset.qty?qn:1));return;}
+  const q=e.target.closest('[data-q]'); if(q){qty=Math.max(1,qty+parseInt(q.dataset.q));const el=$('#cvQty');if(el)el.textContent=qty;return;}
+  const th=e.target.closest('[data-th]'); if(th){const i=+th.dataset.th;$('#cvMain').innerHTML=img(M.gallery[i],'Dash cam');[...$('#cvThumbs').children].forEach(x=>x.classList.toggle('sel',x===th));return;}
+  const acc=e.target.closest('.acc .q'); if(acc){acc.classList.toggle('open');return;}
+  const sc=e.target.closest('[data-scroll]'); if(sc){const t=store.querySelector(sc.dataset.scroll);if(t)t.scrollIntoView({behavior:'smooth'});return;}
+});
+/* checkout button always opens explanation (even disabled) */
+$('#checkoutBtn').disabled=false;$('#checkoutBtn').style.opacity='.85';$('#checkoutBtn').style.cursor='pointer';$('#checkoutBtn').textContent='Proceed to checkout (test)';
+
+$('#notes').innerHTML='<b>About this preview.</b> Rendered by the Strateloq premium renderer from the live page_model for product ae458526 (3-Channel Dash Cam, US). '+
+ 'Three materially different designs, a live theme editor (brand / accent / typeface), working gallery, cart and a disabled test checkout. '+
+ '<b>Claim-safe:</b> no fabricated reviews, free-shipping, returns window, discount or variants; delivery shown only as a labelled estimate. '+
+ '<b>Images</b> are genuine supplier-provided product photos (origin: cjdropshipping) and load live in your browser; a neutral placeholder shows if an image is blocked. '+
+ 'No genuine product variants are bound for this item, so no variant selector is shown. Not published; checkout disabled.';
+
+draw(); renderCart();
+</script>
+</body>
+</html>
