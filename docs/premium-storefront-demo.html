@@ -310,11 +310,20 @@ const M={
     "https://cf.cjdropshipping.com/9884fb68-a291-4b47-b914-8385e9223e0c.jpg"
   ],
   variants:[],              // no genuine bound variants → selector hidden (not fabricated)
-  checkoutState:"CHECKOUT_NOT_CONFIGURED"
+  checkoutState:"CHECKOUT_NOT_CONFIGURED",
+  // Provenance: this data is the render contract returned by the live backend function
+  // fn_storefront_preview_contract (mig_586) for this page — not a hand-built mockup.
+  provenance:{source:"fn_storefront_preview_contract",page_id:"ae458526-3fd2-47e0-a613-3da7b7f92f11",product_id:"66b60d77-d5a3-43a6-8d02-d5020ee50e50",source_kind:"REAL",review_state:"APPROVED",publication_state:"UNPUBLISHED",generated_at:"2026-12-30T14:05Z"},
+  imagesAuthorized:false,   // contract assets_display_authorized = 0 (no documented display licence) → placeholders only
+  assetsTotal:8, assetsAuthorized:0
 };
 let brand="3-Channel Supply Co.";
 const money=n=>"$"+Number(n).toFixed(2);
-function img(src,alt,grad){return `<div class="imgwrap"${grad?` style="--g:${grad}"`:''}><span class="lbl">${esc(alt)}</span><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none'"></div>`;}
+function img(src,alt,grad){
+  // Only render an image the contract marks display_authorized. For this product that is 0/8, so every slot is a
+  // labelled placeholder — never an unlicensed supplier photo.
+  if(!M.imagesAuthorized){return `<div class="imgwrap"${grad?` style="--g:${grad}"`:''}><span class="lbl">Supplier photo · not licensed for display</span></div>`;}
+  return `<div class="imgwrap"${grad?` style="--g:${grad}"`:''}><span class="lbl">${esc(alt)}</span><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none'"></div>`;}
 const chips=[["3CH","1080P + 480P coverage"],["32G","Card included"],["Parking","Motion & parking monitor"]];
 
 /* ---------- renderers ---------- */
@@ -511,10 +520,12 @@ store.addEventListener('click',e=>{
 /* checkout button always opens explanation (even disabled) */
 $('#checkoutBtn').disabled=false;$('#checkoutBtn').style.opacity='.85';$('#checkoutBtn').style.cursor='pointer';$('#checkoutBtn').textContent='Proceed to checkout (test)';
 
-$('#notes').innerHTML='<b>About this preview.</b> Rendered by the Strateloq premium renderer from the live page_model for product ae458526 (3-Channel Dash Cam, US). '+
- 'Three materially different designs, a live theme editor (brand / accent / typeface), working gallery, cart and a disabled test checkout. '+
- '<b>Claim-safe:</b> no fabricated reviews, free-shipping, returns window, discount or variants; delivery shown only as a labelled estimate. '+
- '<b>Images</b> are genuine supplier-provided product photos (origin: cjdropshipping) and load live in your browser; a neutral placeholder shows if an image is blocked. '+
+$('#notes').innerHTML='<b>Data provenance.</b> This preview renders the render contract returned by the live backend function '+
+ '<b>fn_storefront_preview_contract</b> (mig_586) for page '+M.provenance.page_id+' / product '+M.provenance.product_id+' — '+
+ 'source_kind '+M.provenance.source_kind+', '+M.provenance.review_state+', '+M.provenance.publication_state+'. It is not a hand-built mockup; the same function backs the founder-only draft-preview endpoint. '+
+ '<br><b>About this preview.</b> Three materially different designs, a live theme editor (brand / accent / typeface), working gallery, cart and a disabled test checkout, across desktop / tablet / mobile. '+
+ '<b>Claim-safe:</b> no fabricated reviews, free-shipping, returns window, discount, "24/7" or variants; delivery shown only as a labelled estimate. '+
+ '<b>Images:</b> the contract reports '+M.assetsAuthorized+' of '+M.assetsTotal+' assets display-authorized (no documented licence in commerce_supplier_image_rights), so every image slot is a labelled placeholder — no unlicensed supplier photo is shown. '+
  'No genuine product variants are bound for this item, so no variant selector is shown. Not published; checkout disabled.';
 
 draw(); renderCart();
