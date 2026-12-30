@@ -2,7 +2,7 @@
 -- commerce/storefront/PAL/Shopify/multipage/compositor selftests and returns a consolidated green/red report. Each
 -- selftest self-rolls-back its own fixtures; the aggregator adds a per-suite exception guard so one failure never aborts
 -- the run, and normalizes heterogeneous result shapes (all_pass | ok | status='pass'+failures[] | pass/fail) so a green
--- suite is never mis-reported as failed. Verified: 12/12 suites green, 129 assertions. (Incorporates the mig_606b shape
+-- suite is never mis-reported as failed. Verified: 13/13 suites green, 135 assertions (includes the mig_608 creative-pathway selftest). (Incorporates the mig_606b shape
 -- normalization as the canonical deployed form.)
 CREATE OR REPLACE FUNCTION public.fn_backend_regression_suite()
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $fn$
@@ -11,7 +11,7 @@ DECLARE
     'fn_asset_use_eligibility_selftest','fn_cj_image_rights_selftest','fn_pal_usage_context_selftest',
     'fn_storefront_runtime_selftest','fn_storefront_runtime_state_selftest','fn_storefront_publish_selftest',
     'fn_storefront_publish_lifecycle_selftest','fn_storefront_branding_selftest','fn_storefront_publish_ux_selftest',
-    'fn_shopify_sync_selftest','fn_store_multipage_selftest','fn_ad_compositor_runtime_selftest'];
+    'fn_shopify_sync_selftest','fn_store_multipage_selftest','fn_ad_compositor_runtime_selftest','fn_ad_creative_pathway_selftest'];
   nm text; r jsonb; out jsonb := '[]'::jsonb; ap boolean; ps int; fl int; tot int;
 BEGIN
   IF NOT public.fn_is_founder() THEN RETURN jsonb_build_object('status','forbidden_founder_only'); END IF;
