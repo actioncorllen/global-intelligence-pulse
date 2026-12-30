@@ -84,7 +84,7 @@ export const DESIGN_SYSTEMS = {
 
 // ───────────────────────────────────────────────────────────── conceptual SVG fallbacks (original illustration)
 const b64svg = s => 'data:image/svg+xml;base64,'+Buffer.from(s).toString('base64');
-function boxingDeviceSVG(accent,accent2){
+export function boxingDeviceSVG(accent,accent2){
   const cx=300,cy=300,R=190;
   const pads=[90,150,210,270,330,30].map(a=>{const r=a*Math.PI/180;return [cx+R*Math.cos(r), cy-R*Math.sin(r)];});
   const pad=([x,y])=>`<g><circle cx="${x}" cy="${y}" r="70" fill="none" stroke="url(#r)" stroke-width="7" filter="url(#g)"/><circle cx="${x}" cy="${y}" r="58" fill="url(#p)" stroke="#0b0f16" stroke-width="2"/>${[0,72,144,216,288].map(d=>`<rect x="${x-3}" y="${y-54}" width="6" height="20" rx="3" fill="#1b2430" transform="rotate(${d} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="13" fill="#10151d" stroke="#232e3c"/></g>`;
