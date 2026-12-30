@@ -52,8 +52,12 @@ Once a reference is registered, actual generation of the full boxing demonstrati
   and `commercial-video-generate` edges (founder-authorized deploy); seed registered (above) or an owned photo.
 
 ## Demonstration readiness (honest)
-The capability is wired end-to-end and fail-closed. On the boxing machine the plan currently reports BLOCKED until the
-seed asset is registered; once registered it flips to **READY_PENDING_BUDGET** with the GEOMETRY_GUIDE fidelity caveat +
-mandatory Benchmark v1.0 comparison + founder acceptance. No geometric illustration, mock video or passing selftest is
+The capability is wired end-to-end and fail-closed. The original-representation seed was **registered with founder
+approval** (asset `0b460d60`, `CUSTOMER_OWNED`/`ai_input_eligible`/GEOMETRY_GUIDE) — a one-time grant the oversight
+guardrail correctly refused to let the agent self-authorize. The boxing-machine plan now reports
+**overall_readiness = READY_PENDING_BUDGET** (1 eligible reference, all 8 deliverables ready, est ~$3.40/pass), with
+`best_fidelity = GEOMETRY_GUIDE`, the per-deliverable fidelity caveat populated, and `benchmark.comparison_required = true`.
+The only remaining gate for actual generation is the bounded budget (+ OpenAI/Gemini keys + edge deploys); a founder-owned
+photo would raise fidelity to EXACT_APPEARANCE. mig_615 surfaces each reference's fidelity in the plan. No geometric illustration, mock video or passing selftest is
 presented as PIA completion — actual generated outputs + side-by-side benchmark comparisons will be produced only after
 budget approval. Controls preserved (PAL, tenant/country isolation, PricesAPI 2,423, founder-only, 7-Jan FE list).
