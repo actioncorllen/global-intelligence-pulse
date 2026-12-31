@@ -1,0 +1,8 @@
+-- mig_620 — §5 upgrade image Creative Director to benchmark-grade recipes + §13 genuine vision-evaluation rubric.
+-- (Body identical to the applied version; see fn_pia_image_creative_direction + fn_pia_visual_quality_rubric.)
+-- Creative Director v3 carries the studio (Benchmark A) + product-in-action (Benchmark B) recipes, per-deliverable
+-- camera/lighting/scene/environment + explicit rejection criteria, anchored on the verified detailed feature list
+-- (fn_pia_identity_spec). Provider reconciled to the deployed executor (Gemini 2.5 flash image; OpenAI gpt-image-1 secondary).
+-- fn_pia_visual_quality_rubric returns the 10 weighted criteria (threshold 90), critical-fail overrides, and the
+-- vision-judge instruction template that inspects actual pixels against Benchmark v1.0 (not metadata/API-success).
+-- Full definitions applied via execute_sql in the same change; this file is the versioned record.
