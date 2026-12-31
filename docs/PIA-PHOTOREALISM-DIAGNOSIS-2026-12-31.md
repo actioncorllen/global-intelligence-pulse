@@ -28,20 +28,41 @@ VECTOR geometry reference reliably produces clean CGI, not camera photography. T
 identity or prompt gap. The evaluator's own corrective: "photographic noise, realistic material imperfections, authentic
 camera-lens optics."
 
-## 4. §9 model comparison + §18 photographic outputs — BLOCKED on a genuine dependency
-The OpenAI gpt-image-1 executor (`Strateloq - Creative Image Executor`, `xgqAoBnZbI2vwFPW`) is the production-proven
-photographic path and the right §9 comparison, BUT its download node does a plain GET on `source_image_url`, so it needs the
-reference at a fetchable/signed URL. Our reference lives in a private bucket and a signed URL cannot be minted from this
-session (no service-role key; SQL cannot sign storage URLs). This is the **§16 reference-storage bridge** — a genuine pending
-dependency. Until it exists, OpenAI cannot be fed the reference for a head-to-head.
+## 4. §9 model comparison — EXECUTED (secure signer built; results below)
+The §16 reference-storage bridge was built as a secure signer edge function (`pia-ref-sign`, verify_jwt=false, authorizes by
+either the `x-strateloq-sign-secret` header or a service-role bearer; restricts to the three product buckets; blocks path
+traversal). Security verified (2026-12-31): unauthorized caller → 401; wrong secret → 401; disallowed bucket → 400; path
+traversal → 400; authorized service-role + valid asset → 200 signed URL. The signing secret and service-role key remain
+server-side only (edge-function env + n8n credential); never in the frontend bundle, repo, or chat.
+
+With that bridge, the same signed URL of the identity-correct studio v5 and the same photographic prompt were sent to both
+URL-based production executors:
+
+| Model | Executor | Outcome | Evaluator (operational, real pixels) |
+|---|---|---|---|
+| OpenAI gpt-image-1 | `xgqAoBnZbI2vwFPW` | **FAILED — "The model 'gpt-image-1' does not exist" (400)**. The account/project lacks gpt-image-1 access (OpenAI org verification required). The signer+download worked (downloaded full 1024px v5, HTTP 200). | n/a — model inaccessible |
+| Gemini 2.5 flash image | `OYjIUMd0GS7OanbY` | Produced an output (image-to-image finishing of v5). | identity 95, **photorealism 40**, total **66**, `looks_like_photo: false`, critical-fail "strong CGI/3D render appearance" |
+
+Decisive finding: identity is NOT the gap (95). Gemini image-to-image from a synthetic/render-like source **amplifies** the
+CGI look (v5 70→ finishing 40 photorealism; 84→66 total). Gemini cannot cross the photographic threshold from a synthetic
+source, and OpenAI's photographic model is gated by account access. So the quality gap is the **model + synthetic-source
+conditioning**, not the geometry guide or prompt.
 
 ## 5. Honest conclusion + the real levers to reach authentic photography
-1. **Build the §16 reference-storage bridge** (a service-role n8n step that uploads the Strateloq reference and returns a
-   signed URL). Then run the §9 OpenAI gpt-image-1 vs Gemini comparison on identical references + a photographic finishing
-   pass — the engineering path to break the CGI look within the $3 ceiling.
-2. **One owned product photo** (optional per the founder) is the most reliable way to lock photographic realism: identity is
-   already solved; a real-photo reference would also satisfy the photorealism criterion that a vector reference cannot.
+Within the currently-accessible models the CGI look cannot be eliminated: Gemini renders CGI from synthetic sources, and the
+photographic model is not reachable. The two genuine levers:
+1. **Unlock OpenAI gpt-image-1** via one-time OpenAI organization verification (OpenAI is already a connected provider and
+   usage stays within the $3 ceiling — this is not a new subscription/provider, but it touches the founder's OpenAI account,
+   so it needs the founder's confirmation). The whole pipeline (secure signer → executor → evaluator) is proven and ready;
+   once verified, the §9 comparison re-runs in one call.
+2. **One founder-owned product photo** as the reference — the most reliable path: identity is already solved (95), and a real
+   photographic source removes the synthetic-render bias that both current model paths inherit. (Must be founder-owned, not a
+   supplier/benchmark image, per PAL.)
 3. Do NOT accept the current render-grade outputs — they fail the evaluator and the founder's photographic bar.
+
+Pending before frontend rollout (founder-requested): the authenticated **My Searches signer wrapper** — a verify_jwt edge
+function that authenticates the user session, confirms founder authorization, and enforces tenant + PAL ownership of the
+requested asset in the DB before signing (fronting `pia-ref-sign`, which stays a server-side-only primitive). Not yet built.
 
 ## 6. Preserved + controls
 mig 613–620, commit abf7a0b + predecessors, the Skill, PAL, benchmark registry, identity/reference capabilities, security
