@@ -9,7 +9,8 @@ Engine bindings (do not duplicate — reuse):
 - Creative Director: `fn_pia_image_creative_direction(product_id, deliverable)` → scene, prompt, negative prompt, aspect, model, rubric.
 - Reference resolution + PAL: `fn_pia_resolve_references`, `fn_resolve_authorised_ai_reference`, `fn_asset_use_eligibility`.
 - Original reference generator: `scripts/pia/make-original-reference.mjs` (DETAILED_GEOMETRY_GUIDE).
-- Deployed executor: Gemini 2.5 flash image via n8n (`Strateloq - Gemini Commercial Image Executor`); pilot driver `ThMx6bPQUv5p9Cza` (header-auth secured).
+- Model selection (provider-independent): `fn_pia_model_selection(deliverable, tier)` — premium ⇒ OpenAI `gpt-image-2.6-sunburst` (pilot-validated); Gemini fallback; draft ⇒ Gemini. Configurable per request (`body.model`/`quality`/`size`); model retirements are a config change, not code.
+- Deployed executors (reuse, do not duplicate): OpenAI `Strateloq - Creative Image Executor` (`xgqAoBnZbI2vwFPW`, `/v1/images/edits` reference-conditioned + `/v1/images/generations` from-spec, persists to storage); Gemini `Strateloq - Gemini Commercial Image Executor` (`OYjIUMd0GS7OanbY`). Pilot/test driver `ThMx6bPQUV5p9Cza` (header-auth). Secure signer edge fn `pia-ref-sign` (service-role / x-strateloq-sign-secret; bucket + path-traversal guarded).
 - Quality rubric: `fn_pia_visual_quality_rubric()` (weighted, threshold 90, critical-fail overrides, vision-judge prompt).
 - Benchmarks: `fn_pia_benchmark_registry()` → `docs/benchmarks/pia-benchmark-v1.0-A-studio.webp`, `-B-in-action.webp` (comparison references, NEVER generation inputs).
 
@@ -43,7 +44,7 @@ two-tone materials) moved the score from ~54 to ~90. Always:
 ## 4. Deliverable library
 standalone studio · alternative angle (three-quarter/side; invent no unseen parts) · product detail / macro · lifestyle ·
 product-in-action · feature/benefit · desktop & mobile storefront hero · conversion static ad · platform variants.
-Aspects: 1:1, 4:5, 9:16, 16:9. Production resolution target 2K–4K (upscale after generation; verify real detail).
+Aspects: 1:1, 4:5, 9:16, 16:9 (crop from native square/portrait/landscape). Production resolution: gpt-image-2.6-sunburst generates **native 2K** (`2048x2048` verified real detail), so 2K needs no upscaling; 4K only by upscaling, which adds pixels not captured detail — verify real detail, never claim upscale = more detail.
 
 ## 5. Category creative intelligence (adapt, don't force one look)
 | Category | Direction |
@@ -77,3 +78,34 @@ quality result, regeneration history, founder approval. AI generation is not aut
 Inputs must be PAL-eligible (owned / first-party-original / licensed / per-image-cleared); supplier images are ai_input-
 blocked. Preserve Discovery/Store/Ad permission independence. Generation runs only through authenticated infrastructure
 (founder-only edge or the secured executor webhook — never an unauthenticated route to paid generation/privileged storage).
+
+## 10. Pilot-validated premium methodology (2026-12-31 / 2027-01-01) — apply automatically to future products
+**Decisive lesson: the "CGI render" look was the MODEL, not the reference or prompt.** On the identical Strateloq reference and
+the identical photographic prompt, Gemini 2.5 flash image scored 66 (looks_like_photo=false, CGI critical-fail) while OpenAI
+`gpt-image-2.6-sunburst` scored 92–93 (looks_like_photo=true, no critical fail). So: **premium photographic ⇒ gpt-image-2.6-sunburst,
+quality `high`** (Gemini retained for drafts/graphics). `gpt-image-1` is retired (2026-10-23) — never use.
+
+Validated settings: `/v1/images/edits` (reference-conditioned, preserves exact identity) OR `/v1/images/generations`
+(from verified specification, no reference — used for cross-category where no reference exists). Native sizes `1024x1024`,
+`1024x1536`, `1536x1024`, and **native `2048x2048` (genuine 2K)**. Persist every output to `pulse-generated-media`.
+
+Winning anti-CGI photographic prompt pattern (records the exact techniques that moved CGI→photo):
+> "authentic professional STUDIO PRODUCT PHOTOGRAPH … on a full-frame DSLR with a 100mm macro lens at f/8 — a real photograph
+> of a real physical product, NOT a 3D render, NOT CGI. Preserve exactly: <verified features>. True-to-life material
+> microtexture and subtle surface imperfections, natural soft softbox lighting with realistic specular highlights and a soft
+> contact shadow, shallow real-lens depth of field, fine photographic grain, accurate colour. Remove glowing neon outlines,
+> perfectly uniform plastic, exaggerated reflections or synthetic render cues. Seamless neutral studio background.
+> Indistinguishable from a real catalogue product photograph."
+In-action adds: real gym/context, believable ADULT athlete mid-action with correct anatomy/scale and genuine product contact,
+35mm lens, cinematic-but-natural lighting, realistic skin texture and fabric folds.
+
+Validated results (operational evaluator, real pixels, threshold 90):
+| Deliverable | Model | Size | Total | Notes |
+|---|---|---|---|---|
+| Standalone studio (boxing) | gpt-image-2.6-sunburst | 1024² | 93 | photo=true, 6 pads, P03, no critical fail |
+| Adult in-action (boxing) | gpt-image-2.6-sunburst | 1536×1024 | 92 | photo=true, believable athlete/scene |
+| Native 2K studio (boxing) | gpt-image-2.6-sunburst | 2048² | 91 | genuine 2K detail |
+| Cross-category wallet (from spec, no reference) | gpt-image-2.6-sunburst | 1024² | 92 | proves reuse with zero product-specific code |
+
+Cost discipline: gpt-image output is token-billed; record per-generation token usage; stay within the standing $3 pilot
+ceiling; prefer the minimum generations that demonstrate/validate. Gemini remains the low-cost draft tier.
