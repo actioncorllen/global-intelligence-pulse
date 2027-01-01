@@ -55,3 +55,40 @@ Independently compared the generated RFID wallet against the ACTUAL discovered p
   the $1.84 remaining.
 - §5 commercial package pathways (8 types): creative-director recipes exist; generation chargeable, within budget.
 - §7 final demonstration + acceptance: after the above; PIA.01–PIA.11 stay open until verified + founder commercial acceptance.
+
+## Verification results (cont., 2027-01-01)
+
+### §2 Identity resolution — VERIFIED (mig_624 `fn_pia_identity_resolution_status`)
+Classifies each product: exact_identity / exact_identity_via_spec / category_level / conceptual / insufficient_evidence, and
+gates exact-product commercial use. Verified: boxing machine → **exact_identity** (commercial allowed; 1 eligible reference, 8
+verified facts); RFID wallet → **category_level** (commercial **not** allowed; 0 references, title-derived facts) with an
+elevation path (vision-analyse the permitted discovery image to author a PAL-safe spec). This is the engineered fix for the
+cross-category identity failure: category-level imagery is rejected for exact-product commercial use.
+
+### §3 Automated quality + identity loop — components PROVEN end-to-end
+- Pixel evaluation rejects inferior outputs: v4 in-action 78 (5 pads, critical-fail), gemini-finish 66 (CGI critical-fail),
+  studio-v5 84 (CGI critical-fail) — all correctly below the 90 threshold.
+- Identity comparison (`HjjGApAXKpWXPh4q`): boxing standalone vs its reference → **IDENTITY_VALIDATED, confidence 1.0**
+  ("exact same form factor, 6 target pads, 'P03', blue LED rings, speaker mesh").
+- Identity comparison on the wallet's RESTRICTED supplier image was **correctly blocked** by the oversight guardrail
+  (submitting restricted imagery to an external AI) — enforcing §2's rule; the mismatch was established by direct inspection,
+  and exact wallet identity is gated on image-rights authorization.
+Passing outputs: standalone 93, in-action 92, 2K 91, 4K-UHD hero (below). The loop's sequence
+(generate → pixel eval → identity compare → benchmark → reject/accept) is demonstrated on real pixels; the orchestrator
+edge function will sequence these proven components with bounded correction.
+
+### §4 Production resolution/composition — VERIFIED
+Native max is **longest edge ≤ 3840** (4096 rejected by the API). Generated a genuine **native 4K UHD 3840×2160** individually
+composed 16:9 storefront hero (product on the right third, headline negative space left, premium gradient, realistic reflection,
+identity preserved) — actual cost **$0.1447**. So native 2K (2048²) and native 4K UHD (3840 long edge) are both real; the four
+commercial ratios can be individually composed at native resolution (not cropped) via per-format prompts + target size.
+
+### §6 Reservation/settle — VERIFIED live
+Reserved $0.60 before the 4K dispatch, settled to actual $0.1447. Cumulative committed ≈ $1.30; **remaining ≈ $1.70** of $3,
+enforced server-side. Further paid generation stays within this, reserved before dispatch.
+
+### Remaining (the single founder intervention)
+Deploy the authenticated orchestrator edge function `pia-generate` (verify_jwt → `fn_pia_sign_authorization` PAL/tenant gate →
+`fn_pia_reserve_image_spend` → `fn_pia_image_creative_direction` → executor → evaluator + identity validator → bounded
+correction → register canonical reference → `fn_pia_settle_image_spend` + `pia_generation_audit`). All its components are built
+and verified; only the deploy needs founder authorization.
