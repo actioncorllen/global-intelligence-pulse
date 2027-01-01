@@ -122,3 +122,29 @@ D. **Reusable-engine storefront preview** — render the `scripts/storefront-eng
    design-system + category selectors (MINIMALIST/CONVERSION/TECH × category profile).
 
 These supersede the earlier "§4 Creative video capability panel" line by making it concrete; no other items duplicated.
+
+## Addendum — 2027-01-01 (PIA automated original-imagery surface; complements item A, no duplication)
+
+The PIA engine is now operational: it generates original, identity-exact, benchmark-quality commercial imagery **automatically**
+from a product the founder selects in My Searches — **without routine manual uploads**. This is the automated counterpart to
+Addendum item A (manual owned-photo upload, which stays as the fallback ingestion path); it does **not** duplicate it.
+
+**Backend (live):** edge `pia-generate` (authenticated, founder session; unauthorized → 401), secure signer `pia-ref-sign`,
+`fn_pia_image_creative_direction`, `fn_pia_identity_resolution_status`, `fn_pia_reserve_image_spend`/`_settle_image_spend`,
+`fn_pia_register_first_party_reference`; n8n executor + pixel-evaluator + identity-validator. Model `gpt-image-2.6-sunburst`.
+
+**FE tasks (spec only; estimate + founder approval before Lovable spend):**
+E. **"Create original imagery" on the My Searches / product drawer** — founder selects a product + deliverable(s)
+   (studio / alt-angle / detail / lifestyle / in-action / 2K / 4K storefront hero); the client calls `pia-generate` with the
+   founder session. Show the identity-resolution state first: **exact-identity → proceed**; **category-level / no reference →
+   block with "needs a founder-accepted canonical reference first"** (never silently generate a generic substitute).
+F. **Cost-gate confirm** — show the reserved amount + remaining ceiling from `fn_pia_reserve_image_spend` before dispatch;
+   never generate without explicit founder confirmation; honour the $3 pilot ceiling (backend-enforced).
+G. **Result review + acceptance** — show each generated asset with its evaluator score + identity verdict; founder
+   accept/reject per asset (accept registers it `FIRST_PARTY_OWNED` for Creative Studio / Store reuse — no regeneration).
+H. **Consolidated founder acceptance test (one run)** — the single end-to-end demo: pick the boxing machine in My Searches →
+   Create original imagery → standalone studio → confirm cost → generate → evaluate → (auto-correct if <90) → accept →
+   asset appears in the Creative Studio / Store asset picker. This is the one authenticated run that closes PIA §2.
+
+These add the automated path; item A (manual upload) and items B–D (quality-gate surface, video review, storefront preview)
+are unchanged and not duplicated.
