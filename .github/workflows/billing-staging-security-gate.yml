@@ -102,3 +102,41 @@ jobs:
           echo "Credential present — installing psql and running the Tier-1 read-only catalog gate."
           sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/security/security_gate_catalog.sql
+
+  secdef-grant-gate:
+    # SECURITY DEFINER grant regression gate against PRODUCTION (nxaunmyihhjixxxljcqt).
+    # Prevents recurrence of silent anon/PUBLIC EXECUTE grants on SECURITY DEFINER
+    # functions (scripts/security/security_gate_secdef_grants.sql + SECDEF-GRANT-GATE.md).
+    #
+    # Routine production protection does NOT depend on this job: it rests on the
+    # prevention migration (default privileges no longer auto-grant anon/PUBLIC) and the
+    # in-database pg_cron detector (public.fn_secdef_grant_gate_selftest). This job is an
+    # operator convenience that runs the same catalog gate on demand.
+    #
+    # It runs ONLY on manual workflow_dispatch AND only when the optional PROD_DB_URL_RO
+    # secret (a least-privilege read-only role — scripts/security/provision_prod_gate_role.sql)
+    # is present. No production credential is ever used on push/PR (untrusted) triggers, and
+    # the job passes as not-applicable on those events so it never blocks unrelated PRs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Evaluate SECDEF grant gate (prod; manual dispatch only)
+        env:
+          EVENT: ${{ github.event_name }}
+          PROD_DB_URL_RO: ${{ secrets.PROD_DB_URL_RO }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != "workflow_dispatch" ]; then
+            echo "::notice::secdef-grant-gate runs only on manual workflow_dispatch; not applicable for ${EVENT} — passing."
+            exit 0
+          fi
+          if [ -z "${PROD_DB_URL_RO:-}" ]; then
+            echo "::error::PROD_DB_URL_RO is not configured — cannot run the SECDEF grant gate against production."
+            echo "Provision a least-privilege read-only role (scripts/security/provision_prod_gate_role.sql) and set the secret."
+            echo "Failing deliberately so a missing credential never looks like a passing gate."
+            exit 1
+          fi
+          echo "Manual dispatch with credential present — running the read-only SECDEF grant gate."
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+          psql "$PROD_DB_URL_RO" -v ON_ERROR_STOP=1 -f scripts/security/security_gate_secdef_grants.sql
