@@ -8,8 +8,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const WH_SECRET = Deno.env.get("STRATELOQ_WEBHOOK_SECRET") || Deno.env.get("STRATELOQ_SIGN_SECRET") || "";
-const SECRET_SOURCE = Deno.env.get("STRATELOQ_WEBHOOK_SECRET") ? "STRATELOQ_WEBHOOK_SECRET" : (Deno.env.get("STRATELOQ_SIGN_SECRET") ? "STRATELOQ_SIGN_SECRET" : "none");
+const WH_SECRET = Deno.env.get("STRATELOQ_WEBHOOK_SECRET") ?? ""; // dedicated webhook secret; NEVER reuse the signing secret
 const N8N = "https://tradingb.app.n8n.cloud/webhook";
 const EXECUTOR = N8N + "/pulse-creative-image";            // OpenAI edits executor (persists to storage)
 const JUDGE = N8N + "/pulse-saas-quality-judge";           // operational pixel evaluator
@@ -35,15 +34,6 @@ async function wh(url: string, body: unknown) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ ok: false, error: "method_not_allowed" }, 405);
-  // Safe diagnostic probe: verifies whether the resolved webhook secret authenticates to the n8n
-  // webhooks, without generating anything or exposing any value. Returns only an HTTP status.
-  { let peek: any = null; try { peek = await req.clone().json(); } catch {}
-    if (peek?.diag === true) {
-      let st = 0, err = null;
-      try { const r = await fetch(JUDGE, { method: "POST", headers: { "content-type": "application/json", "x-pulse-webhook-secret": WH_SECRET }, body: JSON.stringify({ generated_path: "__diag_probe__" }) }); st = r.status; } catch (e) { err = String(e); }
-      return j({ diag: true, secret_source: SECRET_SOURCE, webhook_http_status: st, error: err,
-        interpretation: (st === 401 || st === 403) ? "secret MISMATCH — n8n rejected the auth" : (st ? "secret MATCH — n8n accepted the auth (non-auth status " + st + ")" : "no response") });
-    } }
   if (!SB_URL || !SB_SERVICE || !WH_SECRET)
     return j({ ok: false, error: "orchestrator_not_configured", hint: "set STRATELOQ_WEBHOOK_SECRET" }, 503);
 
