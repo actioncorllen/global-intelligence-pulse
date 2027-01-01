@@ -109,3 +109,51 @@ Validated results (operational evaluator, real pixels, threshold 90):
 
 Cost discipline: gpt-image output is token-billed; record per-generation token usage; stay within the standing $3 pilot
 ceiling; prefer the minimum generations that demonstrate/validate. Gemini remains the low-cost draft tier.
+
+## 11. Identity-fidelity architecture + category art direction (2027-01-01) — critical correction
+
+**Critical lesson — an internally generated reference NEVER establishes exact-product identity.** The earlier boxing
+"canonical reference" (v5) was itself AI-generated and carried WRONG features (black 5-spoke wheel pads, a central round red
+"P03" display, uniform blue LED rings, a flat glossy body). The identity validator scored it 95–100 because it compared the
+output to that AI reference — i.e. it measured *consistency with the wrong reference*, not *fidelity to the real product*.
+The actual discovered product (verified from the permitted discovery image) is completely different: a **curved sculpted
+bulbous petal-shaped matte body; six grey pads each with a keyhole/teardrop cutout; a central multicolour RGB rainbow
+chevron burst; multicolour LED ring accents; a top-centre SPEED/ON-OFF/MODE module with a light digital display; grey
+triangle markers**. (This supersedes the "6 pads / P03" descriptors in §10's results table.)
+
+**Always separate these five things — never conflate them:**
+1. **IDENTITY_FIDELITY_TO_EVIDENCE** — match to *real verified product evidence* (captured reference or facts observed from a
+   permitted discovery image). This is the only dimension that establishes exact-product identity. CRITICAL gate.
+2. **CANONICAL_CONSISTENCY** — match to an internal generated reference (drives look consistency; NOT identity).
+3. **CROSS_SCENE_CONSISTENCY** — match across the product's own generated scenes.
+4. **PHOTOREALISM / material / lighting / composition / commercial presentation** — aesthetic quality.
+5. **RIGHTS_AND_PROVENANCE** — Strateloq-original, no restricted supplier pixels used as a generation input. CRITICAL gate.
+
+A critical failure of (1) or (5) overrides any aesthetic score. Encoded in `fn_pia_evaluation_dimension_registry()`;
+identity resolution enforced by `fn_pia_identity_resolution_status` (AI `GEOMETRY_GUIDE` reference alone →
+`canonical_consistency_only`, commercial use = false).
+
+**Verified-facts workflow (reusable, category-independent, no routine manual uploads):**
+observe the permitted discovery image (never sent to any external generator) → `fn_pia_set_verified_identity_facts(product,
+facts, evidence_basis)` (basis: VERIFIED_FIRST_PARTY_CAPTURE | MANUFACTURER_SPEC | DISCOVERY_IMAGE_OBSERVED) → the fact correction
+propagates automatically through `fn_pia_identity_spec` → `fn_pia_image_creative_direction` → generation. Fixing the facts once
+corrects every downstream deliverable. Generate from-specification when no captured reference exists; the supplier image is
+never a generator input.
+
+**Per-category professional art direction** (`fn_pia_category_art_direction`, woven into the Creative Director): each category
+gets its own lighting, lens, colour grading, composition and negative-prompt additions — the engine ADAPTS, it does not impose
+one universal style.
+
+| Category | Lighting | Lens | Grading | Composition |
+|---|---|---|---|---|
+| fitness_smart_exercise | softbox key 45° + cool rim | 50mm low hero | punchy, true blacks, vivid LEDs | dynamic performance hero |
+| consumer_electronics | softbox + gradient reflector | 85mm macro | neutral, cool-clean | precise hero, negative space |
+| beauty_wellness | soft wraparound beauty light | 100mm macro | warm, editorial, soft rolloff | elegant, tactile detail |
+| fashion_lifestyle | editorial directional, shadow shaping | 85mm | aspirational, filmic | editorial negative space |
+| automotive | long softbox sweep / light-tent | 35mm + 85mm | deep, glossy, cinematic | low dramatic hero |
+| home_living | soft natural window + bounce | 35mm | warm, inviting, lived-in | contextual lifestyle |
+
+**Corrected-facts result (boxing, 2027-01-01):** from-spec standalone `corrected-standalone-v6` and reference-conditioned
+`corrected-inaction-v6` now reproduce the real product (keyhole pads, RGB-rainbow chevrons, SPEED/ON-OFF/MODE, sculpted body).
+Identity fidelity is assessed against the actual discovery evidence by the founder/agent (the supplier image cannot go to an
+external evaluator), separate from the automated aesthetic/consistency scores.
