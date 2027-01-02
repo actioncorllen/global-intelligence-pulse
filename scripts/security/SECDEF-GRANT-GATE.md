@@ -30,6 +30,32 @@ was observed live: a point-in-time lockdown drove anon-executable SECDEF functio
 | **Detect (CI / on demand)** | `security_gate_secdef_grants.sql` (catalog-only, read-only) run by psql / MCP, or by the manual `secdef-grant-gate` GitHub Actions job. | `.github/workflows/billing-staging-security-gate.yml` |
 | **Test** | `security_regression_secdef_misconfig_test.sql` injects a deliberately misconfigured anon-executable SECDEF function and asserts the gate flags it (then rolls back). | MCP / protected manual |
 
+## Recurrence (2027-01-02) and the auto-lock layer
+
+The 2 Jan production Security Advisor showed anon-executable SECDEF functions back at
+**6** (the 2 public entries + 4 new `fn_pia_sourcing_*`). Root cause of the re-drift:
+
+1. The `supabase_admin` default-privilege entry **still** grants `EXECUTE` to `anon` on
+   new functions — the 2027-01-01 `REVOKE` took effect for the `postgres` role but not
+   for `supabase_admin` (altering supabase_admin's defaults needs rights the migration
+   role lacks).
+2. New functions also inherit the SQL built-in `GRANT EXECUTE … TO PUBLIC`, of which
+   `anon` is a member — so even `postgres`-owned functions can re-acquire anon access.
+
+Detection-only therefore lets drift accumulate between daily runs. The fix
+(`migration_secdef_autolock_2027-01-02.sql`) adds a **fail-closed auto-remediation**
+layer: `public.fn_secdef_grant_autolock()` (service_role only) revokes `anon`/`PUBLIC`
+from any SECDEF function not on the allowlist (and `authenticated` from `*selftest*`),
+logs to `security_gate_log`, and is scheduled **hourly** via pg_cron
+(`secdef-grant-autolock-hourly`). It never touches `authenticated` (except selftests) or
+`service_role`, so legitimate functionality is preserved; a genuinely-public new
+function must be added to the allowlist to keep anon access (secure default). The
+prevention migration also re-asserts the default-privilege REVOKEs (best-effort for
+`supabase_admin`, guarded so it cannot abort the migration).
+
+The 4 `fn_pia_sourcing_*` functions themselves were de-anon'd on 2 Jan by migration
+`sec_advisor_remediation_anon_secdef_and_telemetry_rls` (anon SECDEF 6 → 2).
+
 ## Invariants enforced (HARD — fail the gate)
 
 - **G1** No public `SECURITY DEFINER` function is `EXECUTE`-able by `anon`, **except**
