@@ -148,3 +148,21 @@ H. **Consolidated founder acceptance test (one run)** — the single end-to-end 
 
 These add the automated path; item A (manual upload) and items B–D (quality-gate surface, video review, storefront preview)
 are unchanged and not duplicated.
+
+## Addendum — 2027-01-02 (autonomous supplier sourcing surface; no duplication)
+
+Backend: `fn_pia_prepare_sourcing_request` (idempotent, dedup vs `cj_sourcing_requests`, evidence-gated, `acceptSimilar=0`,
+reject-substitutes, recovers the public TikTok PDP URL), `fn_pia_sourcing_status`, `fn_pia_sourcing_apply_result` (webhook
+target), `pia_sourcing_orchestration` table; reuses `cj-execute` (sourcing.create / sourcing.query_list). Live submission is a
+budget-gated `cj-execute` call; results are async.
+
+**FE tasks (spec only; founder-only; estimate + approval before build):**
+I. **Supplier-search / sourcing status** on the product drawer — show `fn_pia_sourcing_status`: none / PREPARED /
+   EVIDENCE_BLOCKED / AWAITING_CJ / RESULT_RECEIVED / VERIFIED / REJECTED, with the request_key + reject reason.
+J. **Sourcing request submission** — a founder-only "Find supplier (exact)" action that submits the PREPARED request
+   (`acceptSimilar=0`); show the cost/quota note; never auto-accept quotations or place orders.
+K. **Sourcing progress + quotation/supplier evidence** — poll status; when CJ returns a candidate, show supplier PID/VID/SKU,
+   price, MOQ, shipping + the exact-match verification state (separate gate).
+L. **Exact-match + commercial-rights + eligible-generation** — surface the four gates (discovery membership / supplier
+   resolution / visual-evidence / commercial rights); enable the five-image "Create imagery" action only when all pass.
+These extend the supplier/sourcing surface; nothing above duplicated.
