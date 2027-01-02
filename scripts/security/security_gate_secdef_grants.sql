@@ -32,6 +32,13 @@
 --      (preserve legitimate public functionality — a migration that revokes them fails)
 --   G4 service_role retains EXECUTE on every public SECURITY DEFINER function
 --      (preserve legitimate server-side / edge-function functionality)
+--   G6 cross-tenant guard invariant (RES-3/4/5): every authenticated-executable public
+--      SECURITY DEFINER function that takes a caller-supplied tenant/owner/user uuid
+--      parameter (p_tenant / p_tenant_id / p_user_id / p_owner) carries an authorization
+--      marker — public.fn_reject_cross_tenant(), a service_role gate, or a founder gate.
+--      SECURITY DEFINER bypasses RLS, so an unguarded tenant-parameter function lets any
+--      authenticated subscriber reach another tenant's rows. Prevents regression of the
+--      cross-tenant remediation.
 -- ADVISORY:
 --   G5 default privileges that still auto-grant EXECUTE on NEW public functions to
 --      anon / PUBLIC (the root cause — should be empty after the prevention migration
@@ -89,11 +96,38 @@ BEGIN
   RAISE NOTICE 'G5 default-privileges (advisory) ....... %',
     CASE WHEN d IS NULL THEN 'clean (no anon/PUBLIC auto-grant on new functions)' ELSE 'REVIEW ['||d||']' END;
 
+  -- G6 — cross-tenant guard invariant (RES-3/4/5). Every authenticated-executable
+  -- public SECURITY DEFINER function that accepts a CALLER-SUPPLIED tenant/owner/user
+  -- uuid parameter (p_tenant / p_tenant_id / p_user_id / p_owner) MUST carry an
+  -- authorization marker: the reusable guard public.fn_reject_cross_tenant(), OR a
+  -- service_role gate (v_is_service / 'service_role'), OR a founder gate (fn_is_founder).
+  -- Because SECURITY DEFINER bypasses RLS, such a function that trusts its tenant param
+  -- unguarded lets any authenticated subscriber read/write another tenant's rows. This
+  -- check prevents regression of the cross-tenant remediation (no new or altered
+  -- migration may re-introduce an unguarded tenant-parameter SECDEF function).
+  SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO d
+  FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+  WHERE ns.nspname='public' AND p.prokind='f' AND p.prosecdef
+    AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
+    AND pg_get_function_identity_arguments(p.oid) ~ '(p_tenant_id|p_tenant|p_user_id|p_owner)\s+uuid'
+    AND p.prosrc !~ 'fn_reject_cross_tenant'
+    AND p.prosrc !~ 'fn_is_founder'
+    AND p.prosrc !~* 'v_is_service'
+    AND p.prosrc !~* '''service_role''';
+  IF d IS NOT NULL THEN fails := fails || ('G6 tenant-parameter SECDEF without cross-tenant/service/founder guard: '||d); END IF;
+  RAISE NOTICE 'G6 cross-tenant-guard-on-tenant-params .. %', CASE WHEN d IS NULL THEN 'PASS' ELSE 'FAIL ['||d||']' END;
+
   -- informational count
   SELECT count(*) INTO n
   FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
   WHERE ns.nspname='public' AND p.prokind='f' AND p.prosecdef AND has_function_privilege('anon',p.oid,'EXECUTE');
   RAISE NOTICE '   anon-executable SECDEF count = % (expected 2 — the public entry points)', n;
+
+  -- informational: cross-tenant guard coverage (a large drop signals a regression)
+  SELECT count(*) INTO n
+  FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace
+  WHERE ns.nspname='public' AND p.prokind='f' AND p.prosrc ~ 'fn_reject_cross_tenant';
+  RAISE NOTICE '   cross-tenant guard sites (fn_reject_cross_tenant) = % (expected >= 131)', n;
 
   IF array_length(fails,1) > 0 THEN
     RAISE EXCEPTION E'SECDEF GRANT GATE FAILED (% check(s)):\n  - %',
