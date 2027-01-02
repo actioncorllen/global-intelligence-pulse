@@ -166,3 +166,26 @@ K. **Sourcing progress + quotation/supplier evidence** — poll status; when CJ 
 L. **Exact-match + commercial-rights + eligible-generation** — surface the four gates (discovery membership / supplier
    resolution / visual-evidence / commercial rights); enable the five-image "Create imagery" action only when all pass.
 These extend the supplier/sourcing surface; nothing above duplicated.
+
+## Addendum — 2027-01-02b (manual Ad Creative Studio enhancement surface; extends item A, no duplication)
+
+Backend (live this date): `fn_pia_register_uploaded_image` (owned/licensed upload → `CUSTOMER_OWNED` = captured evidence;
+ownership basis `OWN_PRODUCT`/`SUPPLIER_PERMISSION`/`LICENSED` required; founder-only; cross-tenant rejected),
+`fn_pia_register_enhanced_asset` (enhanced/generated output → separately versioned `FIRST_PARTY_OWNED`, synthetic-flagged,
+`derived_from` lineage; **refuses** any source that is not owned/licensed — discovery imagery can never be an enhancement
+source). `fn_pia_commercial_rights_state` / `fn_pia_visual_evidence_sufficiency` now treat owned/licensed uploads as
+captured evidence, so a manually-supplied product is eligible **without** CJ supplier resolution. Reuses the same executor
+(`pulse-creative-image`, `gpt-image-2.6-sunburst`), evaluator (`pulse-saas-quality-judge`, ≥90 + no critical identity fail),
+signer (`pia-ref-sign`), budget reserve/settle.
+
+**FE tasks (spec only; founder-only beta; estimate + approval before Lovable spend):**
+M. **Upload owned product image(s)** in Ad Creative Studio — multi-upload + an explicit ownership/permission confirmation
+   (OWN_PRODUCT / SUPPLIER_PERMISSION / LICENSED); calls `fn_pia_register_uploaded_image`. No CJ step required for these.
+N. **Use original as-is OR enhance** — background remove/replace, lighting/clarity/resolution uplift; each enhanced output
+   registers via `fn_pia_register_enhanced_asset` (original preserved; enhanced = a new version, synthetic-flagged).
+O. **Original vs AI-enhanced comparison + select** — side-by-side; founder picks original or an enhanced version per asset.
+P. **Generate angles / lifestyle / marketing variations** from the owned image (same five-image package engine) — only when
+   visual-evidence sufficiency passes; each output scored + identity-checked before it can be accepted.
+Q. **Accepted manual assets feed the same unified asset library** (item G path) → Creative Studio / Store / Shopify / ads,
+   with provenance + rights class shown; download restrictions + tenant isolation unchanged.
+These extend item A (manual upload) with the enhancement/variation surface; items A, E–L unchanged and not duplicated.
