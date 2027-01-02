@@ -42,16 +42,35 @@ The 2 Jan production Security Advisor showed anon-executable SECDEF functions ba
 2. New functions also inherit the SQL built-in `GRANT EXECUTE … TO PUBLIC`, of which
    `anon` is a member — so even `postgres`-owned functions can re-acquire anon access.
 
-Detection-only therefore lets drift accumulate between daily runs. The fix
-(`migration_secdef_autolock_2027-01-02.sql`) adds a **fail-closed auto-remediation**
-layer: `public.fn_secdef_grant_autolock()` (service_role only) revokes `anon`/`PUBLIC`
-from any SECDEF function not on the allowlist (and `authenticated` from `*selftest*`),
-logs to `security_gate_log`, and is scheduled **hourly** via pg_cron
-(`secdef-grant-autolock-hourly`). It never touches `authenticated` (except selftests) or
-`service_role`, so legitimate functionality is preserved; a genuinely-public new
-function must be added to the allowlist to keep anon access (secure default). The
-prevention migration also re-asserts the default-privilege REVOKEs (best-effort for
-`supabase_admin`, guarded so it cannot abort the migration).
+A controlled probe on 2 Jan proved the deeper problem: **default-privilege edits are
+insufficient as the primary control here.** A brand-new `postgres`-owned SECDEF function
+*still* received `=X` (PUBLIC → anon) even though the `postgres` default ACL listed no
+PUBLIC — i.e. the Supabase platform re-grants PUBLIC/anon on new objects, and the
+`supabase_admin` default ACL (unalterable by the migration role) still grants anon. So
+the primary control must act **at DDL time**, not via default privileges.
+
+The fix (`migration_secdef_autolock_2027-01-02.sql`, applied as migrations
+`secdef_prevention_v2_source_fix_and_media_tenant_guard` +
+`secdef_creation_time_event_trigger_primary`) therefore uses three layers:
+
+1. **PRIMARY — DDL event trigger** `trg_secdef_grant_autolock` (on `ddl_command_end` for
+   `CREATE`/`ALTER FUNCTION`): revokes `anon`/`PUBLIC` from any non-allowlisted public
+   SECDEF function **synchronously at creation** (and `authenticated` from `*selftest*`).
+   Fully exception-guarded (nested + outer `EXCEPTION WHEN others THEN NULL`) so it can
+   never abort a migration. This closes the between-check gap to zero — a new privileged
+   function cannot be anon-executable even momentarily. **Verified:** a fresh SECDEF
+   fixture came out `anon=false`/`public=false` at creation.
+2. **SECONDARY — fail-closed hourly auto-lock** `public.fn_secdef_grant_autolock()`
+   (service_role only): same invariant as a backstop, logs to `security_gate_log`,
+   scheduled via pg_cron (`secdef-grant-autolock-hourly`, `5 * * * *`). **Verified live:**
+   its first run caught 3 real in-flight PIA functions and locked them.
+3. **TERTIARY — daily detection gate/selftest** (from 2027-01-01) surfaces any drift.
+
+No layer ever touches `authenticated` (except selftests) or `service_role`, so legitimate
+functionality is preserved; a genuinely-public new function must be added to the allowlist
+to keep anon access (secure default). The migration also re-asserts the `postgres`
+default-privilege REVOKEs and attempts the `supabase_admin` one best-effort (guarded) —
+but that is now a belt-and-braces extra, fully superseded by the event trigger.
 
 The 4 `fn_pia_sourcing_*` functions themselves were de-anon'd on 2 Jan by migration
 `sec_advisor_remediation_anon_secdef_and_telemetry_rls` (anon SECDEF 6 → 2).
