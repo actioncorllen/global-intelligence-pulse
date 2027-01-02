@@ -189,3 +189,28 @@ P. **Generate angles / lifestyle / marketing variations** from the owned image (
 Q. **Accepted manual assets feed the same unified asset library** (item G path) → Creative Studio / Store / Shopify / ads,
    with provenance + rights class shown; download restrictions + tenant isolation unchanged.
 These extend item A (manual upload) with the enhancement/variation surface; items A, E–L unchanged and not duplicated.
+
+## Addendum — 2027-01-02c (two-tier supplier intelligence + sourcing-reference classification; extends I–L, no duplication)
+
+Backend (live this date): `get_supplier_recommendation` (subscriber-safe, tenant-scoped, READ-ONLY; bundles supplier state +
+economics; labels candidate vs exact-verified; never initiates sourcing), `fn_supplier_permission_selftest` (proves the
+two-tier split), `fn_pia_sourcing_reference_spec` / `fn_pia_reference_class` / `fn_pia_reference_validation_method` (founder-
+only; sourcing reference = from-spec, Strateloq-owned synthetic, distinct from commercial publication). Sourcing functions
+(`fn_pia_prepare_sourcing_request`, `fn_pia_sourcing_apply_result`, `fn_pia_supplier_resolution_status`, cj-execute gate)
+are all founder-guarded server-side; a non-founder probe returns `founder_only` / `allowed:false` / cross-tenant blocked.
+
+**FE tasks (spec only; estimate + approval before Lovable spend):**
+R. **Subscriber supplier recommendation panel** (`get_supplier_recommendation`) on the product drawer — read-only; candidate
+   vs **exact-verified** label; landed cost + net profitability where a supplier is resolved; confidence; evidence sources;
+   verification timestamp; "Sourcing required" when no exact match — **with no sourcing-initiation control rendered**.
+S. **Supplier comparison + confidence indicators** — compare multiple suppliers where available (price/inventory/warehouse/
+   delivery/shipping/landed cost); show confidence + "candidate, not confirmed" where unverified.
+T. **Exact supplier-match status badge** — exact-verified / candidate / not-yet-verified (never invents a supplier URL).
+U. **Founder-only sourcing controls** — sourcing opportunities, prepare/review/approve, submit — **entirely hidden for
+   non-founder** (server already enforces; the FE must not render these for subscribers).
+V. **Sourcing-reference vs commercial-image classification** (`fn_pia_reference_class`) — show the two distinct eligibilities;
+   mark a sourcing reference **synthetic / not a verified photo / not for commercial publication**.
+W. **Founder-only sourcing-reference preparation** — reference-spec readiness + missing evidence + confidence + the internal
+   validation result against the actual discovered product, shown before any founder-approved CJ use.
+These extend the founder sourcing surface (I–L) with the subscriber recommendation tier + reference classification; A, E–Q,
+I–L unchanged and not duplicated. Existing frontend spending restrictions stand.
