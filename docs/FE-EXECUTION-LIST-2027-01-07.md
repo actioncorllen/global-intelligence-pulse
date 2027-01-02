@@ -214,3 +214,29 @@ W. **Founder-only sourcing-reference preparation** — reference-spec readiness 
    validation result against the actual discovered product, shown before any founder-approved CJ use.
 These extend the founder sourcing surface (I–L) with the subscriber recommendation tier + reference classification; A, E–Q,
 I–L unchanged and not duplicated. Existing frontend spending restrictions stand.
+
+## Addendum — 2027-01-02d (Product Visual Identity Lock + one-click Generate Product Images; extends E–H, no duplication)
+
+Backend (live this date): PVIL (`fn_pia_build_identity_lock` / `fn_pia_get_identity_lock` — versioned, evidence-tagged,
+bound to exact product/variant/tenant); generation routing (`fn_pia_select_generation_method` → A product-preserving edit /
+B reference-conditioned / C from-facts approximate); analysis-vs-generation rights (`fn_pia_source_processing_rights`);
+10-criteria `fn_pia_commercial_acceptance`; `fn_pia_correction_plan`; one-click `fn_pia_oneclick_plan`; autonomous
+`fn_pia_spec_acquisition_plan`; `fn_pia_visual_regression_suite` (16/16). All founder-only; subscriber supplier recs stay
+read-only; restricted imagery never externally processed/transferred.
+
+**FE tasks (spec only; estimate + approval before Lovable spend):**
+X. **"Generate Product Images" one-click action** on the My Searches product drawer — runs the `fn_pia_oneclick_plan`
+   flow (resolve → acquire evidence → identity lock → rights → method → budget → generate → evaluate → correct/reject →
+   register → return). **No manual prompt or product description required.** Show the 11-step progress.
+Y. **Identity-lock status panel** — show the PVIL (colour / geometry / design characteristics) with each characteristic's
+   evidence source, verification status (VERIFIED / OBSERVED / UNVERIFIED / UNKNOWN) and confidence; separate observed vs
+   unknown; show version + variant binding.
+Z. **Generation-method + evidence-blocker display** — which method (A/B/C) was selected and why; and the genuine blocker
+   verbatim (e.g. "needs an authorised supplier/owned image for exact commercial — an approximate sourcing reference is
+   available meanwhile"). Never show a blocked generation as success.
+AA. **Automatic-correction progress** — show which specific facet failed, the localised correction attempt, and the full
+   re-validation result (a model response is not proof); show retry/budget bound.
+AB. **Accepted-assets presentation + reuse** — the accepted commercial package with per-image evaluator score + identity
+   verdict; accepted assets flow to the unified library (Creative Studio / Store / ads). Download restrictions unchanged.
+These extend the automated generation surface (E–H) with the identity-lock + one-click + correction UI; A, E–W unchanged
+and not duplicated. Existing Lovable spending restrictions stand.
